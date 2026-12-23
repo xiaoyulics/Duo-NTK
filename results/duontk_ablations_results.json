@@ -1,0 +1,545 @@
+{
+  "models": {
+    "Qwen2.5-7B-Instruct": {
+      "model_id": "Qwen/Qwen2.5-7B-Instruct",
+      "longbench": {
+        "qasper": {
+          "Duo-NTK (Closed-Form Wiener, 8.0x)": {
+            "score": 24.2,
+            "avg_compression": 8.03,
+            "avg_active_slots": 249.3
+          },
+          "Ablation: w/o Target-RoPE (8.0x)": {
+            "score": 25.76,
+            "avg_compression": 8.03,
+            "avg_active_slots": 249.3
+          },
+          "Ablation: w/o Ridge Leverage (8.0x)": {
+            "score": 24.78,
+            "avg_compression": 8.03,
+            "avg_active_slots": 249.3
+          },
+          "Ablation: w/o Span Pooling w=1 (8.0x)": {
+            "score": 25.89,
+            "avg_compression": 8.03,
+            "avg_active_slots": 249.3
+          },
+          "wiener_diagnostics": {
+            "mean_alpha0": 0.888,
+            "mean_gamma": 1.0,
+            "mean_compile_sec": 3.476,
+            "mean_cache_mb": 31.33
+          }
+        },
+        "multifieldqa_en": {
+          "Duo-NTK (Closed-Form Wiener, 8.0x)": {
+            "score": 26.13,
+            "avg_compression": 8.03,
+            "avg_active_slots": 240.8
+          },
+          "Ablation: w/o Target-RoPE (8.0x)": {
+            "score": 26.79,
+            "avg_compression": 8.03,
+            "avg_active_slots": 240.8
+          },
+          "Ablation: w/o Ridge Leverage (8.0x)": {
+            "score": 26.92,
+            "avg_compression": 8.03,
+            "avg_active_slots": 240.8
+          },
+          "Ablation: w/o Span Pooling w=1 (8.0x)": {
+            "score": 21.92,
+            "avg_compression": 8.03,
+            "avg_active_slots": 240.8
+          },
+          "wiener_diagnostics": {
+            "mean_alpha0": 0.868,
+            "mean_gamma": 1.0,
+            "mean_compile_sec": 3.449,
+            "mean_cache_mb": 30.63
+          }
+        },
+        "hotpotqa": {
+          "Duo-NTK (Closed-Form Wiener, 8.0x)": {
+            "score": 38.36,
+            "avg_compression": 8.01,
+            "avg_active_slots": 257.6
+          },
+          "Ablation: w/o Target-RoPE (8.0x)": {
+            "score": 38.33,
+            "avg_compression": 8.01,
+            "avg_active_slots": 257.6
+          },
+          "Ablation: w/o Ridge Leverage (8.0x)": {
+            "score": 44.58,
+            "avg_compression": 8.01,
+            "avg_active_slots": 257.6
+          },
+          "Ablation: w/o Span Pooling w=1 (8.0x)": {
+            "score": 43.07,
+            "avg_compression": 8.01,
+            "avg_active_slots": 257.6
+          },
+          "wiener_diagnostics": {
+            "mean_alpha0": 0.858,
+            "mean_gamma": 1.0,
+            "mean_compile_sec": 4.298,
+            "mean_cache_mb": 39.19
+          }
+        },
+        "2wikimqa": {
+          "Duo-NTK (Closed-Form Wiener, 8.0x)": {
+            "score": 37.5,
+            "avg_compression": 8.01,
+            "avg_active_slots": 254.8
+          },
+          "Ablation: w/o Target-RoPE (8.0x)": {
+            "score": 37.5,
+            "avg_compression": 8.01,
+            "avg_active_slots": 254.8
+          },
+          "Ablation: w/o Ridge Leverage (8.0x)": {
+            "score": 25.0,
+            "avg_compression": 8.01,
+            "avg_active_slots": 254.8
+          },
+          "Ablation: w/o Span Pooling w=1 (8.0x)": {
+            "score": 45.62,
+            "avg_compression": 8.01,
+            "avg_active_slots": 254.8
+          },
+          "wiener_diagnostics": {
+            "mean_alpha0": 0.864,
+            "mean_gamma": 1.0,
+            "mean_compile_sec": 4.135,
+            "mean_cache_mb": 37.81
+          }
+        },
+        "gov_report": {
+          "Duo-NTK (Closed-Form Wiener, 8.0x)": {
+            "score": 9.02,
+            "avg_compression": 8.01,
+            "avg_active_slots": 259.4
+          },
+          "Ablation: w/o Target-RoPE (8.0x)": {
+            "score": 9.36,
+            "avg_compression": 8.01,
+            "avg_active_slots": 259.4
+          },
+          "Ablation: w/o Ridge Leverage (8.0x)": {
+            "score": 9.05,
+            "avg_compression": 8.01,
+            "avg_active_slots": 259.4
+          },
+          "Ablation: w/o Span Pooling w=1 (8.0x)": {
+            "score": 9.35,
+            "avg_compression": 8.01,
+            "avg_active_slots": 259.4
+          },
+          "wiener_diagnostics": {
+            "mean_alpha0": 0.888,
+            "mean_gamma": 1.0,
+            "mean_compile_sec": 4.56,
+            "mean_cache_mb": 41.62
+          }
+        }
+      },
+      "ruler_wiener": {
+        "4K": {
+          "s_niah": 0.0,
+          "mk_niah": 0.0,
+          "overall": 0.0,
+          "compression": 8.04,
+          "active_slots": 239.7,
+          "compile_sec": 3.207,
+          "cache_mb": 26.95,
+          "full_kv_mb": 216.71,
+          "mean_alpha0": 0.844,
+          "mean_gamma": 1.0
+        },
+        "8K": {
+          "s_niah": 0.0,
+          "mk_niah": 20.0,
+          "overall": 10.0,
+          "compression": 8.03,
+          "active_slots": 261.4,
+          "compile_sec": 6.188,
+          "cache_mb": 54.87,
+          "full_kv_mb": 440.72,
+          "mean_alpha0": 0.862,
+          "mean_gamma": 1.0
+        },
+        "16K": {
+          "s_niah": 60.0,
+          "mk_niah": 10.0,
+          "overall": 35.0,
+          "compression": 8.02,
+          "active_slots": 342.7,
+          "compile_sec": 9.943,
+          "cache_mb": 110.73,
+          "full_kv_mb": 888.57,
+          "mean_alpha0": 0.859,
+          "mean_gamma": 1.0
+        }
+      },
+      "ruler_16k_ablations": {
+        "Duo-NTK (Closed-Form Wiener, 8.0x)": {
+          "s_niah": 60.0,
+          "mk_niah": 10.0,
+          "overall": 35.0,
+          "compression": 8.02,
+          "active_slots": 342.7,
+          "compile_sec": 9.943,
+          "cache_mb": 110.73,
+          "full_kv_mb": 888.57,
+          "mean_alpha0": 0.859,
+          "mean_gamma": 1.0
+        },
+        "Ablation: w/o Target-RoPE (8.0x)": {
+          "s_niah": 40.0,
+          "mk_niah": 10.0,
+          "overall": 25.0,
+          "active_slots": 342.7,
+          "compression": 8.02
+        },
+        "Ablation: w/o Ridge Leverage (8.0x)": {
+          "s_niah": 20.0,
+          "mk_niah": 10.0,
+          "overall": 15.0,
+          "active_slots": 342.7,
+          "compression": 8.02
+        },
+        "Ablation: w/o Span Pooling w=1 (8.0x)": {
+          "s_niah": 20.0,
+          "mk_niah": 0.0,
+          "overall": 10.0,
+          "active_slots": 342.7,
+          "compression": 8.02
+        }
+      },
+      "ruler_16k_topk_pareto": {
+        "k=2": {
+          "s_niah": 60.0,
+          "mk_niah": 10.0,
+          "overall": 35.0,
+          "active_slots": 233.0,
+          "active_hbm_mb_per_token": 12.74
+        },
+        "k=4": {
+          "s_niah": 60.0,
+          "mk_niah": 10.0,
+          "overall": 35.0,
+          "active_slots": 342.7,
+          "active_hbm_mb_per_token": 18.74
+        },
+        "k=8": {
+          "s_niah": 60.0,
+          "mk_niah": 10.0,
+          "overall": 35.0,
+          "active_slots": 562.0,
+          "active_hbm_mb_per_token": 30.74
+        },
+        "k=16": {
+          "s_niah": 60.0,
+          "mk_niah": 10.0,
+          "overall": 35.0,
+          "active_slots": 1000.8,
+          "active_hbm_mb_per_token": 54.73
+        },
+        "k=32": {
+          "s_niah": 60.0,
+          "mk_niah": 10.0,
+          "overall": 35.0,
+          "active_slots": 1878.3,
+          "active_hbm_mb_per_token": 102.72
+        }
+      },
+      "hardware_profile": {
+        "16k": {
+          "s_niah": 60.0,
+          "mk_niah": 10.0,
+          "overall": 35.0,
+          "compression": 8.02,
+          "active_slots": 342.7,
+          "compile_sec": 9.943,
+          "cache_mb": 110.73,
+          "full_kv_mb": 888.57,
+          "mean_alpha0": 0.859,
+          "mean_gamma": 1.0
+        }
+      },
+      "ruler_16k_done": true
+    },
+    "Llama-3.1-8B-Instruct": {
+      "model_id": "unsloth/Meta-Llama-3.1-8B-Instruct",
+      "longbench": {
+        "qasper": {
+          "Duo-NTK (Closed-Form Wiener, 8.0x)": {
+            "score": 46.92,
+            "avg_compression": 8.03,
+            "avg_active_slots": 250.1
+          },
+          "Ablation: w/o Target-RoPE (8.0x)": {
+            "score": 43.54,
+            "avg_compression": 8.03,
+            "avg_active_slots": 250.1
+          },
+          "Ablation: w/o Ridge Leverage (8.0x)": {
+            "score": 43.29,
+            "avg_compression": 8.03,
+            "avg_active_slots": 250.1
+          },
+          "Ablation: w/o Span Pooling w=1 (8.0x)": {
+            "score": 37.01,
+            "avg_compression": 8.03,
+            "avg_active_slots": 250.1
+          },
+          "wiener_diagnostics": {
+            "mean_alpha0": 0.906,
+            "mean_gamma": 0.995,
+            "mean_compile_sec": 7.564,
+            "mean_cache_mb": 70.41
+          }
+        },
+        "multifieldqa_en": {
+          "Duo-NTK (Closed-Form Wiener, 8.0x)": {
+            "score": 33.77,
+            "avg_compression": 8.03,
+            "avg_active_slots": 241.6
+          },
+          "Ablation: w/o Target-RoPE (8.0x)": {
+            "score": 33.15,
+            "avg_compression": 8.03,
+            "avg_active_slots": 241.6
+          },
+          "Ablation: w/o Ridge Leverage (8.0x)": {
+            "score": 29.46,
+            "avg_compression": 8.03,
+            "avg_active_slots": 241.6
+          },
+          "Ablation: w/o Span Pooling w=1 (8.0x)": {
+            "score": 39.16,
+            "avg_compression": 8.03,
+            "avg_active_slots": 241.6
+          },
+          "wiener_diagnostics": {
+            "mean_alpha0": 0.905,
+            "mean_gamma": 0.996,
+            "mean_compile_sec": 7.365,
+            "mean_cache_mb": 68.81
+          }
+        },
+        "hotpotqa": {
+          "Duo-NTK (Closed-Form Wiener, 8.0x)": {
+            "score": 31.02,
+            "avg_compression": 8.04,
+            "avg_active_slots": 258.3
+          },
+          "Ablation: w/o Target-RoPE (8.0x)": {
+            "score": 33.59,
+            "avg_compression": 8.04,
+            "avg_active_slots": 258.3
+          },
+          "Ablation: w/o Ridge Leverage (8.0x)": {
+            "score": 35.98,
+            "avg_compression": 8.04,
+            "avg_active_slots": 258.3
+          },
+          "Ablation: w/o Span Pooling w=1 (8.0x)": {
+            "score": 36.83,
+            "avg_compression": 8.04,
+            "avg_active_slots": 258.3
+          },
+          "wiener_diagnostics": {
+            "mean_alpha0": 0.897,
+            "mean_gamma": 0.996,
+            "mean_compile_sec": 9.426,
+            "mean_cache_mb": 88.7
+          }
+        },
+        "2wikimqa": {
+          "Duo-NTK (Closed-Form Wiener, 8.0x)": {
+            "score": 21.52,
+            "avg_compression": 8.03,
+            "avg_active_slots": 254.8
+          },
+          "Ablation: w/o Target-RoPE (8.0x)": {
+            "score": 31.85,
+            "avg_compression": 8.03,
+            "avg_active_slots": 254.8
+          },
+          "Ablation: w/o Ridge Leverage (8.0x)": {
+            "score": 32.71,
+            "avg_compression": 8.03,
+            "avg_active_slots": 254.8
+          },
+          "Ablation: w/o Span Pooling w=1 (8.0x)": {
+            "score": 47.2,
+            "avg_compression": 8.03,
+            "avg_active_slots": 254.8
+          },
+          "wiener_diagnostics": {
+            "mean_alpha0": 0.901,
+            "mean_gamma": 0.996,
+            "mean_compile_sec": 9.094,
+            "mean_cache_mb": 84.87
+          }
+        },
+        "gov_report": {
+          "Duo-NTK (Closed-Form Wiener, 8.0x)": {
+            "score": 8.92,
+            "avg_compression": 8.04,
+            "avg_active_slots": 260.7
+          },
+          "Ablation: w/o Target-RoPE (8.0x)": {
+            "score": 8.64,
+            "avg_compression": 8.04,
+            "avg_active_slots": 260.7
+          },
+          "Ablation: w/o Ridge Leverage (8.0x)": {
+            "score": 8.99,
+            "avg_compression": 8.04,
+            "avg_active_slots": 260.7
+          },
+          "Ablation: w/o Span Pooling w=1 (8.0x)": {
+            "score": 9.27,
+            "avg_compression": 8.04,
+            "avg_active_slots": 260.7
+          },
+          "wiener_diagnostics": {
+            "mean_alpha0": 0.903,
+            "mean_gamma": 0.995,
+            "mean_compile_sec": 10.157,
+            "mean_cache_mb": 94.73
+          }
+        }
+      },
+      "ruler_wiener": {
+        "4K": {
+          "s_niah": 60.0,
+          "mk_niah": 30.0,
+          "overall": 45.0,
+          "compression": 8.03,
+          "active_slots": 239.8,
+          "compile_sec": 7.002,
+          "cache_mb": 61.58,
+          "full_kv_mb": 494.59,
+          "mean_alpha0": 0.874,
+          "mean_gamma": 0.998
+        },
+        "8K": {
+          "s_niah": 40.0,
+          "mk_niah": 50.0,
+          "overall": 45.0,
+          "compression": 8.03,
+          "active_slots": 264.7,
+          "compile_sec": 13.823,
+          "cache_mb": 125.41,
+          "full_kv_mb": 1006.6,
+          "mean_alpha0": 0.859,
+          "mean_gamma": 0.997
+        },
+        "16K": {
+          "s_niah": 100.0,
+          "mk_niah": 50.0,
+          "overall": 75.0,
+          "compression": 8.03,
+          "active_slots": 336.8,
+          "compile_sec": 22.267,
+          "cache_mb": 252.87,
+          "full_kv_mb": 2030.19,
+          "mean_alpha0": 0.848,
+          "mean_gamma": 0.996
+        }
+      },
+      "ruler_16k_ablations": {
+        "Duo-NTK (Closed-Form Wiener, 8.0x)": {
+          "s_niah": 100.0,
+          "mk_niah": 50.0,
+          "overall": 75.0,
+          "compression": 8.03,
+          "active_slots": 336.8,
+          "compile_sec": 22.267,
+          "cache_mb": 252.87,
+          "full_kv_mb": 2030.19,
+          "mean_alpha0": 0.848,
+          "mean_gamma": 0.996
+        },
+        "Ablation: w/o Target-RoPE (8.0x)": {
+          "s_niah": 100.0,
+          "mk_niah": 50.0,
+          "overall": 75.0,
+          "active_slots": 336.8,
+          "compression": 8.03
+        },
+        "Ablation: w/o Ridge Leverage (8.0x)": {
+          "s_niah": 100.0,
+          "mk_niah": 80.0,
+          "overall": 90.0,
+          "active_slots": 336.8,
+          "compression": 8.03
+        },
+        "Ablation: w/o Span Pooling w=1 (8.0x)": {
+          "s_niah": 60.0,
+          "mk_niah": 40.0,
+          "overall": 50.0,
+          "active_slots": 336.8,
+          "compression": 8.03
+        }
+      },
+      "ruler_16k_topk_pareto": {
+        "k=2": {
+          "s_niah": 100.0,
+          "mk_niah": 50.0,
+          "overall": 75.0,
+          "active_slots": 226.7,
+          "active_hbm_mb_per_token": 28.34
+        },
+        "k=4": {
+          "s_niah": 100.0,
+          "mk_niah": 50.0,
+          "overall": 75.0,
+          "active_slots": 336.8,
+          "active_hbm_mb_per_token": 42.1
+        },
+        "k=8": {
+          "s_niah": 100.0,
+          "mk_niah": 80.0,
+          "overall": 90.0,
+          "active_slots": 556.9,
+          "active_hbm_mb_per_token": 69.61
+        },
+        "k=16": {
+          "s_niah": 100.0,
+          "mk_niah": 80.0,
+          "overall": 90.0,
+          "active_slots": 997.0,
+          "active_hbm_mb_per_token": 124.63
+        },
+        "k=32": {
+          "s_niah": 100.0,
+          "mk_niah": 70.0,
+          "overall": 85.0,
+          "active_slots": 1877.3,
+          "active_hbm_mb_per_token": 234.67
+        }
+      },
+      "hardware_profile": {
+        "16k": {
+          "s_niah": 100.0,
+          "mk_niah": 50.0,
+          "overall": 75.0,
+          "compression": 8.03,
+          "active_slots": 336.8,
+          "compile_sec": 22.267,
+          "cache_mb": 252.87,
+          "full_kv_mb": 2030.19,
+          "mean_alpha0": 0.848,
+          "mean_gamma": 0.996
+        }
+      },
+      "ruler_16k_done": true
+    }
+  },
+  "completed": true
+}

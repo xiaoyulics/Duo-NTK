@@ -1,0 +1,143 @@
+\section{Extended Experimental Protocols, Prompts, \& Complete Empirical Matrices}\label{app:exp_details}
+
+This appendix documents our exact dataset sampling protocols, chat-template prefix/query boundaries, per-task compilation and Wiener shrinkage telemetry (\Cref{app:sub_prompts}), the complete $5$-task \textsc{LongBench} orthogonal ablation matrix (\Cref{app:sub_lb_ablations}), and the complete $28$-layer mechanistic reconstruction, off-context derailment, and multi-cartridge scaling matrices on \textsc{Qwen2.5-1.5B-Instruct} (\Cref{app:sub_qwen15_full}).
+
+\subsection{Dataset Protocols, Chat-Template Split, \& Per-Task Telemetry}\label{app:sub_prompts}
+
+\paragraph{Prefix vs.\ Live Query Chat-Template Boundary.}
+To evaluate true offline prefix compression—where a document repository or haystack is compiled \emph{before} the user's question arrives—each benchmark example is partitioned into a persistent prefix token sequence $\mathcal{I}_{\mathrm{pre}}$ (compressed offline by \duontk{} or any baseline) and a downstream user query sequence $\mathcal{I}_{\mathrm{query}}$ (fed online at positions $t \ge M$ with greedy decoding \texttt{temperature=0}):
+\begin{itemize}
+    \item \textbf{\textsc{Qwen2.5} ChatML Split:} $\mathcal{I}_{\mathrm{pre}}$ encodes \texttt{<|im\_start|>system\textbackslash n\allowbreak You are a helpful and accurate assistant.\allowbreak <|im\_end|>\textbackslash n\allowbreak <|im\_start|>user\textbackslash n} concatenated with the task context header and document corpus; $\mathcal{I}_{\mathrm{query}}$ encodes the task question suffix followed by \texttt{<|im\_end|>\textbackslash n\allowbreak <|im\_start|>\allowbreak assistant\textbackslash n}.
+    \item \textbf{\textsc{Llama-3.1} Header Split:} $\mathcal{I}_{\mathrm{pre}}$ encodes \texttt{<|begin\_of\_text|>\allowbreak <|start\_header\_id|>system\allowbreak <|end\_header\_id|>\textbackslash n\textbackslash n\allowbreak You are a helpful and accurate assistant.<|eot\_id|>\allowbreak <|start\_header\_id|>user\allowbreak <|end\_header\_id|>\textbackslash n\textbackslash n} plus the context header and document corpus; $\mathcal{I}_{\mathrm{query}}$ encodes the question suffix followed by \texttt{<|eot\_id|>\allowbreak <|start\_header\_id|>assistant\allowbreak <|end\_header\_id|>\textbackslash n\textbackslash n}.
+\end{itemize}
+Following official \textsc{LongBench} middle-truncation practice \citep{bai2024longbench}, contexts exceeding $M_{\max} = 6{,}144$ tokens on \textsc{LongBench} retain the first $3{,}072$ and final $3{,}072$ tokens identically across Full KV and all twelve baselines ($16$ deterministic documents per task sampled with fixed seed $2026 + \text{task\_offset}$, totaling $80$ \textsc{LongBench} evaluations per method per model). On \textsc{RULER} ($4\text{K}, 8\text{K}, 16\text{K}$), contexts are never truncated: each haystack is tokenized to exact target length ($M \approx 3{,}960$, $8{,}055$, and $16{,}245$ tokens), evaluating $5$ \texttt{S-NIAH} depths ($\{10\%, 30\%, 50\%, 70\%, 90\%\}$) and $10$ \texttt{MK-NIAH} two-key probes (target city-code pairs embedded alongside distracting authorization records at depths $0.42$ and $0.60$). \Cref{tab:task_telemetry} reports exact per-task prefix lengths, generation budgets, evaluation metrics, compiled cache footprints, compilation times, and learned holdout Wiener weights $\bar{\alpha}_0^*$.
+
+\begin{table}[!htbp]
+\centering
+\footnotesize
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{@{}llcccccccc@{}}
+\toprule
+\rowcolor{edTableHead}
+ & & & & \multicolumn{3}{c}{\sffamily\bfseries \textsc{Qwen2.5-7B-Instruct} ($8.0\times$ Wiener)} & \multicolumn{3}{c}{\sffamily\bfseries \textsc{Llama-3.1-8B-Instruct} ($8.0\times$ Wiener)} \\
+\cmidrule(lr){5-7}\cmidrule(l){8-10}
+\rowcolor{edTableHead}
+{\sffamily\bfseries Suite / Task} & {\sffamily\bfseries Metric} & {\sffamily\bfseries Max Gen} & {\sffamily\bfseries Mean $M$ (Q / L)} & {\sffamily\bfseries Cache MB} & {\sffamily\bfseries Compile (s)} & {\sffamily\bfseries Mean $\bar{\alpha}_0^*$} & {\sffamily\bfseries Cache MB} & {\sffamily\bfseries Compile (s)} & {\sffamily\bfseries Mean $\bar{\alpha}_0^*$} \\
+\midrule
+\texttt{qasper} (Single-Doc QA) & Token F1 & $56$ & $4{,}520$ / $4{,}526$ & $31.33\text{ MB}$ & $3.48\text{s}$ & $0.888$ & $70.41\text{ MB}$ & $7.56\text{s}$ & $0.906$ \\
+\texttt{multifieldqa\_en} (Single-Doc QA) & Token F1 & $44$ & $4{,}371$ / $4{,}422$ & $30.63\text{ MB}$ & $3.45\text{s}$ & $0.868$ & $68.81\text{ MB}$ & $7.37\text{s}$ & $0.905$ \\
+\texttt{hotpotqa} (Multi-Hop QA) & Token F1 & $32$ & $5{,}870$ / $5{,}704$ & $39.19\text{ MB}$ & $4.30\text{s}$ & $0.858$ & $88.70\text{ MB}$ & $9.43\text{s}$ & $0.897$ \\
+\texttt{2wikimqa} (Multi-Hop QA) & Token F1 & $32$ & $5{,}689$ / $5{,}456$ & $37.81\text{ MB}$ & $4.14\text{s}$ & $0.864$ & $84.87\text{ MB}$ & $9.09\text{s}$ & $0.901$ \\
+\texttt{gov\_report} (Summarization) & ROUGE-L & $80$ & $5{,}860$ / $6{,}091$ & $41.62\text{ MB}$ & $4.56\text{s}$ & $0.888$ & $94.73\text{ MB}$ & $10.16\text{s}$ & $0.903$ \\
+\midrule
+\textsc{RULER} $4\text{K}$ (\texttt{S-NIAH} + \texttt{MK-NIAH}) & Exact Match & $28$--$36$ & $3{,}963$ / $3{,}957$ & $26.95\text{ MB}$ & $3.21\text{s}$ & $0.844$ & $61.58\text{ MB}$ & $7.00\text{s}$ & $0.874$ \\
+\textsc{RULER} $8\text{K}$ (\texttt{S-NIAH} + \texttt{MK-NIAH}) & Exact Match & $28$--$36$ & $8{,}059$ / $8{,}053$ & $54.87\text{ MB}$ & $6.19\text{s}$ & $0.862$ & $125.41\text{ MB}$ & $13.82\text{s}$ & $0.859$ \\
+\textsc{RULER} $16\text{K}$ (\texttt{S-NIAH} + \texttt{MK-NIAH}) & Exact Match & $28$--$36$ & $16{,}248$ / $16{,}242$ & $110.73\text{ MB}$ & $9.94\text{s}$ & $0.859$ & $252.87\text{ MB}$ & $22.27\text{s}$ & $0.848$ \\
+\bottomrule
+\end{tabular}%
+}
+\caption{Per-task sequence lengths, metric definitions, compiled FP16 cache footprints, single-T4 wall-clock compile latencies (including full-prefix holdout $Q_{\mathrm{val}}$ exact-attention Wiener validation), and mean learned streaming Wiener shrinkage $\bar{\alpha}_0^*$ across all evaluated benchmarks.}
+\label{tab:task_telemetry}
+\end{table}
+
+\paragraph{Verbatim Task Prompt Templates.}
+All five \textsc{LongBench} tasks use the official \citet{bai2024longbench} English templates:
+\begin{itemize}
+    \item \texttt{qasper}: Prefix header \texttt{"You are given a scientific article and a question. Answer the question as concisely as you can, using a single phrase or sentence if possible. If the question cannot be answered based on the information in the article, write 'unanswerable'... Article: \{context\}"}; Query suffix \texttt{"Question: \{input\}\textbackslash n\textbackslash nAnswer:"}.
+    \item \texttt{multifieldqa\_en}: Prefix header \texttt{"Read the following text and answer briefly.\textbackslash n\textbackslash n\{context\}"}; Query suffix \texttt{"Now, answer the following question based on the above text, only give me the answer and do not output any other words.\textbackslash n\textbackslash nQuestion: \{input\}\textbackslash nAnswer:"}.
+    \item \texttt{hotpotqa} \& \texttt{2wikimqa}: Prefix header \texttt{"Answer the question based on the given passages. Only give me the answer and do not output any other words.\textbackslash n\textbackslash nThe following are given passages.\textbackslash n\{context\}"}; Query suffix \texttt{"Answer the question based on the given passages. Only give me the answer and do not output any other words.\textbackslash n\textbackslash nQuestion: \{input\}\textbackslash nAnswer:"}.
+    \item \texttt{gov\_report}: Prefix header \texttt{"You are given a report by a government agency. Write a concise summary of the key findings and recommendations of the report.\textbackslash n\textbackslash nReport:\textbackslash n\{context\}"}; Query suffix \texttt{"Now, write a concise summary of the report.\textbackslash n\textbackslash nSummary:"}.
+    \item \textsc{RULER} \texttt{S-NIAH} \& \texttt{MK-NIAH}: Haystack essays interleaved with \texttt{"SPECIAL ARCHIVE RECORD: The secret vault authorization code for \{City\} is \{7-digit-code\}."} at target fractional depths; Query suffix asks either for the single target city's $7$-digit code (\texttt{S-NIAH}) or \texttt{"What are the secret vault authorization codes for BOTH \{City\_1\} and \{City\_2\}? State both 7-digit numbers clearly."} (\texttt{MK-NIAH}, scored $100\%$ iff \emph{both} $7$-digit codes appear verbatim in the generated response).
+\end{itemize}
+
+\subsection{Complete 5-Task LongBench Orthogonal Ablation Matrix}\label{app:sub_lb_ablations}
+
+Complementing \Cref{tab:ablations_pareto} in the main text, \Cref{tab:lb_ablation_full} reports all five individual \textsc{LongBench} task scores and macro-averages across our four $8.0\times$ closed-form Wiener ablation configurations on both \textsc{Qwen2.5-7B-Instruct} and \textsc{Llama-3.1-8B-Instruct}. On multi-hop Wikipedia tasks (\texttt{hotpotqa}, \texttt{2wikimqa}), where short single-token entity names dominate over multi-token numerical phrases, $w=1$ pointwise top-$a$ selection trades off multi-token scientific phrase continuity (\texttt{qasper} $-9.91$ on \textsc{Llama-3.1-8B}, \texttt{multifieldqa\_en} $-4.21$ on \textsc{Qwen2.5-7B}, and $16\text{K}$ \textsc{RULER} $-25.0\%$ on both models) for sharper isolated entity picking. Across both natural single-document QA and $16\text{K}$ exact passkey retrieval, the full $5$-gram Target-RoPE ridge-leverage configuration provides the most balanced cross-regime fidelity.
+
+\begin{table}[!htbp]
+\centering
+\small
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{@{}llcccccccc@{}}
+\toprule
+\rowcolor{edTableHead}
+{\sffamily\bfseries Backbone} & {\sffamily\bfseries Ablation Variant ($8.0\times$, Wiener $\gamma_h^*$, $k=4$)} & {\sffamily\bfseries Comp.} & {\sffamily\bfseries Active Slots} & {\sffamily\bfseries Qasper} & {\sffamily\bfseries MultiFieldQA} & {\sffamily\bfseries HotpotQA} & {\sffamily\bfseries 2WikiMQA} & {\sffamily\bfseries GovReport} & {\sffamily\bfseries LB Avg.} \\
+\midrule
+\multirow{4}{*}{\shortstack[l]{\textsc{Qwen2.5}\\\textsc{7B-Inst}}}
+ & \textbf{\duontk{} (Full Closed-Form Wiener)} & $8.02\times$ & $252.4$ & $24.20$ & $26.13$ & $38.36$ & $37.50$ & $9.02$ & $27.04$ \\
+ & \quad $-$ w/o Target-RoPE (Historical RoPE) & $8.02\times$ & $252.4$ & $25.76$ & $26.79$ & $38.33$ & $37.50$ & $\mathbf{9.36}$ & $27.55$ \\
+ & \quad $-$ w/o Ridge Leverage ($\mu_c$ prior off) & $8.02\times$ & $252.4$ & $24.78$ & $\mathbf{26.92}$ & $\mathbf{44.58}$ & $25.00$ & $9.05$ & $26.07$ \\
+ & \quad $-$ w/o Span Pooling ($w=1$ pointwise) & $8.02\times$ & $252.4$ & $\mathbf{25.89}$ & $21.92$ & $43.07$ & $\mathbf{45.62}$ & $9.35$ & $\mathbf{29.17}$ \\
+\midrule
+\multirow{4}{*}{\shortstack[l]{\textsc{Llama-3.1}\\\textsc{8B-Inst}}}
+ & \textbf{\duontk{} (Full Closed-Form Wiener)} & $8.03\times$ & $253.1$ & $\mathbf{46.92}$ & $33.77$ & $31.02$ & $21.52$ & $8.92$ & $28.43$ \\
+ & \quad $-$ w/o Target-RoPE (Historical RoPE) & $8.03\times$ & $253.1$ & $43.54$ & $33.15$ & $33.59$ & $31.85$ & $8.64$ & $30.15$ \\
+ & \quad $-$ w/o Ridge Leverage ($\mu_c$ prior off) & $8.03\times$ & $253.1$ & $43.29$ & $29.46$ & $35.98$ & $32.71$ & $8.99$ & $30.09$ \\
+ & \quad $-$ w/o Span Pooling ($w=1$ pointwise) & $8.03\times$ & $253.1$ & $37.01$ & $\mathbf{39.16}$ & $\mathbf{36.83}$ & $\mathbf{47.20}$ & $\mathbf{9.27}$ & $\mathbf{33.89}$ \\
+\bottomrule
+\end{tabular}%
+}
+\caption{Complete $5$-task \textsc{LongBench} orthogonal mechanism ablation matrix under closed-form holdout Wiener shrinkage ($\kappa_{\mathrm{comp}}=8.0\times$, $k=4$, extracted from \texttt{results/duontk\_ablations\_results.json}).}
+\label{tab:lb_ablation_full}
+\end{table}
+
+\subsection{Complete Qwen2.5-1.5B Mechanistic, Safety, \& Multi-Module Matrices}\label{app:sub_qwen15_full}
+
+Finally, \Cref{tab:qwen15_recon,tab:qwen15_derail_scaling} report the complete mechanistic progression on \textsc{Qwen2.5-1.5B-Instruct} ($L=28$, $M=1{,}213$ tokens across $8$ technical engineering modules; \texttt{results/ntk\_route\_a\_results.json}):
+\begin{itemize}
+    \item \textbf{Operator Progression (\Cref{tab:qwen15_recon}):} Single static \ntkattn{} achieves high mean layer cosine similarity ($0.8737$) yet suffers $1.8885$-nat $\LSE$ MAE and $0.0\%$ verbatim recall (\Cref{thm:paradox}). Chunking into $C=16$ shared linear operators without explicit retrieval anchors cuts $\LSE$ MAE to $0.8670$ nats, while adding Target-RoPE Nystr\"om landmarks and dual-regime head specialization cuts $\LSE$ MAE down to $0.4557$ nats, lifts cosine similarity to $0.8807$, reduces gold answer negative log-likelihood ($\mathrm{Gold\ NLL}$) to $2.3411$, and restores $37.5\%$ needle accuracy + $12.5\%$ multi-hop recall with only $82.5$ active slots.
+    \item \textbf{Off-Context Derailment (\Cref{tab:qwen15_derail_scaling}a):} When $8$ irrelevant technical documents are mounted while querying general math, coding, and MMLU prompts, ungated compressed caches fire on $100\%$ of tokens and raise $\mathrm{KL\_Drift}$ up to $0.4103$ nats; partitioned $\LSE$ monoid gating suppresses prefix mass whenever $\ell_{\mathrm{live}}^*(q) \gg \widehat{\ell}_{\mathrm{mid}}(q)$, cutting prefix activation to $15.0\%$ of tokens and achieving $80.0\%$ off-context accuracy ($\mathrm{KL\_Drift} = 0.3593$, lower than Full KV's $0.3734$).
+    \item \textbf{Multi-Module Composition (\Cref{tab:qwen15_derail_scaling}b):} Across $K \in \{4, 16, 32, 64\}$ mounted document modules ($1{,}024 \to 16{,}384$ prefix tokens), explicit $256$-token cartridge concatenation scales active KV slots and $28$-layer decode latency linearly ($8.49 \to 87.89\text{ms}$, $29.36 \to 469.76\text{MB}$), whereas \duontk{} routes a constant $48$ active slots at $29.21$--$30.31\text{ms}$ ($2.90\times$ speedup and $10.67\times$ VRAM reduction at $K=64$).
+\end{itemize}
+
+\begin{table}[!htbp]
+\centering
+\footnotesize
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{@{}lcccccc@{}}
+\toprule
+\rowcolor{edTableHead}
+{\sffamily\bfseries Operator Architecture (\textsc{Qwen2.5-1.5B}, 28 Layers)} & {\sffamily\bfseries Comp.} & {\sffamily\bfseries Compile (s)} & {\sffamily\bfseries Layer $\operatorname{CosSim}\uparrow$} & {\sffamily\bfseries Rel.\ $\ell_2$ Err.$\downarrow$} & {\sffamily\bfseries $\LSE$ MAE (nats)$\downarrow$} & {\sffamily\bfseries Needle / Multi-Hop} \\
+\midrule
+Full KV Cache ($1.0\times$ Oracle, $1{,}174$ doc slots) & $1.00\times$ & $0.00\text{s}$ & $1.0000$ & $0.0000$ & $0.0000$ & $56.3\%$ / $37.5\%$ \\
+Single Static \ntkattn{} ($C=1, 0$ KV slots) & $17.01\times$ & $0.26\text{s}$ & $0.8737$ & $0.4670$ & $1.8885$ & $0.0\%$ / $0.0\%$ \\
+Chunked Shared-Linear NTK ($C=16, 0$ KV slots) & $5.84\times$ & $9.32\text{s}$ & $0.7329$ & $0.6738$ & $0.8670$ & $0.0\%$ / $0.0\%$ \\
+SNTK-v2 Subspace Operator ($9.2\times$, Top-2) & $9.17\times$ & $0.41\text{s}$ & $0.7073$ & $0.7038$ & $1.2641$ & $12.5\%$ / $0.0\%$ \\
+SNTK-v2 Subspace Operator ($6.4\times$, Top-3) & $6.38\times$ & $0.44\text{s}$ & $0.7521$ & $0.6820$ & $1.1693$ & $12.5\%$ / $0.0\%$ \\
+Ablation: Nystr\"om Leverage Select Only (No NTK Fit) & $5.97\times$ & $1.85\text{s}$ & $0.7658$ & $0.6966$ & $0.5192$ & $12.5\%$ / $0.0\%$ \\
+Target-RoPE Nystr\"om-NTK ($8.9\times$, Uniform Heads) & $8.86\times$ & $3.01\text{s}$ & $0.8053$ & $0.5694$ & $0.6491$ & $12.5\%$ / $0.0\%$ \\
+Target-RoPE Nystr\"om-NTK ($6.0\times$, Uniform Heads) & $5.97\times$ & $4.12\text{s}$ & $0.8297$ & $0.5311$ & $0.5321$ & $25.0\%$ / $0.0\%$ \\
+\midrule
+\rowcolor{duorow}\textbf{\duontk{} ($10.2\times$, Top-2, $21.0$ active slots, $\mathrm{NLL}=2.86$)} & $\mathbf{10.20\times}$ & $2.07\text{s}$ & $0.8053$ & $0.5694$ & $0.6491$ & $\mathbf{25.0\%}$ / $0.0\%$ \\
+\rowcolor{duorow}\textbf{\duontk{} ($6.7\times$, Top-3, $52.8$ active slots, $\mathrm{NLL}=2.57$)} & $\mathbf{6.68\times}$ & $1.94\text{s}$ & $0.8297$ & $0.5311$ & $0.5321$ & $\mathbf{25.0\%}$ / $\mathbf{12.5\%}$ \\
+\rowcolor{duorow}\textbf{\duontk{} ($4.6\times$, Hi-Fi, $82.5$ active slots, $\mathrm{NLL}=2.34$)} & $\mathbf{4.59\times}$ & $1.64\text{s}$ & $\mathbf{0.8807}$ & $\mathbf{0.4469}$ & $\mathbf{0.4557}$ & $\mathbf{37.5\%}$ / $\mathbf{12.5\%}$ \\
+\bottomrule
+\end{tabular}%
+}
+\caption{Complete $28$-layer hidden-state reconstruction fidelity, $\LSE$ partition accuracy, gold answer NLL, and verbatim QA progression on \textsc{Qwen2.5-1.5B-Instruct} (\texttt{results/ntk\_route\_a\_results.json}).}
+\label{tab:qwen15_recon}
+\end{table}
+
+\begin{table}[!htbp]
+\centering
+\small
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{@{}lccc@{\hspace{20pt}}ccccc@{}}
+\toprule
+\rowcolor{edTableHead}
+\multicolumn{4}{c}{\sffamily\bfseries (a) Off-Context Derailment ($8$ Irrelevant Modules)} & \multicolumn{5}{c}{\sffamily\bfseries (b) Multi-Cartridge Composition Scaling ($K = 4 \dots 64$)} \\
+\cmidrule(r){1-4}\cmidrule(l){5-9}
+\rowcolor{edTableHead}
+{\sffamily\bfseries Mounted Configuration} & {\sffamily\bfseries Acc.$\uparrow$} & {\sffamily\bfseries $\mathrm{KL\_Drift}\downarrow$} & {\sffamily\bfseries Active $\%$} & {\sffamily\bfseries $K$ ($M$ tok)} & {\sffamily\bfseries Explicit ms} & {\sffamily\bfseries \duontk{} ms} & {\sffamily\bfseries Explicit MB} & {\sffamily\bfseries \duontk{} MB} \\
+\midrule
+Clean Base (No Docs) & $70.0\%$ & $0.0000$ & $0.0\%$   & $4$ ($1{,}024$)   & $8.49\text{ms}$  & $29.52\text{ms}$ & $29.36\text{MB}$  & $\mathbf{2.75\text{MB}}$ \\
+Full KV ($8$ Docs)   & $70.0\%$ & $0.3734$ & $100.0\%$ & $16$ ($4{,}096$)  & $23.00\text{ms}$ & $29.59\text{ms}$ & $117.44\text{MB}$ & $\mathbf{11.01\text{MB}}$ \\
+\textsc{MeanPool} (Ungated) & $60.0\%$ & $0.1512$ & $100.0\%$ & $32$ ($8{,}192$) & $44.55\text{ms}$ & $\mathbf{29.21\text{ms}}$ & $234.88\text{MB}$ & $\mathbf{22.02\text{MB}}$ \\
+Ungated Nystr\"om-NTK & $70.0\%$ & $0.4103$ & $100.0\%$ & $64$ ($16{,}384$) & $87.89\text{ms}$ & $\mathbf{30.31\text{ms}}$ & $469.76\text{MB}$ & $\mathbf{44.04\text{MB}}$ \\
+\rowcolor{duorow}\textbf{\duontk{} ($\LSE$-Gated)} & $\mathbf{80.0\%}$ & $\mathbf{0.3593}$ & $\mathbf{15.0\%}$ & \textbf{Gain at $K=64$} & \multicolumn{2}{c}{\textbf{$\mathbf{2.90\times}$ speedup ($48$ slots)}} & \multicolumn{2}{c}{\textbf{$\mathbf{10.67\times}$ VRAM$\downarrow$}} \\
+\bottomrule
+\end{tabular}%
+}
+\caption{Complete verified telemetry for \textbf{(a)} off-context $\mathrm{KL\_Drift}$ and natural $\LSE$ prefix suppression when $8$ irrelevant modules are mounted, and \textbf{(b)} $28$-layer per-token decode latency and cache VRAM across $K \in \{4, 16, 32, 64\}$ mounted modules on \textsc{Qwen2.5-1.5B-Instruct}.}
+\label{tab:qwen15_derail_scaling}
+\end{table}

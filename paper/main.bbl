@@ -1,0 +1,427 @@
+\begin{thebibliography}{57}
+\providecommand{\natexlab}[1]{#1}
+
+\bibitem[{Addanki et~al.(2023)Addanki, Li, Song, and Yang}]{addanki2023onepass}
+Raghav Addanki, Chenyang Li, Zhao Song, and Chiwun Yang. 2023.
+\newblock One pass streaming algorithm for super long token attention
+  approximation in sublinear space.
+\newblock \emph{arXiv preprint arXiv:2311.14652}.
+
+\bibitem[{Adnan et~al.(2024)Adnan, Arunkumar, Jain, Nair, Soloveychik, and
+  Kamath}]{adnan2024keyformer}
+Muhammad Adnan, Akhil Arunkumar, Gaurav Jain, Prashant~J Nair, Ilya
+  Soloveychik, and Purushotham Kamath. 2024.
+\newblock {Keyformer}: {KV} cache reduction through key tokens selection for
+  efficient generative inference.
+\newblock In \emph{Proceedings of Machine Learning and Systems (MLSys)}.
+
+\bibitem[{Bai et~al.(2024)Bai, Lv, Zhang, Lyu, Tang, Huang, Du, Liu, Zeng, Hou,
+  Dong, Tang, and Li}]{bai2024longbench}
+Yushi Bai, Xin Lv, Jiajie Zhang, Hongchang Lyu, Jiankai Tang, Zhidian Huang,
+  Zhengxiao Du, Xiao Liu, Aohan Zeng, Lei Hou, Yuxiao Dong, Jie Tang, and
+  Juanzi Li. 2024.
+\newblock {LongBench}: A bilingual, multitask benchmark for long context
+  understanding.
+\newblock In \emph{Proceedings of the 62nd Annual Meeting of the Association
+  for Computational Linguistics (ACL)}, pages 3119--3137.
+
+\bibitem[{Cai et~al.(2024)Cai, Zhang, Gao, Liu, Liu, Lu, Xiong, Dong, Chang,
+  Hu, and Xiao}]{cai2024pyramidkv}
+Zefan Cai, Yichi Zhang, Bofei Gao, Yuliang Liu, Tianyu Liu, Keming Lu, Wayne
+  Xiong, Yue Dong, Baobao Chang, Junjie Hu, and Wen Xiao. 2024.
+\newblock {PyramidKV}: Dynamic {KV} cache compression based on pyramidal
+  information funneling.
+\newblock \emph{arXiv preprint arXiv:2406.02069}.
+
+\bibitem[{Chen et~al.(2025{\natexlab{a}})Chen, Li, Liang, Long, Shi, Song, and
+  Zhang}]{chen2025circuit}
+Bo~Chen, Xiaoyu Li, Yingyu Liang, Jiangxuan Long, Zhenmei Shi, Zhao Song, and
+  Jiahao Zhang. 2025{\natexlab{a}}.
+\newblock Circuit complexity bounds for {RoPE}-based transformer architecture.
+\newblock In \emph{Proceedings of the 2025 Conference on Empirical Methods in
+  Natural Language Processing (EMNLP)}, pages 11080--11097. Association for
+  Computational Linguistics.
+
+\bibitem[{Chen et~al.(2025{\natexlab{b}})Chen, Li, Liang, Shi, and
+  Song}]{chen2025bypassing}
+Bo~Chen, Xiaoyu Li, Yingyu Liang, Zhenmei Shi, and Zhao Song.
+  2025{\natexlab{b}}.
+\newblock Bypassing the exponential dependency: Looped transformers efficiently
+  learn in-context by multi-step gradient descent.
+\newblock In \emph{International Conference on Artificial Intelligence and
+  Statistics (AISTATS)}.
+
+\bibitem[{Chen et~al.(2025{\natexlab{c}})Chen, Li, Liang, Shi, and
+  Song}]{chen2024mamba}
+Yifang Chen, Xiaoyu Li, Yingyu Liang, Zhenmei Shi, and Zhao Song.
+  2025{\natexlab{c}}.
+\newblock The computational limits of state-space models and {Mamba} via the
+  lens of circuit complexity.
+\newblock In \emph{Conference on Parsimony and Learning (CPAL)}.
+
+\bibitem[{Chevalier et~al.(2023)Chevalier, Wettig, Ajith, and
+  Chen}]{chevalier2023adapting}
+Alexis Chevalier, Alexander Wettig, Anirudh Ajith, and Danqi Chen. 2023.
+\newblock Adapting language models to compress contexts.
+\newblock In \emph{Proceedings of the 2023 Conference on Empirical Methods in
+  Natural Language Processing (EMNLP)}, pages 3829--3846. Association for
+  Computational Linguistics.
+
+\bibitem[{Choromanski et~al.(2021)Choromanski, Likhosherstov, Dohan, Song,
+  Gane, Sarlos, Hawkins, Davis, Mohiuddin, Kaiser, Belanger, Colwell, and
+  Weller}]{choromanski2021rethinking}
+Krzysztof Choromanski, Valerii Likhosherstov, David Dohan, Xingyou Song,
+  Andreea Gane, Tamas Sarlos, Peter Hawkins, Jared Davis, Afroz Mohiuddin,
+  Lukasz Kaiser, David Belanger, Lucy Colwell, and Adrian Weller. 2021.
+\newblock Rethinking attention with {Performers}.
+\newblock In \emph{International Conference on Learning Representations
+  (ICLR)}.
+
+\bibitem[{Dao et~al.(2022)Dao, Fu, Ermon, Rudra, and
+  R{\'e}}]{dao2022flashattention}
+Tri Dao, Daniel~Y Fu, Stefano Ermon, Atri Rudra, and Christopher R{\'e}. 2022.
+\newblock {FlashAttention}: Fast and memory-efficient exact attention with
+  {IO}-awareness.
+\newblock In \emph{Advances in Neural Information Processing Systems
+  (NeurIPS)}, volume~35, pages 16344--16359.
+
+\bibitem[{Dao and Gu(2024)}]{dao2024transformers}
+Tri Dao and Albert Gu. 2024.
+\newblock Transformers are {SSMs}: Generalized models and efficient algorithms
+  through structured state space duality.
+\newblock In \emph{International Conference on Machine Learning (ICML)}.
+
+\bibitem[{Deng et~al.(2024)Deng, Song, Xiong, and Yang}]{deng2024sparse}
+Yichuan Deng, Zhao Song, Jing Xiong, and Chiwun Yang. 2024.
+\newblock How sparse attention approximates exact attention? your attention is
+  naturally $n^{C}$-sparse.
+\newblock \emph{arXiv preprint arXiv:2404.02690}.
+
+\bibitem[{Dubey et~al.(2024)Dubey, Jauhri, Pandey, Kadian, Al-Dahle, Letman,
+  Mathur, Schelten, Yang, Fan et~al.}]{dubey2024llama}
+Abhimanyu Dubey, Abhinav Jauhri, Abhinav Pandey, Abhishek Kadian, Ahmad
+  Al-Dahle, Aiesha Letman, Akhil Mathur, Alan Schelten, Amy Yang, Angela Fan,
+  et~al. 2024.
+\newblock The {Llama} 3 herd of models.
+\newblock \emph{arXiv preprint arXiv:2407.21783}.
+
+\bibitem[{Eyuboglu et~al.(2025)Eyuboglu, Arora, Spector, and
+  Ré}]{eyuboglu2025cartridges}
+Sabri Eyuboglu, Simran Arora, Benjamin Spector, and Christopher Ré. 2025.
+\newblock Cartridges: Lightweight and general-purpose long context
+  representations via self-study.
+\newblock In \emph{International Conference on Machine Learning (ICML)}.
+
+\bibitem[{Feng et~al.(2024)Feng, Lv, Cao, Xie, and Zhou}]{feng2024adakv}
+Yuan Feng, Junlin Lv, Yukun Cao, Xike Xie, and S~Kevin Zhou. 2024.
+\newblock {Ada-KV}: Optimizing {KV} cache eviction by adaptive budget
+  allocation for efficient {LLM} inference.
+\newblock \emph{arXiv preprint arXiv:2407.11550}.
+
+\bibitem[{Feng et~al.(2026)Feng, Lv, Guo, Cao, Zhou, and
+  Xie}]{feng2026criticalkv}
+Yuan Feng, Junlin Lv, Haoyu Guo, Yukun Cao, S~Kevin Zhou, and Xike Xie. 2026.
+\newblock {CriticalKV}: Optimizing {KV} cache eviction from an output
+  perturbation perspective.
+\newblock In \emph{International Conference on Machine Learning (ICML)}.
+
+\bibitem[{Ge et~al.(2024)Ge, Zhang, Liu, Zhang, Han, and Gao}]{ge2024fastgen}
+Suyu Ge, Yunan Zhang, Liyuan Liu, Minjia Zhang, Jiawei Han, and Jianfeng Gao.
+  2024.
+\newblock Model tells you what to discard: Adaptive {KV} cache compression for
+  {LLMs}.
+\newblock In \emph{International Conference on Learning Representations
+  (ICLR)}.
+
+\bibitem[{Han et~al.(2024)Han, Jayaram, Karbasi, Mirrokni, Woodruff, and
+  Zandieh}]{han2024hyperattention}
+Insu Han, Rajesh Jayaram, Amin Karbasi, Vahab Mirrokni, David~P Woodruff, and
+  Amir Zandieh. 2024.
+\newblock {HyperAttention}: Long-context attention in near-linear time.
+\newblock In \emph{International Conference on Learning Representations
+  (ICLR)}.
+
+\bibitem[{Hooper et~al.(2024)Hooper, Kim, Mohammadzadeh, Mahoney, Shao,
+  Keutzer, and Gholami}]{hooper2024kvquant}
+Coleman Hooper, Sehoon Kim, Hiva Mohammadzadeh, Michael~W Mahoney, Yakun~Sophia
+  Shao, Kurt Keutzer, and Amir Gholami. 2024.
+\newblock {KVQuant}: Towards 10 million context length {LLM} inference with
+  {KV} cache quantization.
+\newblock In \emph{Advances in Neural Information Processing Systems
+  (NeurIPS)}.
+
+\bibitem[{Hsieh et~al.(2024)Hsieh, Sun, Kriman, Acharya, Rekesh, Jia, Zhang,
+  and Ginsburg}]{hsieh2024ruler}
+Cheng-Ping Hsieh, Simeng Sun, Samuel Kriman, Shantanu Acharya, Dima Rekesh, Fei
+  Jia, Yang Zhang, and Boris Ginsburg. 2024.
+\newblock {RULER}: What's the real context size of your long-context language
+  models?
+\newblock In \emph{Conference on Language Modeling (COLM)}.
+
+\bibitem[{Hu et~al.(2022)Hu, Shen, Wallis, Allen-Zhu, Li, Wang, Wang, and
+  Chen}]{hu2022lora}
+Edward~J Hu, Yelong Shen, Phillip Wallis, Zeyuan Allen-Zhu, Yuanzhi Li, Shean
+  Wang, Lu~Wang, and Weizhu Chen. 2022.
+\newblock {LoRA}: Low-rank adaptation of large language models.
+\newblock In \emph{International Conference on Learning Representations
+  (ICLR)}.
+
+\bibitem[{Jacot et~al.(2018)Jacot, Gabriel, and Hongler}]{jacot2018neural}
+Arthur Jacot, Franck Gabriel, and Cl{\'e}ment Hongler. 2018.
+\newblock Neural tangent kernel: Convergence and generalization in neural
+  networks.
+\newblock In \emph{Advances in Neural Information Processing Systems
+  (NeurIPS)}, volume~31.
+
+\bibitem[{Katharopoulos et~al.(2020)Katharopoulos, Vyas, Pappas, and
+  Fleuret}]{katharopoulos2020transformers}
+Angelos Katharopoulos, Apoorv Vyas, Nikolaos Pappas, and Fran{\c{c}}ois
+  Fleuret. 2020.
+\newblock Transformers are {RNNs}: Fast autoregressive transformers with linear
+  attention.
+\newblock In \emph{International Conference on Machine Learning (ICML)}.
+
+\bibitem[{Ke et~al.(2025)Ke, Liang, Shi, Song, and Yang}]{ke2025curse}
+Yekun Ke, Yingyu Liang, Zhenmei Shi, Zhao Song, and Chiwun Yang. 2025.
+\newblock Curse of attention: A kernel-based perspective for why transformers
+  fail to generalize on time series forecasting and beyond.
+\newblock In \emph{Conference on Parsimony and Learning (CPAL)}.
+
+\bibitem[{Li and Liang(2021)}]{li2021prefix}
+Xiang~Lisa Li and Percy Liang. 2021.
+\newblock Prefix-tuning: Optimizing continuous prompts for generation.
+\newblock In \emph{Proceedings of the 59th Annual Meeting of the Association
+  for Computational Linguistics (ACL)}, pages 4582--4597.
+
+\bibitem[{Li and Long(2026{\natexlab{a}})}]{li2026anytime}
+Xiaoyu Li and Jiangxuan Long. 2026{\natexlab{a}}.
+\newblock Anytime-valid {PAC-Bayes} certificates for adaptive test-time
+  scaling.
+\newblock In \emph{Advances in Neural Information Processing Systems
+  (NeurIPS)}.
+
+\bibitem[{Li and Long(2026{\natexlab{b}})}]{li2026price}
+Xiaoyu Li and Jiangxuan Long. 2026{\natexlab{b}}.
+\newblock The price of choosing examples: Context overfitting in adaptive
+  in-context learning.
+\newblock In \emph{Advances in Neural Information Processing Systems
+  (NeurIPS)}.
+
+\bibitem[{Li et~al.(2026)Li, Sha, Yang, and Shi}]{li2026categorical}
+Xiaoyu Li, Zhizhou Sha, Chiwun Yang, and Dai Shi. 2026.
+\newblock A categorical atlas of parameter-efficient fine-tuning: Cones,
+  orbits, and gauges.
+\newblock \emph{arXiv preprint arXiv:2610.12728}.
+
+\bibitem[{Li and Yang(2026)}]{li2026recalibrating}
+Xiaoyu Li and Chiwun Yang. 2026.
+\newblock Recalibrating many questions with few labels: Minimax rates and
+  identification limits.
+\newblock \emph{arXiv preprint arXiv:2610.18488}.
+
+\bibitem[{Li et~al.(2024)Li, Huang, Yang, Venkitesh, Locatelli, Ye, Cai, Lewis,
+  and Chen}]{li2024snapkv}
+Yuhong Li, Yingbing Huang, Bowen Yang, Bharat Venkitesh, Acyr Locatelli,
+  Hanchen Ye, Tianle Cai, Patrick Lewis, and Deming Chen. 2024.
+\newblock {SnapKV}: {LLM} knows what you are looking for before generation.
+\newblock In \emph{Advances in Neural Information Processing Systems
+  (NeurIPS)}.
+
+\bibitem[{Liang et~al.(2025)Liang, Shi, Song, and Yang}]{liang2025infinite}
+Yingyu Liang, Zhenmei Shi, Zhao Song, and Chiwun Yang. 2025.
+\newblock \href {https://doi.org/10.18653/v1/2025.emnlp-main.563} {Towards
+  infinite-long prefix in transformer}.
+\newblock In \emph{Proceedings of the 2025 Conference on Empirical Methods in
+  Natural Language Processing (EMNLP)}, pages 11127--11191. Association for
+  Computational Linguistics.
+
+\bibitem[{Liu et~al.(2023)Liu, Desai, Liao, Wang, Xie, Xu, Kyrillidis, and
+  Shrivastava}]{liu2023scissorhands}
+Zichang Liu, Aditya Desai, Fangshuo Liao, Weitao Wang, Victor Xie, Zhaozhuo Xu,
+  Anastasios Kyrillidis, and Anshumali Shrivastava. 2023.
+\newblock {Scissorhands}: Exploiting the persistence of importance hypothesis
+  for {LLM} {KV} cache compression at test time.
+\newblock In \emph{Advances in Neural Information Processing Systems
+  (NeurIPS)}.
+
+\bibitem[{Liu et~al.(2024)Liu, Yuan, Jin, Zhong, Xu, Braverman, Chen, and
+  Hu}]{liu2024kivi}
+Zirui Liu, Jiayi Yuan, Hongye Jin, Shaochen Zhong, Zhaozhuo Xu, Vladimir
+  Braverman, Beidi Chen, and Xia Hu. 2024.
+\newblock {KIVI}: A tuning-free asymmetric 2bit quantization for {KV} cache.
+\newblock In \emph{International Conference on Machine Learning (ICML)}.
+
+\bibitem[{Mu et~al.(2023)Mu, Li, and Goodman}]{mu2023learning}
+Jesse Mu, Xiang~Lisa Li, and Noah Goodman. 2023.
+\newblock Learning to compress prompts with gist tokens.
+\newblock In \emph{Advances in Neural Information Processing Systems
+  (NeurIPS)}.
+
+\bibitem[{Musco and Musco(2017)}]{musco2017recursive}
+Cameron Musco and Christopher Musco. 2017.
+\newblock Recursive sampling for the {Nystr{\"o}m} method.
+\newblock In \emph{Advances in Neural Information Processing Systems
+  (NeurIPS)}, volume~30.
+
+\bibitem[{Peng et~al.(2026)Peng, Wu, Wu, Han, Xie, Tu, and Lai}]{peng2026grkv}
+Junjie Peng, You Wu, Haoyi Wu, Jialong Han, Xiaohua Xie, Kewei Tu, and
+  Jianhuang Lai. 2026.
+\newblock \href {https://doi.org/10.18653/2026.emnlp-main.2199} {{GRKV}: Global
+  regression for training-free {KV} cache compression in long-context {LLM}s}.
+\newblock In \emph{Proceedings of the 2026 Conference on Empirical Methods in
+  Natural Language Processing (EMNLP)}, pages 49990--50014. Association for
+  Computational Linguistics.
+
+\bibitem[{Shi et~al.(2026{\natexlab{a}})Shi, Han, Li, Thompson, and
+  Hern{\'a}ndez-Lobato}]{shi2026plato}
+Dai Shi, Andi Han, Xiaoyu Li, Luke Thompson, and Jos{\'e}~Miguel
+  Hern{\'a}ndez-Lobato. 2026{\natexlab{a}}.
+\newblock From {Plato} to {Aristotle}: Toward a general theory of
+  representation hypotheses.
+\newblock \emph{arXiv preprint arXiv:2610.20286}.
+
+\bibitem[{Shi et~al.(2026{\natexlab{b}})Shi, Li, Han, and
+  Hern{\'a}ndez-Lobato}]{shi2026superposition}
+Dai Shi, Xiaoyu Li, Andi Han, and Jos{\'e}~Miguel Hern{\'a}ndez-Lobato.
+  2026{\natexlab{b}}.
+\newblock Feature superposition in neural networks: From theory to practice.
+\newblock \emph{arXiv preprint arXiv:2609.06862}.
+
+\bibitem[{Shi et~al.(2026{\natexlab{c}})Shi, Li, and
+  Hern{\'a}ndez-Lobato}]{shi2026jump}
+Dai Shi, Xiaoyu Li, and Jos{\'e}~Miguel Hern{\'a}ndez-Lobato.
+  2026{\natexlab{c}}.
+\newblock When the canonical completion is wrong: Formalizing and measuring the
+  jump in large language models.
+\newblock \emph{arXiv preprint arXiv:2608.26187}.
+
+\bibitem[{Singhania et~al.(2024)Singhania, Singh, He, Feizi, and
+  Bhatele}]{singhania2024loki}
+Prajwal Singhania, Siddharth Singh, Shwai He, Soheil Feizi, and Abhinav
+  Bhatele. 2024.
+\newblock {Loki}: Low-rank keys for efficient sparse attention.
+\newblock In \emph{Advances in Neural Information Processing Systems
+  (NeurIPS)}.
+
+\bibitem[{Su et~al.(2024)Su, Ahmed, Lu, Pan, Bo, and Liu}]{su2024roformer}
+Jianlin Su, Murtadha Ahmed, Yu~Lu, Shengfeng Pan, Wen Bo, and Yunfeng Liu.
+  2024.
+\newblock {RoFormer}: Enhanced transformer with rotary position embedding.
+\newblock \emph{Neurocomputing}, 568:127063.
+
+\bibitem[{Tang et~al.(2025)Tang, Lin, Lin, Han, Ke, Hong, Yao, and
+  Wang}]{tang2025razorattention}
+Hanlin Tang, Yang Lin, Jing Lin, Qingsen Han, Danning Ke, Shikuan Hong, Yiwu
+  Yao, and Gongyi Wang. 2025.
+\newblock {RazorAttention}: Efficient {KV} cache compression through retrieval
+  heads.
+\newblock In \emph{International Conference on Learning Representations
+  (ICLR)}.
+
+\bibitem[{Tang et~al.(2024)Tang, Zhao, Zhu, Xiao, Kasikci, and
+  Han}]{tang2024quest}
+Jiaming Tang, Yilong Zhao, Kan Zhu, Guangxuan Xiao, Baris Kasikci, and Song
+  Han. 2024.
+\newblock {Quest}: Query-aware sparsity for efficient long-context {LLM}
+  inference.
+\newblock In \emph{International Conference on Machine Learning (ICML)}.
+
+\bibitem[{Wu et~al.(2025)Wu, Wang, Xiao, Peng, and Fu}]{wu2025retrieval}
+Wenhao Wu, Yizhong Wang, Guangxuan Xiao, Hao Peng, and Yao Fu. 2025.
+\newblock Retrieval head mechanistically explains long-context factuality.
+\newblock In \emph{International Conference on Learning Representations
+  (ICLR)}.
+
+\bibitem[{Xiao et~al.(2025)Xiao, Tang, Zuo, Guo, Yang, Tang, Fu, and
+  Han}]{xiao2025duoattention}
+Guangxuan Xiao, Jiaming Tang, Jingwei Zuo, Junxian Guo, Shang Yang, Haotian
+  Tang, Yao Fu, and Song Han. 2025.
+\newblock {DuoAttention}: Efficient long-context {LLM} inference with retrieval
+  and streaming heads.
+\newblock In \emph{International Conference on Learning Representations
+  (ICLR)}.
+
+\bibitem[{Xiao et~al.(2024)Xiao, Tian, Chen, Han, and
+  Lewis}]{xiao2024efficient}
+Guangxuan Xiao, Yuandong Tian, Beidi Chen, Song Han, and Mike Lewis. 2024.
+\newblock Efficient streaming language models with attention sinks.
+\newblock In \emph{International Conference on Learning Representations
+  (ICLR)}.
+
+\bibitem[{Xiong et~al.(2025)Xiong, Shen, Zheng, Wan, Zhao, Yang, Ye, Yang,
+  Kong, and Wong}]{xiong2025parallelcomp}
+Jing Xiong, Jianghan Shen, Chuanyang Zheng, Zhongwei Wan, Chenyang Zhao, Chiwun
+  Yang, Fanghua Ye, Hongxia Yang, Lingpeng Kong, and Ngai Wong. 2025.
+\newblock {ParallelComp}: Parallel long-context compressor for length
+  extrapolation.
+\newblock In \emph{International Conference on Machine Learning (ICML)}.
+
+\bibitem[{Xiong et~al.(2021)Xiong, Zeng, Chakraborty, Tan, Fung, Li, and
+  Singh}]{xiong2021nystromformer}
+Yunyang Xiong, Zhanpeng Zeng, Rudrasis Chakraborty, Mingxing Tan, Glenn Fung,
+  Yin Li, and Vikas Singh. 2021.
+\newblock {Nystr{\"o}mformer}: A {Nystr{\"o}m}-based algorithm for
+  approximating self-attention.
+\newblock In \emph{Proceedings of the AAAI Conference on Artificial
+  Intelligence (AAAI)}.
+
+\bibitem[{Yang et~al.(2024)Yang, Yang, Zhang, Hui, Zheng, Yu, Li, Liu, Huang,
+  Wei et~al.}]{yang2024qwen2}
+An~Yang, Baosong Yang, Beichen Zhang, Binyuan Hui, Bo~Zheng, Bowen Yu,
+  Chengyuan Li, Dayiheng Liu, Fei Huang, Haoran Wei, et~al. 2024.
+\newblock {Qwen2.5} technical report.
+\newblock \emph{arXiv preprint arXiv:2412.15115}.
+
+\bibitem[{Yang(2025)}]{yang2025unifying}
+Chiwun Yang. 2025.
+\newblock Unifying learning dynamics and generalization in transformers scaling
+  law.
+\newblock \emph{arXiv preprint arXiv:2512.22088}.
+
+\bibitem[{Yang and Li(2026{\natexlab{a}})}]{yang2026beyond}
+Chiwun Yang and Xiaoyu Li. 2026{\natexlab{a}}.
+\newblock Beyond sparse weights: When is attention compressible?
+\newblock \emph{arXiv preprint arXiv:2608.21541}.
+
+\bibitem[{Yang and Li(2026{\natexlab{b}})}]{yang2026spectrum}
+Chiwun Yang and Xiaoyu Li. 2026{\natexlab{b}}.
+\newblock One spectrum, two resources: Data-memory scaling in autoregressive
+  prediction.
+\newblock \emph{arXiv preprint arXiv:2609.13500}.
+
+\bibitem[{Yang et~al.(2026)Yang, Tang, Zhen, and Lv}]{yang2026capkv}
+Jiaming Yang, Chenwei Tang, Liangli Zhen, and Jiancheng Lv. 2026.
+\newblock Rethinking {KV} cache eviction via a unified information-theoretic
+  objective.
+\newblock In \emph{International Conference on Machine Learning (ICML)}.
+
+\bibitem[{Yang et~al.(2025)Yang, Kautz, and Hatamizadeh}]{yang2025gated}
+Songlin Yang, Jan Kautz, and Ali Hatamizadeh. 2025.
+\newblock Gated delta networks: Improving {Mamba2} with delta rule.
+\newblock In \emph{International Conference on Learning Representations
+  (ICLR)}.
+
+\bibitem[{Zhang et~al.(2024)Zhang, Du, Luo, Zhong, Zhang, Liu, and
+  Ji}]{zhang2024cam}
+Yuxin Zhang, Yuxuan Du, Gen Luo, Yunshan Zhong, Zhenyu Zhang, Shiwei Liu, and
+  Rongrong Ji. 2024.
+\newblock {CaM}: Cache merging for memory-efficient {LLMs} inference.
+\newblock In \emph{International Conference on Machine Learning (ICML)}.
+
+\bibitem[{Zhang et~al.(2023)Zhang, Sheng, Zhou, Chen, Zheng, Cai, Song, Tian,
+  R{\'e}, Barrett, Wang, and Chen}]{zhang2023h2o}
+Zhenyu Zhang, Ying Sheng, Tianyi Zhou, Tianlong Chen, Lianmin Zheng, Ruisi Cai,
+  Zhao Song, Yuandong Tian, Christopher R{\'e}, Clark Barrett, Zhangyang Wang,
+  and Beidi Chen. 2023.
+\newblock {H2O}: Heavy-hitter oracle for efficient generative inference of
+  large language models.
+\newblock In \emph{Advances in Neural Information Processing Systems
+  (NeurIPS)}.
+
+\bibitem[{Zhao et~al.(2026)Zhao, Li, Shi, Gao, and Han}]{zhao2026amortizing}
+Lanxin Zhao, Xiaoyu Li, Dai Shi, Junbin Gao, and Andi Han. 2026.
+\newblock Amortizing exact orthogonality: Drift-triggered restoration for
+  orthogonal fine-tuning.
+\newblock \emph{arXiv preprint arXiv:2611.33589}.
+
+\end{thebibliography}

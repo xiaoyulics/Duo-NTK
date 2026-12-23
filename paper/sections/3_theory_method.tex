@@ -1,0 +1,109 @@
+\section{Theory \& Duo-NTK Architecture}\label{sec:theory_method}
+
+We first establish lower bounds explaining why single static NTK operators and post-RoPE token pooling fail on exact long-context retrieval (\Cref{sec:sub_paradox}). We then derive \duontk{} from a budget-constrained post-prefix variational risk objective (\Cref{sec:sub_arch}), analyze its hardware HBM I/O complexity, and prove its chunk-count-independent composition bound and Wiener shrinkage optimality (\Cref{sec:sub_bounds}). Complete proofs appear in \Cref{app:proofs}.
+
+\subsection{Theoretical Limits of Static NTK Memory}\label{sec:sub_paradox}
+
+Why does static \ntkattn{} \citep{liang2025infinite} attain high hidden-state cosine similarity yet fail on exact factual lookup? We formalize the spectral tension between diffuse aggregation and sharp dictionary retrieval.
+
+\begin{restatable}[Smoothness--Recall Paradox]{theorem}{ThmParadox}\label{thm:paradox}
+Let $K \in \R^{M \times d}$ be prefix keys with $\norm{k_i}_2 = \sqrt{d}$ and $V = \mathbf{1}_M \bar{v}^\top + \widetilde{V} \in \R^{M \times d}$ be prefix values decomposed into global mean $\bar{v} \in \R^d$ ($\norm{\bar{v}}_2 > 0$) and zero-mean isotropic innovations $\widetilde{V}$ ($\E[\tilde{v}_i] = 0$, $\E[\tilde{v}_i \tilde{v}_j^\top] = \frac{\sigma_v^2}{d} \delta_{ij} I_d$, so $\Var(V) = \sigma_v^2$). Consider any static operator $\widehat{O}(q) = \phi(q)^\top Z$ with feature map $\phi: \R^d \to \R^{1+\Deff}$ containing the constant bias ($1 \in \operatorname{span}(\phi)$) and effective rank $\Deff < M - 1$. Then:
+\begin{enumerate}
+    \item \textbf{(Diffuse Smoothness Regime)} For any query $q$ with bounded logit spread $\Delta(q) \coloneqq \max_i \frac{\ip{q}{k_i}}{\sqrt{d}} - \min_i \frac{\ip{q}{k_i}}{\sqrt{d}} \le \kappa$, there exists $Z$ such that as $M \to \infty$,
+    \begin{equation}\label{eq:diffuse_smooth}
+        \E_{\widetilde{V}}\!\left[\norm{\Attn^*(q; K, V) - \bar{v}}_2^2\right] \le \frac{e^{\kappa}\sigma_v^2}{M}, \qquad
+        1 - \operatorname{CosSim}\!\big(\widehat{O}(q), \Attn^*(q)\big) = \mathcal{O}\!\left(\frac{1}{M}\right).
+    \end{equation}
+    \item \textbf{(Sharp Needle Recall Lower Bound)} Suppose needle queries $\{q_i^*\}_{i=1}^M$ focus attention onto slot $i$ with mass $\alpha_i(q_i^*) \ge 1 - \varepsilon$. Then for \emph{every} parameter matrix $Z \in \R^{(1+\Deff)\times d}$,
+    \begin{equation}\label{eq:needle_lb}
+        \left(\frac{1}{M}\sum_{i=1}^{M} \E_{\widetilde{V}}\norm{\widehat{O}(q_i^*) - \Attn^*(q_i^*)}_2^2\right)^{\!1/2}
+        \ge \left(\sqrt{1 - \frac{\Deff}{M - 1}} - 2\varepsilon\right) \sqrt{\Var_{\mathrm{cent}}(V)}.
+    \end{equation}
+    As $\varepsilon \to 0$, needle MSE exceeds $\big(1 - \frac{\Deff}{M-1}\big)\Var_{\mathrm{cent}}(V) \to \sigma_v^2$ as $M/\Deff \to \infty$.
+\end{enumerate}
+\end{restatable}
+
+\paragraph{Mechanistic Interpretation.}
+\Cref{thm:paradox} explains our empirical paradox quantitatively (\Cref{fig:paradox_rope}a): diffuse queries average out $\widetilde{V}$ at rate $\mathcal{O}(1/M)$, leaving $\bar{v}$ which a rank-$1$ bias captures almost losslessly. Conversely, needle queries probe $M$ orthogonal rows of $\widetilde{V}$, whereas $\{\phi(q_i^*)^\top Z\}_{i=1}^M$ spans at most $(1+\Deff)$ dimensions in $\R^M$, leaving $(M - 1 - \Deff)$ innovation directions unrecoverable under any parameter matrix $Z$.
+
+Next, if one attempts to increase capacity via chunked mean-pooling or centroid merging, the $SO(2)^{d/2}$ RoPE position group action fails to commute with token averaging ($[\operatorname{Avg}_m, \mathcal{R}_\tau] \neq 0$), causing destructive high-frequency phase cancellation:
+
+\begin{restatable}[RoPE Non-Commutativity \& Centroid Attenuation]{proposition}{PropRoPE}\label{prop:rope}
+Let a carrier vector $\tilde{k} \in \R^d$ persist across a contiguous span $\mathcal{I}_{\mathrm{span}} = \{\tau_0, \dots, \tau_0 + m - 1\}$ under RoPE frequencies $\{\omega_j\}_{j=0}^{d/2-1}$. Because $\frac{1}{m}\sum_{r=0}^{m-1} \mathcal{R}_{\tau_0 + r} \neq \mathcal{R}_{\tau_0 + (m-1)/2}$, on each $2\times 2$ rotary plane $j$ with norm $\norm{\tilde{k}^{(j)}}_2 > 0$, the post-RoPE centroid $\bar{k}_{\mathrm{span}}^{(j)} = \frac{1}{m}\sum_{r=0}^{m-1} R((\tau_0 + r)\omega_j)\tilde{k}^{(j)}$ satisfies
+\begin{equation}\label{eq:dirichlet_sinc}
+    \frac{\norm{\bar{k}_{\mathrm{span}}^{(j)}}_2}{\norm{\tilde{k}^{(j)}}_2} = D_m(\omega_j) \coloneqq \abs{\frac{\sin(m \omega_j / 2)}{m \sin(\omega_j / 2)}} \le \min\!\left(1,\, \frac{\pi}{m \omega_j}\right)
+\end{equation}
+for $\omega_j \in (0, \pi]$. By strict convexity of $\log\sum\exp$, high-frequency energy decays at rate $\mathcal{O}(1/m^2)$ and induces a strict downward log-mass bias $\ip{q}{\bar{k}_{\mathrm{span}}}/\sqrt{d} + \log m \le \ell_{\mathcal{I}_{\mathrm{span}}}^*(q)$, corrupting uncalibrated chunk $\LSE$ routing.
+\end{restatable}
+
+\subsection{Variational Risk Objective \& The Duo-NTK Architecture}\label{sec:sub_arch}
+
+\begin{figure*}[t]
+    \centering
+    \includegraphics[width=0.99\textwidth]{fig0_duontk_architecture.pdf}
+    \caption{\textbf{Overview of the \duontk{} dual-regime composable memory architecture.} \textbf{(1) Corpus \& Head Profiling:} Explicit Sink ($32$) and Tail ($64$) tokens bypass directly into the live FlashAttention cache, pre-RoPE queries are phase-aligned to post-prefix user positions ($Q_{\mathrm{cal}} = Q_{\mathrm{fit}} \sqcup Q_{\mathrm{val}}$), and intrinsic GQA KV heads split into diffuse Streaming Heads $\Hstr$ ($65\%$) and sharp Retrieval Heads $\Hret$ ($35\%$). \textbf{(2A) Streaming Lane:} Compiled in closed form via batched Cholesky SVD into rank-$6$ operators with holdout Wiener shrinkage and Dirichlet $\LSE$ offset ($0$ explicit KV slots). \textbf{(2B) Retrieval Lane:} Concentrates $2.86\times$ anchor budget into un-averaged $5$-gram span anchors routed via query $\Topk$ chunk $\LSE$ selection ($\mathcal{O}(1)$ active slots). \textbf{(3) Decode:} Exact partitioned $\LSE$ monoid $\oplus$ fuses live FlashAttention and routed prefix estimates without custom CUDA kernels or multi-chunk error accumulation.}
+    \label{fig:architecture}
+\end{figure*}
+
+\paragraph{Implicit Post-Prefix Variational Objective.}
+Rather than assembling heuristic pruning rules, we formulate offline prefix compilation under a total floating-point memory budget $B = 2 L H_{\mathrm{kv}} M d / \kappa_{\mathrm{comp}}$ as minimizing expected post-prefix attention reconstruction risk across all layers and KV heads $(l, h) \in [L] \times [H_{\mathrm{kv}}]$:
+\begin{equation}\label{eq:variational_obj}
+    \min_{\operatorname{Mem}(\Theta) \le B} \; \mathcal{J}(\Theta) \coloneqq \sum_{l=1}^{L} \sum_{h=1}^{H_{\mathrm{kv}}} \E_{q \sim \mathcal{D}_{\mathrm{post}}^{(l,h)}}\!\left[\norm{\widehat{\Attn}_{l,h}(q; \Theta_{l,h}) - \Attn_{l,h}^*(q)}_2^2\right],
+\end{equation}
+where $\mathcal{D}_{\mathrm{post}}^{(l,h)}$ denotes the distribution of downstream user and generation queries at positions $t \ge M$. Under \Cref{thm:paradox}, marginal memory return $\partial \mathcal{J}_{l,h} / \partial B_{l,h}$ bifurcates sharply across heads: diffuse heads with small logit spread $\Delta(q) \le \kappa$ achieve $\mathcal{O}(1/m_c)$ error using compact parametric operators without explicit KV slots, whereas high-concentration heads suffer $\Omega((1 - a/m_c)\sigma_v^2)$ error unless allocated un-averaged token dictionary slots $a$ ($D_1(\omega_j) \equiv 1$ in \Cref{prop:rope}). Preserving exact attention-sink tokens $\mathcal{I}_{\mathrm{sink}} = [0, s)$ ($s=32$) and trailing tokens $\mathcal{I}_{\mathrm{tail}} = [M - \tau_{\mathrm{tail}}, M)$ ($\tau_{\mathrm{tail}}=64$) in $\mathcal{I}_{\mathrm{live}}$, \duontk{} (\Cref{fig:architecture}) solves \eqref{eq:variational_obj} layer-by-layer in closed form via four steps.
+
+\paragraph{Step 1: One-Time Intrinsic Head Bifurcation.}
+Each KV head $(l, h)$ is profiled once per model ($\approx 1.0\text{s}$ offline on a $2\text{K}$-token synthetic multi-needle pass) without task labels. Excluding local window ($\le 32$) and attention sinks ($< 16$), we compute long-range top-$4$ mass concentration averaged over $G$ GQA query sub-heads and token positions $t$:
+\begin{equation}\label{eq:head_score}
+    \mathcal{S}_{\mathrm{ret}}(l, h) = \beta_l \, \E_{t, g}\!\left[\sum_{r=1}^{4} \alpha_{(r)}^{(l, h, g)}(t) \;\Big|\; \tau \in [16, t - 32)\right],
+\end{equation}
+where $\alpha_{(1)} \ge \dots \ge \alpha_{(M)}$ are sorted causal Softmax weights and $\beta_0 = 0.25, \beta_{l>0}=1$ discounts Layer-$0$ lexical broadcasting. Ranking $\mathcal{S}_{\mathrm{ret}}(l, h)$ partitions all $L H_{\mathrm{kv}}$ heads into the top $\rret = 0.35$ \textbf{Retrieval Heads} $\Hret$ and $(1 - \rret)$ \textbf{Streaming Heads} $\Hstr$.
+
+\paragraph{Step 2: Target-RoPE Calibration \& Holdout Split.}
+Fitting operators on historical intra-prefix queries $\mathcal{R}_t \tilde{q}_t$ ($t < M$) calibrates relative phases $\tau - t$ to both negative and local offsets never encountered at decode time ($t \ge M$). To match $\mathcal{D}_{\mathrm{post}}^{(l,h)}$ in \eqref{eq:variational_obj} without synthetic LLM generation, we sample disjoint token subsets $\mathcal{P}_{\mathrm{fit}} \sqcup \mathcal{P}_{\mathrm{val}} \subset [s, M)$ ($\abs{\mathcal{P}_{\mathrm{fit}}}=96, \abs{\mathcal{P}_{\mathrm{val}}}=48$, preserving all $G$ GQA query sub-heads in each split so $N_{\mathrm{fit}}=96 G$ and $N_{\mathrm{val}}=48 G$) and rotate their pre-RoPE queries directly to post-prefix user positions $p_r \sim \mathrm{Unif}\{M, \dots, M + W_q - 1\}$ ($W_q = 32$):
+\begin{equation}\label{eq:target_rope}
+    Q_{\mathrm{fit}} = \left\{\mathcal{R}_{p_r}\tilde{q}_{t_r}\right\}_{t_r \in \mathcal{P}_{\mathrm{fit}}}, \qquad Q_{\mathrm{val}} = \left\{\mathcal{R}_{p_r}\tilde{q}_{t_r}\right\}_{t_r \in \mathcal{P}_{\mathrm{val}}}.
+\end{equation}
+
+\paragraph{Step 3: Batched Streaming NTK Operators \& Closed-Form Wiener Gate on $\Hstr$.}
+The middle prefix $[s, M - \tau_{\mathrm{tail}})$ is partitioned into $C$ chunks $\{\mathcal{I}_c\}_{c=1}^C$ of length $m_c$. Streaming heads $h \in \Hstr$ require \emph{zero explicit KV slots}. Centering features $\psi_h(q) = (q - \bar{q}_h)/\sqrt{d} \in \R^d$ ($\bar{q}_h = \E_{Q_{\mathrm{fit}}}[q]$) into $\Phi_{\mathrm{fit}}^{(h)} \in \R^{N_{\mathrm{fit}} \times d}$ with trace-scaled ridge penalty $\lambda_h = \max\!\big(1,\, \frac{1}{N_{\mathrm{fit}}}\norm{\Phi_{\mathrm{fit}}^{(h)}}_F^2\big)$, we factor $L_\Phi L_\Phi^\top = \Phi_{\mathrm{fit}}^{(h)\top}\Phi_{\mathrm{fit}}^{(h)} + \lambda_h I_d$ once per head, solve against centered chunk targets $O_{c,\mathrm{fit}}^* - \mathbf{1}\bar{v}_c^{(h)\top}$, and truncate via rank-$r_s$ ($r_s=6$) SVD $Z_c^{(h)} \approx A_c^{(h)} B_c^{(h)}$:
+\begin{equation}\label{eq:stream_op}
+    \widehat{O}_c^{(h)}(q) = \bar{v}_c^{(h)} + \gamma_h\, \psi_h(q)^\top A_c^{(h)} B_c^{(h)}, \qquad
+    \widehat{\ell}_c^{(h)}(q) = \frac{\ip{q}{\bar{k}_c^{(h)}}}{\sqrt{d}} + b_c^{(h)},
+\end{equation}
+where $b_c^{(h)} = \E_{q \in Q_{\mathrm{fit}}}\!\big[\ell_c^*(q) - \ip{q}{\bar{k}_c^{(h)}}/\sqrt{d}\big]$ explicitly cancels the RoPE Dirichlet norm attenuation of \Cref{prop:rope}. To realize \Cref{prop:wiener} automatically without manual $\gamma_h \in \{0, 1\}$ selection or task labels, we evaluate the fused middle-prefix mean displacement $X_{0,h}(q) = \widehat{w}_{\mathrm{mid}}^{(h)}(q)\big(\widehat{O}_{\mathrm{mean}}^{(h)}(q) - O_{\mathrm{live}}^{(h)}(q)\big)$ and rank-$r_s$ NTK innovation $X_{1,h}(q) = \widehat{w}_{\mathrm{mid}}^{(h)}(q)\sum_{c=1}^C \widehat{p}_c^{(h)}(q)\psi_h(q)^\top A_c^{(h)} B_c^{(h)}$ on the disjoint holdout set $Q_{\mathrm{val}}$, solving the $2\times 2$ non-negative Wiener normal equations in closed form against exact full-prefix residuals $\Delta_{\mathrm{exact}}^{(h)}(q) = O_{\mathrm{exact}}^{(h)}(q) - O_{\mathrm{live}}^{(h)}(q)$:
+\begin{equation}\label{eq:wiener_holdout}
+    (\alpha_{0,h}^*, \alpha_{1,h}^*) = \arg\min_{\alpha_0, \alpha_1 \ge 0} \E_{q \in Q_{\mathrm{val}}}\!\left[\norm{\Delta_{\mathrm{exact}}^{(h)}(q) - \alpha_0 X_{0,h}(q) - \alpha_1 X_{1,h}(q)}_2^2\right].
+\end{equation}
+
+\paragraph{Step 4: Concentrated Leverage-Salience Span Anchors \& $\Topk$ Routing on $\Hret$.}
+Because streaming operators consume only $C(2 r_s d + 2d + 1) + d + 2 \ll 2 C m_c d$ floats per head, subtracting edge caches and streaming parameters concentrates nearly the entire middle memory budget onto the $35\%$ retrieval heads $\Hret$, increasing per-head anchor density by up to $1/\rret \approx 2.86\times$ at strictly equal total memory. Within each chunk $c$ and head $h \in \Hret$, we score every token $\tau \in \mathcal{I}_c$ without averaging post-RoPE keys ($D_1(\omega_j)=1$) by combining three normalized distributions on $\mathcal{I}_c$: (i) intra-chunk tail attention $s_{\mathrm{tail}}(\tau) = \E_{q \in Q_{c,\mathrm{tail}}}[\Softmax_{\mathcal{I}_c}(q^\top K_c^\top/\sqrt{d})_\tau]$ over the final $W_{\mathrm{obs}}=24$ chunk tokens; (ii) global Target-RoPE attention $s_{\mathrm{glob}}(\tau) = \E_{q \in Q_{\mathrm{fit}}}[\Softmax_{\mathcal{I}_c}(q^\top K_c^\top/\sqrt{d})_\tau]$; and (iii) normalized centered key ridge leverage $\hat{\ell}_{\mathrm{lev}}(\tau) \propto \tilde{k}_{c,\tau}^\top (\widetilde{K}_c^\top \widetilde{K}_c + \mu_c I_d)^{-1}\tilde{k}_{c,\tau}$ ($\widetilde{K}_c = K_c - \mathbf{1}\bar{k}_c^\top$, $\mu_c = \frac{1}{2 d m_c}\norm{\widetilde{K}_c}_F^2$; \citealp{musco2017recursive}) to safeguard rare outlier entities missed by generic calibration queries:
+\begin{equation}\label{eq:hybrid_salience}
+    s_{\mathrm{sal}}(\tau) = \operatorname{Pool}_{5}\!\big(0.50 s_{\mathrm{tail}}(\tau) + 0.35 s_{\mathrm{glob}}(\tau) + 0.15 \hat{\ell}_{\mathrm{lev}}(\tau)\big).
+\end{equation}
+The top-$a$ exact pairs $(K_{c,\mathrm{anc}}, V_{c,\mathrm{anc}})$ under $5$-gram average pooling $\operatorname{Pool}_5$ are retained in temporal order. At decode time, query $q$ scores chunk log-masses $\tilde{\ell}_c(q) = \LSE(q^\top K_{c,\mathrm{anc}}^\top / \sqrt{d})$, selects the $\Topk$ chunks $\mathcal{T}_k(q) \subset [C]$, estimates total middle log-mass $\widehat{\ell}_{\mathrm{mid}}(q) = \LSE_{c=1}^C(\tilde{\ell}_c(q)) + \rho_{\mathrm{sub}}\log(m_c/a)$ ($\rho_{\mathrm{sub}}=0.35$ interpolating between peaked single-anchor dominance $\rho_{\mathrm{sub}}=0$ and uniform sub-sampling $\rho_{\mathrm{sub}}=1$), and fuses $(O_{\mathrm{live}}^*, \ell_{\mathrm{live}}^*)$ via \eqref{eq:monoid_exact}.
+
+\paragraph{Hardware Arithmetic Intensity \& Active HBM I/O Complexity.}
+Offline prefix compilation executes batched Tensor-Core GEMMs and small $d\times d$ ($d=128$) Cholesky factorizations in $\mathcal{O}\!\big(L H_{\mathrm{kv}}(N_{\mathrm{fit}} M d + C d^3)\big)$ FLOPs ($< 0.4\text{s}$--$1.9\text{s}$ per document on a single T4 GPU). Crucially, autoregressive decoding is memory-bandwidth bound on GPU HBM: unrouted explicit $\kappa_{\mathrm{comp}}\times$ caches read $\mathcal{B}_{\mathrm{HBM}}^{\mathrm{unrouted}} = 4 L H_{\mathrm{kv}} (M / \kappa_{\mathrm{comp}}) d$ FP16 bytes \emph{every generated token} (growing linearly with $M$), whereas \duontk{} transfers only live edge tokens, $k$ routed retrieval anchor blocks, and compact rank-$r_s$ streaming factors:
+\begin{equation}\label{eq:hbm_io}
+    \mathcal{B}_{\mathrm{HBM}}(\duontk{}) = 4 L H_{\mathrm{kv}}\Big(s + \tau_{\mathrm{tail}} + \rret k a + \tfrac{1 - \rret}{2} C (2 r_s + 2)\Big) d \;\text{bytes/token},
+\end{equation}
+reducing active attention KV slots to $s + \tau_{\mathrm{tail}} + \rret k a = \mathcal{O}(1)$ with respect to chunk count $C$ at fixed $(k, a)$.
+
+\subsection{Non-Accumulating Bound \& Wiener Shrinkage}\label{sec:sub_bounds}
+
+\begin{restatable}[Dual-Regime Partitioned Error Bound]{theorem}{ThmBound}\label{thm:bound}
+Let $\mathcal{I}_{\mathrm{all}} = \mathcal{I}_{\mathrm{live}} \cup \bigcup_{c=1}^{C} \mathcal{I}_c$ with $\max_{\tau} \norm{v_\tau}_2 \le \Vmax$, where $(O_{\mathrm{live}}^*, \ell_{\mathrm{live}}^*)$ is exact. If for query $q \in \R^d$, each active chunk estimator satisfies $\norm{\widehat{O}_c(q) - O_c^*(q)}_2 \le \varepsilon_O$ and $\abs{\widehat{\ell}_c(q) - \ell_c^*(q)} \le \varepsilon_\ell$, and $\Topk$ routing retains $\mathcal{S}_k(q) = \{\mathrm{live}\} \cup \mathcal{T}_k(q)$ with pruned tail mass $\delta_k(q) \coloneqq \sum_{c \notin \mathcal{T}_k(q)} w_c^*(q)$, then
+\begin{equation}\label{eq:non_accum_bound}
+    \norm{\widehat{\Attn}(q) - \Attn^*(q)}_2 \le \varepsilon_O + 2\big(\tanh(\varepsilon_\ell) + \delta_k(q)\big)\Vmax \le \varepsilon_O + 2\big(\varepsilon_\ell + \delta_k(q)\big)\Vmax,
+\end{equation}
+strictly independent of chunk count $C$. Moreover, $\delta_k(q) \le \min_{\abs{\mathcal{T}}=k}\!\big[\sum_{c \notin \mathcal{T}} w_c^*(q) + (e^{2\varepsilon_\ell} - 1)\big]$.
+\end{restatable}
+
+\begin{restatable}[Wiener-Optimal Streaming Shrinkage]{proposition}{PropWiener}\label{prop:wiener}
+Let $Y = O_c^*(q) - \bar{v}_c$ over $q \sim \mathcal{D}_{\mathrm{test}}$ have $\E[Y]=0$ and $\E\norm{Y}_2^2 = \sigma_Y^2$. Decompose $\widehat{Y}_{\mathrm{ntk}}(q) = \psi(q)^\top A_c B_c = Y_{\parallel}(q) + \xi(q)$ into $L^2(\mathcal{D}_{\mathrm{test}})$-orthogonal signal projection $Y_{\parallel}$ with $R^2 \coloneqq \E\norm{Y_{\parallel}}_2^2 / \sigma_Y^2 \in [0, 1]$ and uncorrelated estimation noise $\xi$ with $\eta^2 \coloneqq \E\norm{\xi}_2^2 / \sigma_Y^2 \ge 0$. For $\widehat{Y}_\gamma = \gamma \widehat{Y}_{\mathrm{ntk}}$, normalized risk $\mathcal{R}(\gamma) \coloneqq \E\norm{\widehat{Y}_\gamma - Y}_2^2 / \sigma_Y^2$ equals
+\begin{equation}\label{eq:wiener_risk}
+    \mathcal{R}(\gamma) = (1 - \gamma)^2 R^2 + (1 - R^2) + \gamma^2 \eta^2.
+\end{equation}
+Hence: (i) unshrunk $\gamma = 1$ hurts relative to $\gamma = 0$ ($\mathcal{R}(0)=1$) iff $\eta^2 > R^2$; (ii) the unique optimum is $\gamma^* = \frac{R^2}{R^2 + \eta^2} \in [0, 1]$; and (iii) $\mathcal{R}(\gamma^*) = 1 - \frac{R^4}{R^2 + \eta^2} \le \min\{\mathcal{R}(0), \mathcal{R}(1)\}$.
+\end{restatable}

@@ -1,0 +1,23 @@
+\section{Open Theoretical \& Systems Problems}\label{app:open_problems}
+
+We conclude by formalizing four concrete open problems exposed by our theoretical bounds and hardware measurements.
+
+\filbreak
+\begin{problem}[Entropy-Adaptive Per-Chunk Anchor Allocation]\label{prob:adaptive_budget}
+\duontk{} currently allocates an equal anchor count $a$ across all $C$ chunks of a retrieval head $h \in \Hret$. However, real documents exhibit non-uniform factual density: boilerplate introduction chunks have rapidly decaying centered key eigenvalues $\lambda_1(\widetilde{K}_c^\top \widetilde{K}_c) \gg \lambda_r$, whereas dense table or code chunks have high effective Nystr\"om statistical dimension $d_{\mathrm{eff}}(c) = \tr\!\big(\widetilde{K}_c(\widetilde{K}_c^\top \widetilde{K}_c + \mu_c I_d)^{-1}\widetilde{K}_c^\top\big)$. Characterize the minimax-optimal water-filling allocation $\{a_{h,c}\}_{c=1}^C$ subject to $\sum_{c=1}^C a_{h,c} = C a$ that minimizes worst-case needle recall risk under \Cref{thm:paradox,thm:bound}, and design a zero-padding paged-gather structure for variable-width routed anchor blocks.
+\end{problem}
+
+\filbreak
+\begin{problem}[Query-Conditioned Online Wiener Shrinkage under Multi-Hop Distractor Shift]\label{prob:online_wiener}
+As observed in \Cref{tab:longbench_main,tab:ruler_main}, offline holdout calibration \eqref{eq:wiener_holdout} over intra-document Target-RoPE queries $Q_{\mathrm{val}}$ outperforms manual $\gamma \in \{0, 1\}$ on single-document scientific QA (\texttt{qasper}: $46.92$) and $4\text{K}$--$16\text{K}$ \textsc{RULER} ($45.0\%$--$90.0\%$), whereas hard shrinkage ($\gamma=0$) excels on multi-document distractor corpora (\texttt{hotpotqa}, \texttt{2wikimqa}) where $80\%$ of passages are adversarial distractors orthogonal to the user's entity query. Derive an $\mathcal{O}(C)$-cost decode-time posterior gate $\gamma_h(q) \in [0, \gamma_h^*]$—for example, conditioned on the chunk $\LSE$ concentration entropy $H(\Softmax(\tilde{\ell}(q)))$—that provably suppresses distractor streaming drift without sacrificing diffuse summarization fidelity.
+\end{problem}
+
+\filbreak
+\begin{problem}[Fused Triton FlashAttention Epilogue Kernel for Sub-2K Crossover]\label{prob:triton_epilogue}
+In \Cref{fig:bound_scaling}b and \Cref{tab:qwen15_derail_scaling}b, Python-level SDPA + \texttt{torch.gather} incurs a constant $\approx 20\text{ms}$ kernel-dispatch floor across $28$ layers, placing the wall-clock latency crossover against unrouted explicit caches at $M \approx 6\text{K}$ tokens ($K \ge 24$). Design a single fused Triton kernel that streams live tile blocks $(K_{\mathrm{live}}, V_{\mathrm{live}})$, top-$k$ routed anchor tiles $K_{c,\mathrm{anc}}$ ($c \in \mathcal{T}_k(q)$), and rank-$r_s$ streaming factors $(A_c, B_c)$ inside one SRAM online-Softmax accumulator, pushing wall-clock speedup crossover below $M = 1{,}500$ tokens at batch size $1$.
+\end{problem}
+
+\filbreak
+\begin{problem}[Hierarchical Partitioned-Monoid Compaction for Infinite Multi-Turn Streams]\label{prob:hierarchical_monoid}
+While \Cref{lem:monoid} and \Cref{thm:bound} guarantee chunk-count-independent composition error over flat partitions $\bigsqcup_{c=1}^C \mathcal{I}_c$, lifelong agentic sessions may accumulate $C > 10^4$ chunks, eventually causing the $\mathcal{O}(C d)$ chunk-routing metadata scan ($\ip{q}{\bar{k}_c}$ and $\LSE(q^\top K_{c,\mathrm{anc}}^\top/\sqrt{d})$) to dominate HBM traffic. Construct a two-level tree monoid hierarchy over $(\R^d \times \R, \oplus)$ with provable logarithmic routing complexity $\mathcal{O}(d \log C)$ and bounded tree-pruning tail mass $\delta_{\mathrm{tree}}(q)$.
+\end{problem}

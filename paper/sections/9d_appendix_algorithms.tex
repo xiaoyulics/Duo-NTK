@@ -1,0 +1,102 @@
+\section{Production Algorithms \& Single-GPU Systems Engineering}\label{app:algorithms}
+
+This appendix presents complete, self-contained algorithms for offline prefix compilation with closed-form holdout Wiener calibration (\Cref{alg:compile}) and online partitioned-monoid autoregressive decoding (\Cref{alg:decode}), followed by our single-$16\text{GB}$-GPU engineering protocol and a byte-exact $16\text{K}$ memory accounting ledger (\Cref{tab:memory_ledger}).
+
+\subsection{Complete Offline Compilation \& Online Decode Pseudocode}\label{app:sub_pseudocode}
+
+\Cref{alg:compile} details the single-pass offline compiler that transforms a raw layer-wise prefix cache $\{(K_l, V_l)\}_{l=1}^L$ into a float-budget-matched dual-regime bank $\Theta$. All retrieval heads $h \in \Hret(l)$ and streaming heads $h \in \Hstr(l)$ within layer $l$ execute as two batched tensor slices: retrieval heads compute $5$-gram smoothed hybrid salience combining chunk-tail queries, Target-RoPE post-prefix queries, and centered Nystr\"om ridge leverage ($d \times d$ Cholesky per chunk), while streaming heads factor a single $d \times d$ query Gram Cholesky $L_\Phi L_\Phi^\top = \Phi_h^\top \Phi_h + \lambda_h I_d$ shared across all $C$ chunks, truncate chunk operators to rank $r_s = 6$, and calibrate $(\alpha_{0,h}^*, \alpha_{1,h}^*)$ in closed form on disjoint holdout queries $Q_{\mathrm{val},h}$ (\Cref{prop:wiener2d}). At inference time (\Cref{alg:decode}), live edge and newly generated tokens execute native FlashAttention/SDPA, and their exact $(O_{\mathrm{live}}^*, \ell_{\mathrm{live}}^*)$ pairs compose algebraically with $\Topk$-routed anchor gather on $\Hret(l)$ and zero-KV-slot Wiener-NTK evaluation on $\Hstr(l)$.
+
+\begin{algorithm}[!htbp]
+\caption{\duontk{} Offline Prefix Compilation \& Closed-Form 2D Holdout Wiener Calibration}\label{alg:compile}
+\begin{algorithmic}[1]
+\Require Layer KV caches $\{(K_l, V_l)\}_{l=1}^L$ ($K_l, V_l \in \R^{H_{\mathrm{kv}} \times M \times d}$); strided pre-RoPE queries $\{\widetilde{Q}_l\}_{l=1}^L$; chunk-tail post-RoPE queries $\{Q_{l,\mathrm{tail}}\}_{l=1}^L$; ranked head profile $\Hret \sqcup \Hstr$ ($\rret = 0.35$); compression target $\kappa_{\mathrm{comp}}$; sink $s=32$, tail $\tau_{\mathrm{tail}}=64$, rank $r_s=6$.
+\Ensure Compiled dual-regime memory bank $\Theta = \{\mathcal{B}_l, K_{l,\mathrm{edge}}, V_{l,\mathrm{edge}}\}_{l=1}^L$ satisfying $\operatorname{Mem}(\Theta) \le 2 L H_{\mathrm{kv}} M d / \kappa_{\mathrm{comp}}$.
+\State $M_{\mathrm{raw}} \gets M - s - \tau_{\mathrm{tail}};\quad C \gets \max(4, \min(32, \lfloor M_{\mathrm{raw}} / 384 \rfloor));\quad m_c \gets \lfloor M_{\mathrm{raw}} / C \rfloor;\quad \tau_{\mathrm{eff}} \gets s + C m_c$
+\State $B_{\mathrm{allow}} \gets \frac{2 L H_{\mathrm{kv}} M d}{\kappa_{\mathrm{comp}}};\quad B_{\mathrm{edge}} \gets 2 L H_{\mathrm{kv}}\big(s + (M - \tau_{\mathrm{eff}})\big)d;\quad B_{\mathrm{str}} \gets \abs{\Hstr}\big(C(2 r_s d + 2 d + 1) + d + 2\big)$
+\State $a \gets \max\!\Big(8,\, \min\!\Big(m_c,\, \big\lfloor \frac{B_{\mathrm{allow}} - B_{\mathrm{edge}} - B_{\mathrm{str}}}{2 \abs{\Hret} C d} \big\rfloor\Big)\Big)$ \Comment{Exact float-matched retrieval anchor budget per chunk}
+\For{layer $l = 1, \dots, L$ \textbf{in parallel across heads}}
+    \State $K_{l,\mathrm{edge}} \gets K_l[:, [0:s) \cup [\tau_{\mathrm{eff}}:M), :];\quad V_{l,\mathrm{edge}} \gets V_l[:, [0:s) \cup [\tau_{\mathrm{eff}}:M), :]$
+    \State Reshape $K_l[:, s:\tau_{\mathrm{eff}}, :], V_l[:, s:\tau_{\mathrm{eff}}, :]$ into chunk tensors $K_{\mathrm{mid}}, V_{\mathrm{mid}} \in \R^{H_{\mathrm{kv}} \times C \times m_c \times d}$
+    \State Sample disjoint token splits $\mathcal{P}_{\mathrm{fit}} \sqcup \mathcal{P}_{\mathrm{val}}$ ($\abs{\mathcal{P}_{\mathrm{fit}}}=96, \abs{\mathcal{P}_{\mathrm{val}}}=48$, preserving all $G$ GQA query sub-heads)
+    \State Rotate $\widetilde{Q}_l[:, \mathcal{P}_{\mathrm{fit}}, :]$ and $\widetilde{Q}_l[:, \mathcal{P}_{\mathrm{val}}, :]$ to $p_r \sim \mathrm{Unif}\{M, \dots, M+31\}$ to form $Q_{\mathrm{fit}} \in \R^{H_{\mathrm{kv}} \times 96G \times d}$ and $Q_{\mathrm{val}} \in \R^{H_{\mathrm{kv}} \times 48G \times d}$
+    \For{each retrieval head $h \in \Hret(l)$ \textbf{(batched tensor slice)}}
+        \State $s_{\mathrm{tail}} \gets \E_{q \in Q_{l,h,\mathrm{tail}}}\!\big[\Softmax_{\mathcal{I}_c}(q^\top K_{\mathrm{mid},h,c}^\top / \sqrt{d})\big];\quad s_{\mathrm{glob}} \gets \E_{q \in Q_{\mathrm{fit},h}}\!\big[\Softmax_{\mathcal{I}_c}(q^\top K_{\mathrm{mid},h,c}^\top / \sqrt{d})\big]$
+        \State $\widetilde{K}_{h,c} \gets K_{\mathrm{mid},h,c} - \mathbf{1}_{m_c}\bar{k}_{h,c}^\top;\quad \mu_{h,c} \gets \frac{1}{2 d m_c}\norm{\widetilde{K}_{h,c}}_F^2 + 10^{-4}$
+        \State Factor $L_{\mathrm{lev}} L_{\mathrm{lev}}^\top = \widetilde{K}_{h,c}^\top \widetilde{K}_{h,c} + \mu_{h,c} I_d$;\quad $\ell_{\mathrm{raw}}(\tau) \gets \tilde{k}_{h,c,\tau}^\top (L_{\mathrm{lev}}^{-\top} L_{\mathrm{lev}}^{-1} \tilde{k}_{h,c,\tau})$;\quad $\hat{\ell}_{\mathrm{lev}} \gets \ell_{\mathrm{raw}} / \mathbf{1}^\top \ell_{\mathrm{raw}}$
+        \State $s_{\mathrm{sal}} \gets \operatorname{AvgPool1D}_{w=5}\!\big(0.50 s_{\mathrm{tail}} + 0.35 s_{\mathrm{glob}} + 0.15 \hat{\ell}_{\mathrm{lev}}\big)$
+        \State $\mathcal{A}_{h,c} \gets \operatorname{sort}\!\big(\operatorname{Top-\mathit{a}}(s_{\mathrm{sal}})\big);\quad K_{h,c,\mathrm{anc}} \gets K_{\mathrm{mid},h,c}[\mathcal{A}_{h,c}];\quad V_{h,c,\mathrm{anc}} \gets V_{\mathrm{mid},h,c}[\mathcal{A}_{h,c}]$
+    \EndFor
+    \For{each streaming head $h \in \Hstr(l)$ \textbf{(batched tensor slice)}}
+        \State $\bar{q}_h \gets \E_{Q_{\mathrm{fit},h}}[q];\quad \Phi_h \gets (Q_{\mathrm{fit},h} - \mathbf{1}\bar{q}_h^\top)/\sqrt{d};\quad \lambda_h \gets \max\!\big(1.0,\, \frac{1}{96G}\norm{\Phi_h}_F^2\big)$
+        \State Factor $L_\Phi L_\Phi^\top = \Phi_h^\top \Phi_h + \lambda_h I_d$ \Comment{Single $d \times d$ Cholesky shared across all $C$ chunks}
+        \State Compute $O_{h,c,\mathrm{fit}}^* = \Softmax(Q_{\mathrm{fit},h} K_{\mathrm{mid},h,c}^\top / \sqrt{d}) V_{\mathrm{mid},h,c}$ and $\ell_{h,c,\mathrm{fit}}^* = \LSE(Q_{\mathrm{fit},h} K_{\mathrm{mid},h,c}^\top / \sqrt{d})$
+        \State $\bar{v}_{h,c} \gets \E[O_{h,c,\mathrm{fit}}^*];\quad Z_{h,c} \gets (L_\Phi^{-\top} L_\Phi^{-1})\Phi_h^\top (O_{h,c,\mathrm{fit}}^* - \mathbf{1}\bar{v}_{h,c}^\top)$
+        \State Rank-$r_s$ SVD: $U_c \Sigma_c V_c^\top = Z_{h,c}$;\quad $A_{h,c} \gets U_{c,:,1:r_s}\Sigma_{c,1:r_s,1:r_s} \in \R^{d \times r_s}$;\quad $B_{h,c} \gets V_{c,:,1:r_s}^\top \in \R^{r_s \times d}$
+        \State $\bar{k}_{h,c} \gets \frac{1}{m_c}\mathbf{1}^\top K_{\mathrm{mid},h,c}$;\quad $b_{h,c} \gets \E_{q \in Q_{\mathrm{fit},h}}\!\big[\ell_{h,c,\mathrm{fit}}^*(q) - \ip{q}{\bar{k}_{h,c}}/\sqrt{d}\big]$
+        \State Evaluate exact residual $\Delta_h = O_{\mathrm{exact}}^{(h)}(Q_{\mathrm{val},h}) - O_{\mathrm{live}}^{(h)}(Q_{\mathrm{val},h})$ and predictors $(X_{0,h}, X_{1,h})$ on holdout $Q_{\mathrm{val},h}$
+        \State $(\alpha_{0,h}^*, \alpha_{1,h}^*) \gets \textsc{SolveWiener2D}(\Delta_h, X_{0,h}, X_{1,h})$ via \Cref{prop:wiener2d}
+    \EndFor
+    \State Store $\mathcal{B}_l \gets \big\{(K_{\mathrm{anc}}, V_{\mathrm{anc}})_{h \in \Hret(l)},\; (A, B, \bar{v}, \bar{q}, \bar{k}, b, \alpha_0^*, \alpha_1^*)_{h \in \Hstr(l)},\; \log(m_c/a)\big\}$ in FP16
+\EndFor
+\State \Return $\Theta = \{\mathcal{B}_l, K_{l,\mathrm{edge}}, V_{l,\mathrm{edge}}\}_{l=1}^L$
+\end{algorithmic}
+\end{algorithm}
+
+\begin{algorithm}[!htbp]
+\caption{\duontk{} Partitioned $\LSE$ Monoid Autoregressive Decode Step (Layer $l$, Position $t \ge M$)}\label{alg:decode}
+\begin{algorithmic}[1]
+\Require Current hidden state $x_t \in \R^{1 \times d_{\mathrm{model}}}$; live KV cache $(K_{l,\mathrm{live}}, V_{l,\mathrm{live}})$ initialized from $(K_{l,\mathrm{edge}}, V_{l,\mathrm{edge}})$; compiled layer bank $\mathcal{B}_l$; routed chunk budget $k$ (default $k=4$).
+\Ensure Attention layer output $y_t \in \R^{1 \times d_{\mathrm{model}}}$ and updated live cache $(K_{l,\mathrm{live}}, V_{l,\mathrm{live}})$.
+\State Project and apply RoPE at position $t$: $q_t = \mathcal{R}_t(x_t W_Q^{(l)}) \in \R^{H_{\mathrm{kv}} \times G \times d}$, $k_t = \mathcal{R}_t(x_t W_K^{(l)})$, $v_t = x_t W_V^{(l)}$
+\State Append $(k_t, v_t)$ to $(K_{l,\mathrm{live}}, V_{l,\mathrm{live}})$ and evaluate exact live attention $(O_{\mathrm{live}}^*, \ell_{\mathrm{live}}^*)$ via FlashAttention / SDPA
+\For{each retrieval KV head $h \in \Hret(l)$ \textbf{(batched across $h$ and $G$ sub-heads)}}
+    \State Compute anchor logits $z_{h,g,c,j} = \ip{q_{t,h,g}}{K_{h,c,\mathrm{anc},j}} / \sqrt{d}$ and chunk log-masses $\tilde{\ell}_{h,g,c} = \LSE_{j=1}^a(z_{h,g,c,j})$
+    \State Select $\mathcal{T}_k \gets \Topk_{c \in [C]}(\tilde{\ell}_{h,g,c})$;\quad $w_{\mathrm{top},c} \gets \Softmax_{c \in \mathcal{T}_k}(\tilde{\ell}_{h,g,c})$
+    \State Gather active values $V_{h,\mathcal{T}_k,\mathrm{anc}}$ and compute $\widehat{O}_{\mathrm{ret},h,g} = \sum_{c \in \mathcal{T}_k} w_{\mathrm{top},c} \Softmax_{j \in [a]}(z_{h,g,c,j}) V_{h,c,\mathrm{anc},j}$
+    \State $\widehat{\ell}_{\mathrm{mid},h,g} \gets \LSE_{c=1}^C(\tilde{\ell}_{h,g,c}) + 0.35 \log(m_c / a)$;\quad $\ell_{\mathrm{tot}} \gets \operatorname{logaddexp}(\ell_{\mathrm{live},h,g}^*, \widehat{\ell}_{\mathrm{mid},h,g})$
+    \State $\widehat{\Attn}_{h,g} \gets e^{\ell_{\mathrm{live},h,g}^* - \ell_{\mathrm{tot}}} O_{\mathrm{live},h,g}^* + e^{\widehat{\ell}_{\mathrm{mid},h,g} - \ell_{\mathrm{tot}}} \widehat{O}_{\mathrm{ret},h,g}$
+\EndFor
+\For{each streaming KV head $h \in \Hstr(l)$ \textbf{(batched across $h$ and $G$ sub-heads)}}
+    \State $\widehat{\ell}_{h,g,c} \gets \ip{q_{t,h,g}}{\bar{k}_{h,c}} / \sqrt{d} + b_{h,c}$;\quad $\widehat{\ell}_{\mathrm{mid},h,g} \gets \LSE_{c=1}^C(\widehat{\ell}_{h,g,c})$;\quad $\widehat{p}_{h,g,c} \gets \Softmax_{c \in [C]}(\widehat{\ell}_{h,g,c})$
+    \State $\widehat{O}_{\mathrm{mean},h,g} \gets \sum_{c=1}^C \widehat{p}_{h,g,c} \bar{v}_{h,c}$;\quad $\psi_{h,g} \gets (q_{t,h,g} - \bar{q}_h)/\sqrt{d}$
+    \State $\widehat{\Delta O}_{\mathrm{ntk},h,g} \gets \sum_{c=1}^C \widehat{p}_{h,g,c} \big((\psi_{h,g}^\top A_{h,c}) B_{h,c}\big)$;\quad $\widehat{w}_{\mathrm{mid}} \gets \exp\!\big(\widehat{\ell}_{\mathrm{mid},h,g} - \operatorname{logaddexp}(\ell_{\mathrm{live},h,g}^*, \widehat{\ell}_{\mathrm{mid},h,g})\big)$
+    \State $\widehat{\Attn}_{h,g} \gets O_{\mathrm{live},h,g}^* + \widehat{w}_{\mathrm{mid}}\Big(\alpha_{0,h}^*\big(\widehat{O}_{\mathrm{mean},h,g} - O_{\mathrm{live},h,g}^*\big) + \alpha_{1,h}^* \widehat{\Delta O}_{\mathrm{ntk},h,g}\Big)$
+\EndFor
+\State \Return $y_t = \operatorname{Concat}_{h,g}(\widehat{\Attn}_{h,g}) W_O^{(l)}$
+\end{algorithmic}
+\end{algorithm}
+
+\subsection{Single-16GB-GPU Engineering \& Worked 16K Memory Ledger}\label{app:sub_ledger}
+
+\paragraph{16K-OOM-Safe Chunked Prefill \& Boundary Query Capture.}
+Materializing full post-RoPE query tensors across all $32$ layers and $32$ query heads of an $8\text{B}$ model at $16{,}384$ tokens would consume $32 \times 32 \times 16{,}384 \times 128 \times 2\text{B} = 4.29\text{ GB}$ of extra memory, triggering host-RAM or VRAM exhaustion on $16\text{GB}$ T4 nodes. Instead, our state extractor processes long prefixes in $4{,}096$-token prefill chunks with \texttt{logits\_to\_keep=1} while attaching lightweight forward pre-hooks that capture \emph{only}: (i) $512$ strided pre-RoPE query vectors $\widetilde{Q}_l$ across $[s, M)$, and (ii) the $W_{\mathrm{obs}}=24$ boundary post-RoPE queries at the trailing edge of each chunk $c \in [C]$, bounding total auxiliary query storage below $180\text{ MB}$ at $16\text{K}$.
+
+\paragraph{FP16 Numerical Guardrails \& Monoid Equivalence Verification.}
+Because NVIDIA Tesla T4 GPUs (compute capability $7.5$, Turing architecture) execute native Tensor-Core arithmetic in IEEE FP16 (max representable value $65{,}504$) rather than BF16, large SwiGLU intermediate activations in \textsc{Qwen2.5-7B} can occasionally overflow FP16 during $16\text{K}$ prefill; registering a defensive output clamp \texttt{[-16384, 16384]} on \texttt{mlp.down\_proj} and promoting $\LSE$ reductions to FP32 eliminates NaN/Inf instabilities completely. Before benchmarking, we verify on real prefixes that our patched monoid controller with $C$ exact uncompressed chunks reproduces native HuggingFace SDPA outputs with \textbf{$100.0\%$ Top-1 token agreement} across all three backbones (mean logit difference $0.0068$ on \textsc{Qwen2.5-7B} and $0.0052$ on \textsc{Llama-3.1-8B}).
+
+\paragraph{Byte-Exact 16K Memory Accounting Ledger.}
+\Cref{tab:memory_ledger} provides a worked float-by-float breakdown of a compiled $16\text{K}$ \textsc{RULER} cache ($M = 16{,}242$, $C = 32$, $m_c = 504$, effective edge $s + (M - \tau_{\mathrm{eff}}) = 32 + 82 = 114$ slots) on \textsc{Llama-3.1-8B-Instruct} ($256$ KV heads: $\abs{\Hret}=90$, $\abs{\Hstr}=166$) at $\kappa_{\mathrm{comp}} = 8.0\times$. Notably, parametric Wiener-NTK operators across all $166$ streaming heads ($65\%$ of the Transformer) occupy only $18.21\text{ MB}$ ($7.19\%$ of the compressed cache, or $0.90\%$ of Full KV), allowing $87.18\%$ of the compressed budget ($220.78\text{ MB}$) to concentrate $a = 157$ un-averaged anchors per $504$-token chunk ($31.15\%$ token retention density—$2.64\times$ higher than uniform $8\times$ pruning after edge/operator deduction) onto the $90$ retrieval heads.
+
+\begin{table}[!htbp]
+\centering
+\small
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{@{}llrrrc@{}}
+\toprule
+\rowcolor{edTableHead}
+{\sffamily\bfseries Storage Component (\textsc{Llama-3.1-8B}, $M=16{,}242$)} & {\sffamily\bfseries Exact Float Count Formula} & {\sffamily\bfseries Stored Floats} & {\sffamily\bfseries FP16 Size} & {\sffamily\bfseries Share} & {\sffamily\bfseries Active at Decode ($k=2 / k=4$)} \\
+\midrule
+Uncompressed Full KV Baseline ($1.0\times$) & $256 \times 2 \times 16{,}242 \times 128$ & $1{,}064{,}435{,}712$ & $2{,}030.25\text{ MB}$ & --- & $2{,}030.25\text{ MB/tok}$ ($100\%$) \\
+\midrule
+1. Explicit Edge Cache ($\mathcal{I}_{\mathrm{sink}} \cup \mathcal{I}_{\mathrm{tail}}$, all $256$ heads) & $256 \times 2 \times 114 \times 128$ & $7{,}471{,}104$ & $14.25\text{ MB}$ & $5.63\%$ & $14.25\text{ MB/tok}$ ($100\%$ live) \\
+2. Streaming Wiener-NTK Operators ($166$ heads $\in \Hstr$) & $166 \times \big[32(2\cdot 6\cdot 128 + 256 + 1) + 130\big]$ & $9{,}545{,}996$ & $18.21\text{ MB}$ & $7.19\%$ & $18.21\text{ MB/tok}^*$ ($0$ KV slots) \\
+3. Retrieval Span Anchors ($90$ heads $\in \Hret$, $a=157$) & $90 \times 32 \times 2 \times 157 \times 128$ & $115{,}752{,}960$ & $220.78\text{ MB}$ & $87.18\%$ & $13.80 / 27.60\text{ MB/tok}$ ($k/32$ routed) \\
+\midrule
+\rowcolor{duorow}
+\textbf{Total Compiled \duontk{} Cache ($8.02\times$ exact)} & \textbf{Sum of Components 1 + 2 + 3} & $\mathbf{132{,}770{,}060}$ & $\mathbf{253.24\text{ MB}}$ & $\mathbf{100.0\%}$ & $\mathbf{28.34 / 42.10\text{ MB/tok}}$ ($\mathbf{71.6\times / 48.2\times}\downarrow$) \\
+\bottomrule
+\end{tabular}%
+}
+\caption{Byte-exact $16\text{K}$ memory and decode HBM traffic ledger on \textsc{Llama-3.1-8B-Instruct} ($M=16{,}242$, $C=32$, $r_s=6$). $^*$In \Cref{tab:ablations_pareto}, active KV slot HBM traffic reports $4 L H_{\mathrm{kv}}(s_{\mathrm{edge}} + \rret k a)d$ ($28.05$--$28.34\text{ MB}$ at $k=2$ across sample lengths); even adding all $18.21\text{ MB}$ of GQA-shared streaming operator factors yields $46.3\text{ MB/tok}$, still $5.5\times$ below unrouted $8\times$ \textsc{CapKV} ($253.8\text{ MB/tok}$) and $43.8\times$ below Full KV.}
+\label{tab:memory_ledger}
+\end{table}

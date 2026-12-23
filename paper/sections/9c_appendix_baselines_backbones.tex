@@ -1,0 +1,204 @@
+\section{Backbone Architectures \& Algebraic Contrast of Competing Methods}\label{app:baselines_backbones}
+
+This appendix provides a detailed architectural dissection of the three evaluated GQA Transformer backbones (\Cref{app:sub_backbones}), followed by exact mathematical formulations, complexity profiles, and mechanistic comparisons between \duontk{} and all twelve benchmarked training-free compression baselines (plus gradient-based \textsc{Cartridges}) spanning 2023--2026 (\Cref{app:sub_baselines}).
+
+\subsection{Evaluated Transformer Backbone Architectures \& Intrinsic Head Profiles}\label{app:sub_backbones}
+
+\Cref{tab:backbone_specs} compares the structural parameters, rotary embedding schedules, and KV memory footprints of \textsc{Qwen2.5-1.5B-Instruct}, \textsc{Qwen2.5-7B-Instruct} \citep{yang2024qwen2}, and \textsc{Meta-Llama-3.1-8B-Instruct} \citep{dubey2024llama}. Although all three models share head dimension $d = 128$, pre-norm RMSNorm residuals, and SwiGLU feed-forward blocks, three architectural differences directly govern their KV compression behavior:
+
+\begin{enumerate}
+    \item \textbf{GQA Group Fan-Out \& Sub-Head Aliasing ($G = 7$ vs.\ $G = 4$):} \textsc{Qwen2.5-7B-Instruct} aggressively compresses its native KV cache via $H_{\mathrm{kv}} = 4$ per layer ($112$ total KV heads across $L=28$ layers), forcing every single KV head to serve $G = H_q / H_{\mathrm{kv}} = 7$ distinct query projections. By contrast, \textsc{Llama-3.1-8B-Instruct} employs $H_{\mathrm{kv}} = 8$ per layer ($256$ total KV heads across $L=32$ layers, $2.29\times$ more KV heads) with $G = 4$ query sub-heads per KV group. When a KV group mixes sharp entity-copying query sub-heads with diffuse discourse query sub-heads, averaging salience and routing log-masses across $G=7$ sub-heads induces stronger intra-group aliasing than $G=4$. This structural difference explains why \textsc{Llama-3.1-8B} retains $88.2\%$ of Full KV macro-F1 at $5.0\times$ compression on \textsc{LongBench} ($39.52 / 44.82$) and reaches $90.0\%$ $16\text{K}$ \textsc{RULER} recall at $8.0\times$ ($k=8$), whereas \textsc{Qwen2.5-7B} starts from a $2.29\times$ tighter raw KV bottleneck ($888.6\text{MB}$ vs.\ $2{,}030.2\text{MB}$ at $16\text{K}$).
+    \item \textbf{Anisotropic QKV Projection Biases \& Centering Necessity:} Both \textsc{Qwen2.5} backbones include nonzero learnable bias vectors $(b_Q, b_K, b_V)$ in their attention projections, whereas \textsc{Llama-3.1-8B} uses bias-free linear projections. Learnable Q/K biases create large stationary per-head mean offsets ($\norm{\bar{q}_h}_2 \gg 0, \norm{\bar{k}_c^{(h)}}_2 \gg 0$). Uncentered ridge regression or uncentered key Gram matrices waste dominant singular directions on static bias offsets rather than token-specific innovations—motivating both our centered query feature map $\psi_h(q) = (q - \bar{q}_h)/\sqrt{d}$ in \eqref{eq:stream_op} and our centered Nystr\"om key covariance $\widetilde{K}_c = K_c - \mathbf{1}\bar{k}_c^\top$ in \eqref{eq:hybrid_salience}.
+    \item \textbf{Depth Distribution of Retrieval Heads (\Cref{tab:top_heads}):} \Cref{tab:top_heads} lists the top-$16$ KV heads ranked by our offline intrinsic concentration metric $\mathcal{S}_{\mathrm{ret}}(l, h)$ \eqref{eq:head_score} across all three backbones. In \textsc{Qwen2.5-1.5B} and \textsc{Qwen2.5-7B}, the highest-concentration retrieval heads reside predominantly in middle-to-upper layers ($l \in [14, 23]$, e.g., $(22, 0)$ with $\mathcal{S}_{\mathrm{ret}}=0.432$ and $(19, 2)$ with $0.352$ on \textsc{Qwen2.5-7B}). Conversely, \textsc{Llama-3.1-8B} distributes top retrieval heads across early, middle, and deep layers alike ($l \in \{2, 5, 8, 10, 14, 15, 27\}$, led by $(5, 2)$ at $0.383$). This contrast explains why predetermined funnel schedules such as \textsc{PyramidKV}—which monotonically shrink upper-layer budgets down to $0.35\times$ of the layer mean—score $0.0\%$ across all \textsc{RULER} lengths on \textsc{Qwen2.5-7B} while recovering $35.0\%$ at $16\text{K}$ on \textsc{Llama-3.1-8B}.
+\end{enumerate}
+
+\begin{table}[!htbp]
+\centering
+\small
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{@{}lccc@{}}
+\toprule
+\rowcolor{edTableHead}
+{\sffamily\bfseries Architectural Specification} & {\sffamily\bfseries \textsc{Qwen2.5-1.5B-Instruct}} & {\sffamily\bfseries \textsc{Qwen2.5-7B-Instruct}} & {\sffamily\bfseries \textsc{Meta-Llama-3.1-8B-Instruct}} \\
+\midrule
+Transformer Layers $L$ & $28$ & $28$ & $32$ \\
+Hidden Dimension $d_{\mathrm{model}}$ & $1{,}536$ & $3{,}584$ & $4{,}096$ \\
+SwiGLU Intermediate Dimension $d_{\mathrm{ff}}$ & $8{,}960$ & $18{,}944$ & $14{,}336$ \\
+Query Heads $H_q$ / KV Heads $H_{\mathrm{kv}}$ per Layer & $12$ / $2$ & $28$ / $4$ & $32$ / $8$ \\
+GQA Sub-Head Group Ratio $G = H_q / H_{\mathrm{kv}}$ & $6 : 1$ & $7 : 1$ & $4 : 1$ \\
+Head Dimension $d$ & $128$ & $128$ & $128$ \\
+Attention QKV Learnable Bias $(b_Q, b_K, b_V)$ & Yes & Yes & No (bias-free) \\
+RoPE Base Frequency $\theta_{\mathrm{base}}$ & $1{,}000{,}000$ & $1{,}000{,}000$ & $500{,}000$ (scaled RoPE) \\
+Tokenizer Vocabulary Size & $151{,}936$ & $152{,}064$ & $128{,}256$ \\
+Total KV Heads $L \times H_{\mathrm{kv}}$ & $56$ & $112$ & $256$ \\
+\duontk{} Head Split ($\abs{\Hret}$ / $\abs{\Hstr}$ at $\rret=0.35$) & $20$ / $36$ & $39$ / $73$ & $90$ / $166$ \\
+One-Time Head Profiling Wall-Clock (T4 GPU) & $0.82\text{s}$ & $1.67\text{s}$ & $1.84\text{s}$ \\
+Full FP16 KV Cache Footprint per Token & $28.0\text{ KiB/tok}$ & $56.0\text{ KiB/tok}$ & $128.0\text{ KiB/tok}$ \\
+Full $16\text{K}$ KV Cache Footprint ($M \approx 16{,}245$) & $444.2\text{ MB}$ & $888.57\text{ MB}$ & $2{,}030.19\text{ MB}$ \\
+\duontk{} ($8.0\times$) Compiled $16\text{K}$ Cache Footprint & $55.4\text{ MB}$ & $110.73\text{ MB}$ & $252.87\text{ MB}$ \\
+\duontk{} ($8.0\times$, $k=2 / k=4$) Active Decode HBM/tok & $6.4 / 9.4\text{ MB}$ & $12.74 / 18.74\text{ MB}$ & $28.34 / 42.10\text{ MB}$ \\
+\bottomrule
+\end{tabular}%
+}
+\caption{Detailed architectural comparison and verified $16\text{K}$ memory/HBM footprints across the three evaluated instruction-tuned Transformer backbones.}
+\label{tab:backbone_specs}
+\end{table}
+
+\begin{table}[!htbp]
+\centering
+\footnotesize
+\setlength{\tabcolsep}{6.5pt}
+\begin{tabular}{@{}ccccccc@{}}
+\toprule
+\rowcolor{edTableHead}
+{\sffamily\bfseries Rank} & \multicolumn{2}{c}{\sffamily\bfseries \textsc{Qwen2.5-1.5B} ($56$ KV Heads)} & \multicolumn{2}{c}{\sffamily\bfseries \textsc{Qwen2.5-7B} ($112$ KV Heads)} & \multicolumn{2}{c}{\sffamily\bfseries \textsc{Llama-3.1-8B} ($256$ KV Heads)} \\
+\cmidrule(lr){2-3}\cmidrule(lr){4-5}\cmidrule(l){6-7}
+\rowcolor{edTableHead}
+{\sffamily\bfseries $\#$} & {\sffamily\bfseries Head $(l, h)$} & {\sffamily\bfseries $\mathcal{S}_{\mathrm{ret}}(l,h)$} & {\sffamily\bfseries Head $(l, h)$} & {\sffamily\bfseries $\mathcal{S}_{\mathrm{ret}}(l,h)$} & {\sffamily\bfseries Head $(l, h)$} & {\sffamily\bfseries $\mathcal{S}_{\mathrm{ret}}(l,h)$} \\
+\midrule
+$1$  & $(14, 0)$ & $0.4444$ & $(22, 0)$ & $0.4324$ & $(5, 2)$  & $0.3827$ \\
+$2$  & $(19, 0)$ & $0.3475$ & $(14, 0)$ & $0.3847$ & $(15, 7)$ & $0.3448$ \\
+$3$  & $(23, 0)$ & $0.2636$ & $(19, 2)$ & $0.3523$ & $(10, 3)$ & $0.3364$ \\
+$4$  & $(16, 0)$ & $0.2544$ & $(16, 1)$ & $0.3471$ & $(14, 4)$ & $0.3269$ \\
+$5$  & $(12, 0)$ & $0.2516$ & $(8, 3)$  & $0.3308$ & $(27, 1)$ & $0.3259$ \\
+$6$  & $(8, 0)$  & $0.2322$ & $(17, 2)$ & $0.3020$ & $(8, 0)$  & $0.2952$ \\
+$7$  & $(25, 1)$ & $0.2297$ & $(16, 0)$ & $0.2861$ & $(8, 2)$  & $0.2891$ \\
+$8$  & $(6, 1)$  & $0.2155$ & $(16, 2)$ & $0.2822$ & $(2, 5)$  & $0.2885$ \\
+$9$  & $(24, 1)$ & $0.1836$ & $(22, 3)$ & $0.2713$ & $(15, 0)$ & $0.2693$ \\
+$10$ & $(27, 0)$ & $0.1801$ & $(15, 2)$ & $0.2581$ & $(16, 0)$ & $0.2528$ \\
+$11$ & $(20, 0)$ & $0.1777$ & $(23, 1)$ & $0.2343$ & $(10, 0)$ & $0.2407$ \\
+$12$ & $(9, 1)$  & $0.1762$ & $(14, 1)$ & $0.2267$ & $(19, 3)$ & $0.2376$ \\
+$13$ & $(12, 1)$ & $0.1729$ & $(4, 1)$  & $0.2125$ & $(13, 4)$ & $0.2370$ \\
+$14$ & $(6, 0)$  & $0.1630$ & $(17, 1)$ & $0.2084$ & $(24, 6)$ & $0.2120$ \\
+$15$ & $(22, 1)$ & $0.1615$ & $(22, 1)$ & $0.2019$ & $(6, 7)$  & $0.1995$ \\
+$16$ & $(13, 1)$ & $0.1606$ & $(19, 3)$ & $0.1864$ & $(11, 1)$ & $0.1963$ \\
+\bottomrule
+\end{tabular}
+\caption{Top-$16$ intrinsic retrieval KV heads $(l, h)$ ranked by offline long-range concentration $\mathcal{S}_{\mathrm{ret}}(l, h)$ \eqref{eq:head_score} across \textsc{Qwen2.5-1.5B-Instruct}, \textsc{Qwen2.5-7B-Instruct}, and \textsc{Meta-Llama-3.1-8B-Instruct} (extracted from \texttt{results/ntk\_route\_a\_results.json} and \texttt{results/duontk\_scaleup\_results.json}).}
+\label{tab:top_heads}
+\end{table}
+
+\subsection{Mathematical Taxonomy \& Structural Contrast of Competing Methods}\label{app:sub_baselines}
+
+\Cref{tab:baseline_taxonomy} summarizes the design dimensions of all twelve benchmarked training-free baselines (2023--2026) and gradient-distilled \textsc{Cartridges} relative to \duontk{}. To ensure an apples-to-apples comparison at $\kappa_{\mathrm{comp}} = 8.0\times$, every baseline preserves the exact same explicit sink $\mathcal{I}_{\mathrm{sink}} = [0, 32)$ and trailing window $\mathcal{I}_{\mathrm{tail}} = [M - 64, M)$ and allocates the identical middle-prefix floating-point budget $B_{\mathrm{mid}} = B - 4 L H_{\mathrm{kv}}(s + \tau_{\mathrm{tail}})d$. Below we write out each method's exact mathematical operator and pinpoint where it diverges from \duontk{}.
+
+\begin{table}[!htbp]
+\centering
+\footnotesize
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{@{}llllllcc@{}}
+\toprule
+\rowcolor{edTableHead}
+{\sffamily\bfseries Method} & {\sffamily\bfseries Venue} & {\sffamily\bfseries Salience / Fit Signal} & {\sffamily\bfseries Head Policy} & {\sffamily\bfseries Value Representation} & {\sffamily\bfseries RoPE Phase} & {\sffamily\bfseries Chunk Routed} & {\sffamily\bfseries Active Decode HBM} \\
+\midrule
+Static \ntkattn{} & EMNLP'25 & Global Cholesky ridge & All-head NTK & Rank-$\Deff$ linear $Z$ & Intra-doc / mean $\bar{k}$ & No ($C=1$) & $\mathcal{O}(\Deff d)$ \\
+\textsc{Cartridges} & ICML'25 & Gradient self-study SGD & Uniform KV & Trained synthetic $(K_\theta, V_\theta)$ & Optimized by SGD & No & $\mathcal{O}(M d / \kappa_{\mathrm{comp}})$ \\
+\textsc{StreamingLLM} & ICLR'24 & Positional sink + tail & Uniform ($0$ mid) & Exact edge $V$ only & Exact on $\mathcal{I}_{\mathrm{live}}$ & N/A ($0$ mid) & $\mathcal{O}((s+\tau_{\mathrm{tail}})d)$ \\
+\textsc{MeanPool KV} & Baseline & Contiguous span pool & Uniform KV & Span mean $(\bar{k}_c, \bar{v}_c)$ & Dirichlet attenuated & No & $\mathcal{O}(M d / \kappa_{\mathrm{comp}})$ \\
+$\mathrm{H_2O}$ & NeurIPS'23 & Cumulative causal attn & Uniform KV & Unmodified exact $V_\tau$ & Exact retained $k_\tau$ & No & $\mathcal{O}(M d / \kappa_{\mathrm{comp}})$ \\
+\textsc{CaM} & ICML'24 & Cumulative causal attn & Uniform KV & Gated bucket-merged $\tilde{v}_j$ & Merged bucket $\tilde{k}_j$ & No & $\mathcal{O}(M d / \kappa_{\mathrm{comp}})$ \\
+Offline \textsc{SnapKV} & NeurIPS'24 & Doc-tail $\operatorname{Pool}_5$ attn & Uniform KV & Unmodified exact $V_\tau$ & Exact retained $k_\tau$ & No & $\mathcal{O}(M d / \kappa_{\mathrm{comp}})$ \\
+Offline \textsc{PyramidKV} & arXiv'24 & Funnel-scaled \textsc{SnapKV} & Layer-funnel & Unmodified exact $V_\tau$ & Exact retained $k_\tau$ & No & $\mathcal{O}(M d / \kappa_{\mathrm{comp}})$ \\
+\textsc{Ada-KV} & arXiv'24 & Doc-tail $\operatorname{Pool}_5$ attn & Intra-layer adaptive & Unmodified exact $V_\tau$ & Exact retained $k_\tau$ & No & $\mathcal{O}(M d / \kappa_{\mathrm{comp}})$ \\
+\textsc{DuoAttention} & ICLR'25 & Offline head + tail attn & $35\%$ $\Hret$, $0$ $\Hstr$ & Unmodified exact $V_\tau$ & Exact retained $k_\tau$ & No ($k=C$) & $\mathcal{O}(M d / \kappa_{\mathrm{comp}})^*$ \\
+\textsc{CapKV} & ICML'26 & Log-det $W_O$ leverage & Uniform KV & Unmodified exact $V_\tau$ & Exact retained $k_\tau$ & No & $\mathcal{O}(M d / \kappa_{\mathrm{comp}})$ \\
+\textsc{CriticalKV} & ICML'26 & $\operatorname{Pool}_5$ attn $\times \norm{v W_O}_2$ & Intra-layer adaptive & Unmodified exact $V_\tau$ & Exact retained $k_\tau$ & No & $\mathcal{O}(M d / \kappa_{\mathrm{comp}})$ \\
+\textsc{GRKV} & EMNLP'26 & \textsc{CriticalKV} + Woodbury & Intra-layer adaptive & Clipped ridge $V_{\mathrm{ret}}+\Delta V^*$ & Exact retained $k_\tau$ & No & $\mathcal{O}(M d / \kappa_{\mathrm{comp}})$ \\
+\midrule
+\rowcolor{duorow}
+\textbf{\duontk{} (Ours)} & \textbf{2026} & \textbf{Tail + Target-RoPE + $\hat{\ell}_{\mathrm{lev}}$} & \textbf{$\Hret$ anchors / $\Hstr$ NTK} & \textbf{Exact $V_{\mathrm{anc}}$ on $\Hret$; Wiener-NTK $\Hstr$} & \textbf{Target-RoPE + $b_c^{(h)}$} & \textbf{Yes ($\Topk$)} & \textbf{$\mathcal{O}(\rret k a d)$} \\
+\bottomrule
+\end{tabular}%
+}
+\caption{Master architectural taxonomy comparing \duontk{} against parametric self-study (\textsc{Cartridges}) and all twelve benchmarked training-free compression methods (2023--2026). $^*$Under matched $8.0\times$ total memory, \textsc{DuoAttention} concentrates $2.86\times$ more unrouted slots onto $\Hret$, yielding the same total unrouted active float traffic $\mathcal{O}(M d / \kappa_{\mathrm{comp}})$ across the layer.}
+\label{tab:baseline_taxonomy}
+\end{table}
+
+\subsubsection{Family 1: Parametric \& Gradient-Distilled Prefix Operators}
+
+\paragraph{1. Static \ntkattn{} \citep{liang2025infinite} (EMNLP 2025).}
+\citet{liang2025infinite} linearize continuous prefix-tuning around random initialization in the infinite-width Neural Tangent Kernel limit, compressing the entire middle prefix $[s, M-\tau_{\mathrm{tail}})$ ($C=1$) on every head into a single linear operator $\widehat{O}_{\mathrm{pre}}(q) = \phi(q)^\top Z$ ($Z \in \R^{(1+\Deff)\times d}$) and a single global key centroid $\bar{k} = \frac{1}{M_{\mathrm{mid}}}\sum_{\tau} k_\tau$ with scalar log-mass offset $\widehat{\ell}_{\mathrm{pre}}(q) = \ip{q}{\bar{k}}/\sqrt{d} + b$.
+\emph{Contrast with \duontk{}:} Static \ntkattn{} corresponds to the boundary degeneration $(C=1, \rret=0, \gamma_h=1, k=1)$ in \Cref{tab:unified_degeneration}. Because it allocates \emph{zero} explicit token anchors to retrieval heads $\Hret$, \Cref{thm:paradox} proves that its expected needle MSE is lower-bounded by $(1 - \Deff/(M-1))\Var_{\mathrm{cent}}(V)$, driving \textsc{RULER} recall to $0.0\%$ across all lengths ($4\text{K}$--$16\text{K}$) and collapsing \textsc{LongBench} macro-F1 to $16.23$ (\textsc{Qwen2.5-7B}) and $9.47$ (\textsc{Llama-3.1-8B}). Moreover, pooling $\bar{k}$ over thousands of RoPE positions destroys $>99\%$ of high-frequency rotary energy (\Cref{prop:rope}), inflating $28$-layer $\LSE$ MAE to $1.89$ nats (vs.\ $0.46$ nats for \duontk{}).
+
+\paragraph{2. \textsc{Cartridges} \citep{eyuboglu2025cartridges} (ICML 2025).}
+\textsc{Cartridges} learns a compact synthetic KV cache $(K_\theta, V_\theta) \in \R^{B_{\mathrm{cart}} \times d}$ per document via offline gradient-based \emph{self-study}: an auxiliary LLM generation loop synthesizes diverse study questions and answers over the corpus, and stochastic gradient descent backpropagates next-token cross-entropy through the frozen Transformer for hundreds to thousands of steps.
+\emph{Contrast with \duontk{}:} While gradient distillation avoids closed-form rank bottlenecks, it requires minutes to hours of multi-pass LLM generation and backpropagation per document (making sub-minute compilation of newly ingested documents infeasible). Furthermore, when $K$ pre-trained explicit cartridges are mounted simultaneously (\Cref{fig:bound_scaling}b), concatenating $(K_{\theta,1}, \dots, K_{\theta,K})$ still grows active decode KV slots and per-token HBM traffic linearly $\mathcal{O}(K B_{\mathrm{cart}} d)$ ($8.5\text{ms} \to 87.9\text{ms}$ at $K=64$), whereas \duontk{} compiles in closed form in seconds without gradients and maintains $\mathcal{O}(1)$ active decode latency ($\approx 29.5\text{ms}$ at $K=64$) via $\Topk$ chunk $\LSE$ routing.
+
+\subsubsection{Family 2: Positional Windowing \& Post-RoPE Token Pooling}
+
+\paragraph{3. \textsc{StreamingLLM} \citep{xiao2024efficient} (ICLR 2024).}
+\textsc{StreamingLLM} retains initial attention-sink tokens $[0, s)$ (which absorb superfluous Softmax probability mass) alongside a widened trailing window $[M - (B_{\mathrm{head}} - s), M)$ totaling $B_{\mathrm{head}} = \lfloor M / \kappa_{\mathrm{comp}} \rfloor$ slots per head, discarding all earlier middle-prefix tokens completely.
+\emph{Contrast with \duontk{}:} \textsc{StreamingLLM} corresponds to $(\rret=0, b_c^{(h)} \to -\infty)$ under widened $\tau_{\mathrm{tail}}$. Any fact located in $[s, M - (B_{\mathrm{head}} - s))$—roughly $87.5\%$ of the prefix at $8.0\times$ compression—suffers $100\%$ information erasure, capping $16\text{K}$ \textsc{RULER} accuracy at $10.0\%$--$15.0\%$ and \textsc{LongBench} macro-F1 at $22.04$ / $24.19$ (trailing \duontk{} by $-10.41$ / $-10.80$ points).
+
+\paragraph{4. \textsc{MeanPool KV} (Contiguous Span Averaging).}
+\textsc{MeanPool KV} partitions the middle prefix $[s, M-\tau_{\mathrm{tail}})$ into $B_{\mathrm{mid}} = B_{\mathrm{head}} - s - \tau_{\mathrm{tail}}$ contiguous spans of width $m = M_{\mathrm{mid}} / B_{\mathrm{mid}} \approx 8$--$10$ and stores post-RoPE span centroids $(\bar{k}_b, \bar{v}_b) = \frac{1}{m}\sum_{\tau \in \mathcal{I}_b} (k_\tau, v_\tau)$ across all heads.
+\emph{Contrast with \duontk{}:} Directly averaging post-RoPE keys triggers \Cref{prop:rope}: high-frequency rotary planes attenuate by $D_m(\omega_j)$, inflating $\LSE$ MAE to $3.38$ nats (\Cref{tab:stage1_diag}), while averaging values across $m$ adjacent tokens destroys verbatim token identity ($0.0\%$ passkey recall; $19.80$ / $14.24$ on \textsc{LongBench}). \duontk{} never averages keys or values on $\Hret$ ($D_1(\omega_j) \equiv 1$) and applies explicit Target-RoPE $\LSE$ debiasing $b_c^{(h)}$ on $\Hstr$.
+
+\subsubsection{Family 3: Cumulative Causal Heavy-Hitter Eviction \& Cache Merging}
+
+\paragraph{5. $\mathrm{H_2O}$ (Heavy-Hitter Oracle) \citep{zhang2023h2o} (NeurIPS 2023).}
+During prefix processing, $\mathrm{H_2O}$ accumulates total causal attention mass received by each middle token $\tau \in [s, M-\tau_{\mathrm{tail}})$ from all subsequent prefix query positions $t \in [\tau, M)$ (evaluated over $N_{\mathrm{stride}} = 384$ strided prefix queries to avoid $\mathcal{O}(M^2)$ OOM at $16\text{K}$):
+\begin{equation}\label{eq:h2o_score}
+    s_{\mathrm{H_2O}}^{(l,h)}(\tau) = \sum_{t \in \mathcal{P}_{\mathrm{stride}},\, t \ge \tau} \frac{1}{G} \sum_{g=1}^{G} \Softmax_{\tau' \le t}\!\left(\frac{\ip{q_t^{(l,h,g)}}{k_{\tau'}^{(l,h)}}}{\sqrt{d}}\right)_{\!\tau},
+\end{equation}
+retaining the top-$B_{\mathrm{mid}}$ tokens per head unmodified alongside $\mathcal{I}_{\mathrm{sink}} \cup \mathcal{I}_{\mathrm{tail}}$.
+\emph{Contrast with \duontk{}:} Because early tokens $\tau \ll M$ participate in $\mathcal{O}(M)$ causal Softmax denominators whereas late-middle tokens $\tau \approx 0.8 M$ participate in only $\mathcal{O}(0.2 M)$ sums, $s_{\mathrm{H_2O}}(\tau)$ exhibits severe \emph{early-position causal accumulation bias}. Furthermore, uniform per-head allocation wastes $65\%$ of explicit KV slots on diffuse streaming heads $\Hstr$, and lack of chunk routing leaves $2{,}030$ active decode slots at $16\text{K}$ (where $\mathrm{H_2O}$ scores $10.0\%$ on \textsc{Qwen2.5-7B} and $0.0\%$ on \textsc{Llama-3.1-8B}, vs.\ $35.0\%$ and $75.0\%$--$90.0\%$ for \duontk{}).
+
+\paragraph{6. \textsc{CaM} (Cache Merging) \citep{zhang2024cam} (ICML 2024).}
+\textsc{CaM} selects the same surviving heavy-hitter indices $\tau_1 < \dots < \tau_{B_{\mathrm{mid}}}$ as $\mathrm{H_2O}$, then maps every evicted token $e$ to its nearest subsequent surviving anchor $j(e) = \min\{r : \tau_r \ge e\}$ via importance-gated pooling $m_e = \operatorname{clip}_{[0,1]}\!\big(s_{\mathrm{H_2O}}(e) / \bar{s}_{\mathrm{surv}}\big)$:
+\begin{equation}\label{eq:cam_merge}
+    \tilde{v}_{\tau_r} = \frac{v_{\tau_r} + \sum_{e:\, j(e)=r} m_e v_e}{1 + \sum_{e:\, j(e)=r} m_e}, \qquad
+    \tilde{k}_{\tau_r} = \frac{k_{\tau_r} + 0.35 \sum_{e:\, j(e)=r} m_e k_e}{1 + 0.35 \sum_{e:\, j(e)=r} m_e}.
+\end{equation}
+\emph{Contrast with \duontk{}:} While bucket merging modestly helps multi-hop smoothing on \textsc{Qwen2.5-7B} \texttt{2wikimqa} ($33.64$ vs.\ $\mathrm{H_2O}$'s $25.00$), contaminating retrieval-head anchors with neighboring evicted tokens blurs sharp extractive QA on \textsc{Llama-3.1-8B} ($33.05 \to 29.15$) and still collapses to $0.0\%$--$10.0\%$ on $16\text{K}$ \textsc{RULER}. \duontk{} restricts value aggregation strictly to $\Hstr$ while keeping $\Hret$ anchors exact.
+
+\subsubsection{Family 4: Observation-Window Salience \& Layer/Head Budget Reallocation}
+
+\paragraph{7. Offline \textsc{SnapKV} \citep{li2024snapkv} (NeurIPS 2024).}
+\textsc{SnapKV} scores middle tokens using only a trailing document observation window $\mathcal{W}_{\mathrm{doc}} = [M - W_{\mathrm{doc}}, M)$ ($W_{\mathrm{doc}} = 48$) smoothed by a $5$-gram 1D average-pooling filter (which preserves multi-token entities without averaging KV vectors):
+\begin{equation}\label{eq:snapkv_score}
+    s_{\mathrm{Snap}}^{(l,h)}(\tau) = \operatorname{Pool}_5\!\left(\frac{1}{G W_{\mathrm{doc}}} \sum_{t \in \mathcal{W}_{\mathrm{doc}}} \sum_{g=1}^{G} \Softmax_{\mathcal{I}_{\mathrm{mid}}}\!\left(\frac{\ip{q_t^{(l,h,g)}}{k_{\cdot}^{(l,h)}}}{\sqrt{d}}\right)_{\!\tau}\right).
+\end{equation}
+\emph{Contrast with \duontk{}:} In persistent-prefix and offline corpus settings, the user's downstream question is unknown during compilation; $\mathcal{W}_{\mathrm{doc}}$ contains only the final sentences of the document! Any mid-document fact or passkey not referenced in the final $48$ document tokens receives near-zero $s_{\mathrm{Snap}}(\tau)$, causing Offline \textsc{SnapKV} to score $0.0\%$ across $4\text{K}$--$16\text{K}$ \textsc{RULER} on \textsc{Qwen2.5-7B} ($10.0\%$ at $16\text{K}$ on \textsc{Llama-3.1-8B}). \duontk{} overcomes this myopia via three upgrades: chunk-local tail windows $Q_{c,\mathrm{tail}}$, global post-prefix Target-RoPE queries $Q_{\mathrm{fit}}$, and query-agnostic Nystr\"om ridge leverage $\hat{\ell}_{\mathrm{lev}}(\tau)$, plus $2.86\times$ head concentration and $\Topk$ routing.
+
+\paragraph{8. Offline \textsc{PyramidKV} \citep{cai2024pyramidkv} (2024).}
+\textsc{PyramidKV} retains \textsc{SnapKV}'s scoring rule \eqref{eq:snapkv_score} but reallocates the global middle budget linearly from lower layers ($1.65 B_{\mathrm{mid}}$ at $l=0$) down to upper layers ($0.35 B_{\mathrm{mid}}$ at $l=L-1$), preserving the exact $8.0\times$ total float count.
+\emph{Contrast with \duontk{}:} As demonstrated in \Cref{tab:top_heads}, \textsc{Qwen2.5-7B} concentrates its strongest retrieval heads in layers $14$--$23$; starving upper layers destroys retrieval capacity ($22.67$ \textsc{LongBench} macro-F1 vs.\ \duontk{}'s $32.45$, and $0.0\%$ \textsc{RULER} recall). \duontk{} allocates capacity according to measured per-head concentration $\mathcal{S}_{\mathrm{ret}}(l,h)$ rather than a hardcoded layer funnel.
+
+\paragraph{9. \textsc{Ada-KV} \citep{feng2024adakv} (2024).}
+Within each layer $l$, \textsc{Ada-KV} pools $s_{\mathrm{Snap}}^{(l,h)}(\tau)$ across all $H_{\mathrm{kv}} M_{\mathrm{mid}}$ \texttt{(head, token)} pairs simultaneously (subject to a minimum per-head safety floor $b_{\min}=8$) so heads with sharper tail-window attention automatically receive larger slot budgets $b_{l,h}$ ($\sum_{h=1}^{H_{\mathrm{kv}}} b_{l,h} = H_{\mathrm{kv}} B_{\mathrm{mid}}$), evaluated via exact heterogeneous $\LSE$ monoid fusion with $\mathcal{I}_{\mathrm{live}}$.
+\emph{Contrast with \duontk{}:} Because \textsc{Ada-KV} still relies exclusively on the myopic document-tail window $\mathcal{W}_{\mathrm{doc}}$ and performs allocation only \emph{within} each layer (forcing layers with zero true retrieval heads to spend the exact same $H_{\mathrm{kv}} B_{\mathrm{mid}}$ explicit slots as retrieval-dense layers, with zero chunk routing), it stalls at $10.0\%$ on $16\text{K}$ \textsc{RULER} and trails \duontk{} by $-8.40$ / $-8.18$ \textsc{LongBench} points.
+
+\paragraph{10. \textsc{DuoAttention} \citep{xiao2025duoattention} (ICLR 2025).}
+\textsc{DuoAttention} bifurcates heads globally into $\rret = 0.35$ retrieval heads $\Hret$ and $65\%$ streaming heads $\Hstr$; streaming heads retain \emph{only} $\mathcal{I}_{\mathrm{sink}} \cup \mathcal{I}_{\mathrm{tail}}$ ($0$ middle parameters), allowing retrieval heads under matched $8.0\times$ total memory to retain $B_{\mathrm{ret}} = \lfloor M_{\mathrm{mid}} / (\rret \kappa_{\mathrm{comp}}) \rfloor \approx 2.86 B_{\mathrm{mid}}$ explicit middle KV slots per head without chunk routing ($k=C$).
+\emph{Contrast with \duontk{}:} \textsc{DuoAttention} is the boundary degeneration $(b_c^{(h)} \to -\infty \text{ on } \Hstr,\; k = C \text{ on } \Hret)$ in \Cref{tab:unified_degeneration}. Three fundamental differences separate \duontk{} from \textsc{DuoAttention}:
+(i) \emph{Active Decode HBM Scaling:} Because \textsc{DuoAttention} performs no chunk routing, its active middle slots on $\Hret$ grow linearly $\mathcal{O}(M)$ ($2{,}030$--$2{,}031$ layer-averaged active slots at $16\text{K}$, reading $253.8\text{MB/tok}$ on \textsc{Llama-3.1-8B} vs.\ $28.3$--$42.1\text{MB/tok}$ for \duontk{} at $k=2,4$);
+(ii) \emph{Streaming Head Erasure vs.\ Wiener-NTK Operators:} Dropping middle context completely on $65\%$ of heads discards global discourse structure needed on multi-document QA (\textsc{LongBench} macro-F1: $29.04$ vs.\ \duontk{}'s $32.45$ on \textsc{Qwen2.5-7B}, and $26.34$ vs.\ \duontk{}'s $34.99$ on \textsc{Llama-3.1-8B}—an $+8.65$-point margin); and
+(iii) \emph{Myopic Tail Selection vs.\ Leverage + Target-RoPE:} Under $8.0\times$ offline compression, \textsc{DuoAttention} selects its $B_{\mathrm{ret}}$ slots using $\mathcal{W}_{\mathrm{doc}}$ tail salience, missing mid-document entities on \texttt{qasper} ($35.03$ vs.\ \duontk{} Wiener's $46.92$) and \texttt{2wikimqa} ($25.61$ vs.\ \duontk{}'s $52.39$).
+
+\subsubsection{Family 5: 2026 Capacity, Output-Perturbation, \& Global Regression Formulations}
+
+To evaluate the 2026 methods faithfully on GQA models with weight-only NF4 linear layers, we precompute the exact $d \times d$ GQA output-projection isometry $P_{l,h} = U_{l,h} \Lambda_{l,h}^{1/2} \in \R^{d \times d}$ from the eigendecomposition $U_{l,h} \Lambda_{l,h} U_{l,h}^\top = \frac{1}{G}\sum_{g=1}^{G} W_O^{(l,h,g)} W_O^{(l,h,g)\top}$, so $u_{h,\tau} \coloneqq v_{h,\tau} P_{l,h} \in \R^d$ preserves exact downstream residual inner products $\ip{u_{h,i}}{u_{h,j}} \equiv \frac{1}{G}\sum_{g=1}^{G} \ip{v_{h,i} W_O^{(l,h,g)}}{v_{h,j} W_O^{(l,h,g)}}$ in $\mathcal{O}(d^2)$ space.
+
+\paragraph{11. \textsc{CapKV} \citep{yang2026capkv} (ICML 2026).}
+Derived from a Gaussian log-determinant mutual information capacity objective $\log\det(I + \mathrm{SNR}\cdot \Sigma_O)$, \textsc{CapKV} forms the attention-weighted output covariance $A_{l,h} = \gamma_{\mathrm{cap}} I_d + \sum_{\tau \in \mathcal{I}_{\mathrm{mid}}} w_{h,\tau} u_{h,\tau} u_{h,\tau}^\top$ (where $w_{h,\tau} = s_{\mathrm{Snap}}^{(l,h)}(\tau)$) and scores tokens by output-space statistical leverage:
+\begin{equation}\label{eq:capkv_score}
+    s_{\mathrm{CapKV}}^{(l,h)}(\tau) = \operatorname{Pool}_5\!\Big(w_{h,\tau} \cdot u_{h,\tau}^\top A_{l,h}^{-1} u_{h,\tau}\Big),
+\end{equation}
+retaining the top-$B_{\mathrm{mid}}$ tokens uniformly per head.
+\emph{Contrast with \duontk{}:} Because $u_{h,\tau}^\top A_{l,h}^{-1} u_{h,\tau}$ amplifies rare value directions orthogonal to background essay text, \textsc{CapKV} jumps to $70.0\%$--$80.0\%$ on $16\text{K}$ \textsc{RULER} (where \textsc{SnapKV} scores $0\%$-$10\%$), independently validating our leverage design. However, \textsc{CapKV} multiplies leverage by $w_{h,\tau}$ (still vulnerable when $w_{h,\tau} \approx 0$), allocates uniform budgets across all $65\%$ streaming heads ($3\times$ lower retrieval density than \duontk{}), and performs zero chunk routing ($2{,}030$ active slots / $253.8\text{MB/tok}$ at $16\text{K}$). Consequently, \duontk{} outperforms \textsc{CapKV} by $+7.36$ / $+8.15$ macro-F1 on \textsc{LongBench} and surpasses \textsc{CapKV} on $16\text{K}$ \textsc{RULER} ($90.0\%$ vs.\ $80.0\%$ on \textsc{Llama-3.1-8B} at $k=8$) at $3.6\times$ lower HBM bandwidth.
+
+\paragraph{12. \textsc{CriticalKV} \citep{feng2026criticalkv} (ICML 2026).}
+\textsc{CriticalKV} bounds first-order layer output perturbation $\norm{\Delta(\Attn \cdot W_O)}_2 \le \sum_{\tau \notin \mathcal{S}} \alpha_\tau \norm{v_\tau W_O}_2$, scoring tokens by $s_{\mathrm{Crit}}^{(l,h)}(\tau) = \operatorname{Pool}_5\!\big(w_{h,\tau} \cdot \norm{u_{h,\tau}}_2 / \overline{\norm{u_h}}_2\big)$ with intra-layer adaptive cross-head budget allocation (matching \textsc{Ada-KV}'s cross-head solver).
+\emph{Contrast with \duontk{}:} Weighting $w_{h,\tau}$ by $\ell_2$ norm $\norm{u_{h,\tau}}_2$ without inverse-covariance whitening $A_{l,h}^{-1}$ or Target-RoPE global queries still fails whenever mid-prefix needles receive negligible doc-tail weight $w_{h,\tau}$, yielding only $5.0\%$ / $20.0\%$ on $16\text{K}$ \textsc{RULER} and $23.92$ / $27.96$ on \textsc{LongBench} (trailing \duontk{} by $-8.53$ / $-7.03$ points).
+
+\paragraph{13. \textsc{GRKV} (Global Regression KV) \citep{peng2026grkv} (EMNLP 2026).}
+\textsc{GRKV} retains \textsc{CriticalKV}'s carrier tokens $(K_{h,\mathrm{ret}}, V_{h,\mathrm{ret}}) \in \R^{b_h \times d}$ across \emph{all} heads and solves a closed-form Woodbury dual ridge regression over $M_{\mathrm{sub}} = 96$ surrogate window queries $Q_{\mathrm{sub}}$ ($A_{\mathrm{ret}} = \Softmax(Q_{\mathrm{sub}} K_{h,\mathrm{ret}}^\top / \sqrt{d}) \in \R^{M_{\mathrm{sub}} \times b_h}$, $\lambda_{\mathrm{gr}} = 0.25$) to absorb evicted token residuals into the retained carrier values:
+\begin{equation}\label{eq:grkv_woodbury}
+    \Delta V_h^* = A_{\mathrm{ret}}^\top \big(A_{\mathrm{ret}} A_{\mathrm{ret}}^\top + \lambda_{\mathrm{gr}} I_{M_{\mathrm{sub}}}\big)^{-1} \big(Y_{h,\mathrm{full}} - A_{\mathrm{ret}} V_{h,\mathrm{ret}}\big), \qquad
+    \widetilde{V}_{h,\mathrm{ret},j} = V_{h,\mathrm{ret},j} + \min\!\left(1,\, \frac{0.10\norm{V_{h,\mathrm{ret},j}}_2}{\norm{\Delta V_{h,j}^*}_2}\right)\Delta V_{h,j}^*.
+\end{equation}
+\emph{Contrast with \duontk{}:} \textsc{GRKV} is the closest 2026 relative in utilizing closed-form ridge regression, making the empirical gap ($23.54$ vs.\ $32.45$ on \textsc{Qwen2.5-7B}; $27.77$ vs.\ $34.99$ on \textsc{Llama-3.1-8B}; $5\%$--$20\%$ vs.\ $35\%$--$90\%$ on $16\text{K}$ \textsc{RULER}) particularly instructive. \textsc{GRKV} suffers from three structural limitations that \duontk{} resolves:
+(1) \textsc{GRKV} modifies explicit carrier values $V_{h,\mathrm{ret}}$ on \emph{retrieval heads}, perturbing verbatim entity vectors even with $10\%$ norm clipping; \duontk{} leaves $\Hret$ anchor values $100\%$ unmodified;
+(2) \textsc{GRKV} still spends explicit KV slots on \emph{streaming heads} and attends to all $2{,}030$ unrouted slots per decode step; \duontk{} replaces streaming heads with zero-slot rank-$6$ Wiener-NTK operators and routes $\Topk$ chunks on $\Hret$ ($227$--$337$ active slots); and
+(3) \textsc{GRKV} fits \eqref{eq:grkv_woodbury} on unrotated intra-document tail queries $Q_{\mathrm{sub}}$ rather than Target-RoPE post-prefix queries $Q_{\mathrm{fit}} \sqcup Q_{\mathrm{val}}$.

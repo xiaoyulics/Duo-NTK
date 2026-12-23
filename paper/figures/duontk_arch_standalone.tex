@@ -1,0 +1,409 @@
+\documentclass[tikz,border=0pt]{standalone}
+\usepackage{times}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{amsmath,amssymb,bm}
+\newcommand{\LSE}{\operatorname{LSE}}
+\usetikzlibrary{arrows.meta,positioning,calc,backgrounds}
+
+% ============================================================================
+% IMPECCABLE.STYLE DESIGN SYSTEM — Minimal Equations, Maximum Visual Clarity
+%   * OKLCH-Tinted Warm Paper (#FAF9F5) + Charcoal (#1C1B18)
+%   * 2 Semantic Accents: Slate Indigo (#284B7A) & Vermilion (#B53D2A)
+%   * Only 3 concise mathematical anchors across the entire schematic!
+% ============================================================================
+\definecolor{paperBg}{HTML}{FAF9F5}
+\definecolor{bandStr}{HTML}{F1F4F8}
+\definecolor{bandRet}{HTML}{F7F0ED}
+\definecolor{surfaceSub}{HTML}{F0EDE4}
+
+\definecolor{ink}{HTML}{1C1B18}
+\definecolor{inkMid}{HTML}{4A4740}
+\definecolor{inkMuted}{HTML}{7D786D}
+\definecolor{ruleHair}{HTML}{D8D4C8}
+\definecolor{ruleStrong}{HTML}{B8B2A4}
+
+\definecolor{indigo}{HTML}{284B7A}
+\definecolor{indigoSoft}{HTML}{CFDCEB}
+\definecolor{vermilion}{HTML}{B53D2A}
+\definecolor{vermilionSoft}{HTML}{F2D6D0}
+\definecolor{ochre}{HTML}{8A6A32}
+\definecolor{ochreSoft}{HTML}{EFE6D2}
+
+\begin{document}
+\begin{tikzpicture}[
+    >=Stealth,
+    flowStr/.style={->, line width=0.95pt, draw=indigo},
+    flowRet/.style={->, line width=0.95pt, draw=vermilion},
+    flowLive/.style={->, line width=0.95pt, draw=ochre},
+    flowInk/.style={->, line width=0.95pt, draw=ink},
+    flowCal/.style={->, line width=0.75pt, densely dashed, draw=vermilion!80}
+]
+
+% Unified Warm Alabaster Canvas (24.0cm x 9.4cm)
+\fill[paperBg] (0, 0) rectangle (24.0, 9.40);
+
+% ============================================================================
+% 3-COLUMN SWISS EDITORIAL GRID & SERIF SECTION HEADERS
+%   Column 01: x = 0.50 .. 5.55   (Divider at 6.12)
+%   Column 02: x = 6.68 .. 17.72  (Divider at 18.22)
+%   Column 03: x = 18.72 .. 23.55
+% ============================================================================
+\draw[ruleHair, line width=0.6pt] (6.12, 0.45) -- (6.12, 8.40);
+\draw[ruleHair, line width=0.6pt] (18.22, 0.45) -- (18.22, 8.40);
+
+% Header 01
+\node[anchor=base west, font=\rmfamily\bfseries\small, text=ink] at (0.50, 8.20) {01};
+\node[anchor=base west, font=\rmfamily\bfseries\small, text=ink] at (1.04, 8.20) {Prefix \& Head Geometry};
+\draw[ink, line width=0.8pt] (0.50, 7.98) -- (1.00, 7.98);
+\draw[ruleStrong, line width=0.5pt] (1.00, 7.98) -- (5.55, 7.98);
+
+% Header 02
+\node[anchor=base west, font=\rmfamily\bfseries\small, text=ink] at (6.68, 8.20) {02};
+\node[anchor=base west, font=\rmfamily\bfseries\small, text=ink] at (7.23, 8.20) {Dual-Regime Closed-Form Compilation};
+\draw[ink, line width=0.8pt] (6.68, 7.98) -- (7.18, 7.98);
+\draw[ruleStrong, line width=0.5pt] (7.18, 7.98) -- (17.72, 7.98);
+
+% Header 03
+\node[anchor=base west, font=\rmfamily\bfseries\small, text=ink] at (18.72, 8.20) {03};
+\node[anchor=base west, font=\rmfamily\bfseries\small, text=ink] at (19.27, 8.20) {Exact $\LSE$ Monoid Decode};
+\draw[ink, line width=0.8pt] (18.72, 7.98) -- (19.22, 7.98);
+\draw[ruleStrong, line width=0.5pt] (19.22, 7.98) -- (23.55, 7.98);
+
+% Top Exact Bypass Bracket
+\draw[flowLive] (4.94, 7.38) -- (4.94, 8.92)
+    -- node[fill=paperBg, inner xsep=7pt, inner ysep=1.5pt, font=\sffamily\scriptsize, text=ochre]
+       {\textsc{Pinned Sink} ($32$) $+$ \textsc{Trailing Tail} ($64$) $\longrightarrow$ \textsc{Exact Live KV Cache}}
+    (23.42, 8.92) -- (23.42, 7.64);
+
+
+% ============================================================================
+% COLUMN 01: VISUAL TOKEN STREAM, ROTARY DIAL SEQUENCE, & ATTENTION HEATMAPS
+% ============================================================================
+\node[anchor=west, font=\sffamily\tiny\bfseries, text=inkMuted] at (0.50, 7.58)
+    {\textsc{Segmented Long Prefix} ($M$ \textsc{Tokens})};
+
+% Token Strip (y = 6.84 .. 7.36)
+\filldraw[fill=ochreSoft, draw=ochre, line width=0.65pt] (0.50, 6.84) rectangle (1.16, 7.36);
+\foreach \x in {0.66, 0.83, 1.00} { \draw[ochre!35, line width=0.35pt] (\x, 6.86) -- (\x, 7.34); }
+\node[font=\rmfamily\tiny, text=ochre!90!black] at (0.83, 6.62) {Sink};
+
+\foreach \xst/\lbl in {1.26/\mathcal{I}_1, 1.96/\mathcal{I}_2, 2.66/\mathcal{I}_3, 3.74/\mathcal{I}_C} {
+    \filldraw[fill=surfaceSub, draw=inkMid!70, line width=0.55pt] (\xst, 6.84) rectangle ({\xst+0.60}, 7.36);
+    \foreach \dx in {0.15, 0.30, 0.45} { \draw[ruleHair, line width=0.35pt] ({\xst+\dx}, 6.86) -- ({\xst+\dx}, 7.34); }
+    \node[font=\rmfamily\tiny, text=inkMid] at ({\xst+0.30}, 6.62) {$\lbl$};
+}
+\node[font=\rmfamily\scriptsize, text=inkMuted] at (3.51, 7.10) {$\cdots$};
+
+\filldraw[fill=ochreSoft, draw=ochre, line width=0.65pt] (4.44, 6.84) rectangle (5.44, 7.36);
+\foreach \x in {4.69, 4.94, 5.19} { \draw[ochre!35, line width=0.35pt] (\x, 6.86) -- (\x, 7.34); }
+\node[font=\rmfamily\tiny, text=ochre!90!black] at (4.94, 6.62) {Tail};
+
+% --- 1B: Visual Multi-Dial Target-RoPE Sequence (Minimal Math: only R_p q_t!) ---
+\draw[ruleHair, line width=0.45pt] (0.50, 6.32) -- (5.55, 6.32);
+\node[anchor=west, font=\sffamily\tiny\bfseries, text=vermilion] at (0.50, 6.04)
+    {\textsc{Target-RoPE Phase Calibration}};
+
+% 3 Historical Phase Clocks -> Curved Shift Arrow -> Post-Prefix User Query Clock
+\foreach \cx/\ang/\tlbl in {0.92/148/t_1, 1.82/102/t_2, 2.72/58/t_3} {
+    \draw[ruleStrong, line width=0.6pt, fill=surfaceSub!60] (\cx, 5.44) circle (0.30cm);
+    \draw[ruleHair, line width=0.35pt] ({\cx-0.30}, 5.44) -- ({\cx+0.30}, 5.44);
+    \draw[->, inkMuted, line width=0.8pt] (\cx, 5.44) -- +(\ang:0.25cm);
+    \node[font=\rmfamily\tiny, text=inkMuted] at (\cx, 4.96) {$\tlbl$};
+}
+\draw[->, vermilion, line width=0.9pt, bend left=24] (3.12, 5.54) to node[above, font=\rmfamily\tiny, text=vermilion] {rotate} (4.06, 5.54);
+
+\draw[vermilion, line width=0.85pt, fill=vermilionSoft!55] (4.52, 5.44) circle (0.33cm);
+\draw[->, vermilion, line width=1.15pt] (4.52, 5.44) -- +(14:0.28cm);
+\node[font=\rmfamily\scriptsize\bfseries, text=vermilion] at (4.52, 4.94) {$\mathcal{R}_p \tilde{q}_t$};
+
+% --- 1C: Spacious Bimodal Attention Heatmaps + Visual Attention Sparklines (ZERO Formula!) ---
+\draw[ruleHair, line width=0.45pt] (0.50, 4.60) -- (5.55, 4.60);
+\node[anchor=west, font=\sffamily\tiny\bfseries, text=inkMuted] at (0.50, 4.32)
+    {\textsc{Bimodal KV Head Specialization}};
+
+% Left: 8x8 Streaming Heatmap + Smooth Density Sparkline
+\begin{scope}[shift={(0.58, 2.02)}]
+    \foreach \r in {0,...,7} {
+        \pgfmathsetmacro{\yy}{1.75 - \r*0.25}
+        \foreach \c in {0,...,\r} {
+            \pgfmathsetmacro{\xx}{\c*0.25}
+            \pgfmathtruncatemacro{\opac}{int(\c==0 ? 62 : max(18, 48 - abs(\r-\c)*4))}
+            \fill[indigo!\opac] (\xx, \yy) rectangle (\xx+0.225, \yy+0.225);
+        }
+    }
+    \draw[inkMid!60, line width=0.45pt] (0,0) rectangle (1.975, 1.975);
+    % Visual Attention Mass Sparkline below matrix
+    \fill[indigo!15] (0.0, -0.58) -- (0.0, -0.32) -- (0.35, -0.38) -- (0.85, -0.35) -- (1.40, -0.39) -- (1.97, -0.34) -- (1.97, -0.58) -- cycle;
+    \draw[indigo, line width=1.0pt, smooth] plot coordinates {(0.0,-0.32) (0.35,-0.38) (0.85,-0.35) (1.40,-0.39) (1.97,-0.34)};
+    \draw[ruleStrong, line width=0.4pt] (0.0, -0.58) -- (1.975, -0.58);
+
+    \node[anchor=west, font=\rmfamily\scriptsize\bfseries, text=indigo] at (0.0, -0.88) {Streaming ($65\%$)};
+    \node[anchor=west, font=\rmfamily\tiny, text=inkMuted] at (0.0, -1.16) {Diffuse global context};
+\end{scope}
+
+% Right: 8x8 Retrieval Heatmap + Sharp Spike Sparkline
+\begin{scope}[shift={(3.22, 2.02)}]
+    \foreach \r in {0,...,7} {
+        \pgfmathsetmacro{\yy}{1.75 - \r*0.25}
+        \foreach \c in {0,...,\r} {
+            \pgfmathsetmacro{\xx}{\c*0.25}
+            \fill[surfaceSub] (\xx, \yy) rectangle (\xx+0.225, \yy+0.225);
+        }
+    }
+    \foreach \rr/\cc in {2/1, 4/1, 5/3, 6/2, 7/4, 7/1, 3/0} {
+        \pgfmathsetmacro{\xx}{\cc*0.25}
+        \pgfmathsetmacro{\yy}{1.75 - \rr*0.25}
+        \fill[vermilion!90] (\xx, \yy) rectangle (\xx+0.225, \yy+0.225);
+    }
+    \draw[inkMid!60, line width=0.45pt] (0,0) rectangle (1.975, 1.975);
+    % Visual Spike Sparkline below matrix
+    \draw[vermilion, line width=1.0pt]
+        (0.0,-0.56) -- (0.38,-0.56) -- (0.48,-0.18) -- (0.58,-0.56) -- (1.18,-0.56) -- (1.28,-0.16) -- (1.38,-0.56) -- (1.975,-0.56);
+    \draw[ruleStrong, line width=0.4pt] (0.0, -0.58) -- (1.975, -0.58);
+
+    \node[anchor=west, font=\rmfamily\scriptsize\bfseries, text=vermilion] at (0.0, -0.88) {Retrieval ($35\%$)};
+    \node[anchor=west, font=\rmfamily\tiny, text=inkMuted] at (0.0, -1.16) {Sharp verbatim needles};
+\end{scope}
+
+
+% ============================================================================
+% COLUMN 02 — UPPER BAND: STREAMING REGIME (VISUAL FUNNEL + MEMORY BAR + WAVE)
+%   Band x = 6.68 .. 17.72, Split at x = 12.15
+% ============================================================================
+\fill[bandStr] (6.68, 4.35) rectangle (17.72, 7.72);
+\draw[indigo, line width=0.8pt] (6.68, 7.72) -- (17.72, 7.72);
+
+\node[anchor=west, font=\rmfamily\footnotesize\bfseries, text=indigo] at (6.96, 7.38)
+    {A. Streaming Heads $\mathcal{H}_{\mathrm{str}}$};
+\node[anchor=east, font=\sffamily\tiny\bfseries, text=indigo] at (17.45, 7.38)
+    {\textsc{65\% KV Heads  $\cdot$  0 Explicit KV Slots}};
+\draw[indigo!22, line width=0.45pt] (6.96, 7.16) -- (17.45, 7.16);
+
+% --- 2A Left: True-Proportion Matrix Funnel + Visual Footprint Bar (ZERO dense inverse formula!) ---
+\node[anchor=west, font=\sffamily\tiny\bfseries, text=inkMid] at (6.96, 6.86)
+    {\textsc{Closed-Form Low-Rank NTK Operator}};
+
+% Gridded Dense KV Matrix
+\filldraw[fill=indigoSoft, draw=indigo, line width=0.6pt] (7.06, 5.48) rectangle (7.94, 6.62);
+\foreach \y in {5.71, 5.94, 6.17, 6.40} { \draw[indigo!35, line width=0.35pt] (7.08, \y) -- (7.92, \y); }
+\foreach \x in {7.35, 7.64} { \draw[indigo!35, line width=0.35pt] (\x, 5.50) -- (\x, 6.60); }
+\node[font=\rmfamily\tiny, text=inkMid] at (7.50, 5.26) {Chunk $K_c, V_c$};
+
+% Projection taper labeled Cholesky
+\fill[indigo!14] (8.02, 6.58) -- (8.82, 6.24) -- (8.82, 5.86) -- (8.02, 5.52) -- cycle;
+\draw[->, indigo, line width=0.75pt] (8.04, 6.05) -- (8.78, 6.05);
+\node[font=\sffamily\tiny, text=indigo] at (8.42, 6.48) {\tiny Cholesky};
+
+% Slim Factor Matrices A_c * B_c
+\filldraw[fill=indigo, draw=indigo, line width=0.5pt] (8.92, 5.48) rectangle (9.28, 6.62);
+\node[font=\rmfamily\tiny\bfseries, text=paperBg] at (9.10, 6.05) {$A_c$};
+\node[font=\rmfamily\scriptsize, text=indigo] at (9.50, 6.05) {$\times$};
+\filldraw[fill=indigo!84, draw=indigo, line width=0.5pt] (9.70, 5.88) rectangle (11.45, 6.22);
+\node[font=\rmfamily\tiny\bfseries, text=paperBg] at (10.57, 6.05) {$B_c$ (rank $6$)};
+
+% Visual Memory Footprint Comparison Bars (Replaces heavy ridge regression equation!)
+\node[anchor=west, font=\rmfamily\tiny, text=inkMuted] at (7.04, 4.90) {Raw KV};
+\fill[ruleStrong!55] (8.06, 4.82) rectangle (11.45, 4.98);
+\node[anchor=west, font=\rmfamily\tiny\bfseries, text=indigo] at (7.04, 4.58) {Operator};
+\fill[indigo] (8.06, 4.50) rectangle (8.32, 4.66);
+\node[anchor=west, font=\rmfamily\tiny, text=indigo] at (8.42, 4.58) {$>95\%$ smaller (0 KV slots)};
+
+\draw[indigo!22, line width=0.45pt] (12.02, 4.54) -- (12.02, 7.02);
+\draw[flowStr] (11.58, 6.05) -- (12.32, 6.05);
+
+% --- 2A Right: Spacious Wiener Waveform Filter + Single Core Fraction ---
+\node[anchor=west, font=\sffamily\tiny\bfseries, text=inkMid] at (12.38, 6.86)
+    {\textsc{Wiener Variance Filter \& Mass Offset}};
+
+\draw[indigo!28, line width=0.45pt] (12.42, 5.96) -- (17.42, 5.96);
+% Jagged noisy input wave
+\draw[vermilion!80, line width=0.85pt]
+    (12.46, 5.96) -- (12.60, 6.48) -- (12.74, 5.48) -- (12.88, 6.40) -- (13.02, 5.44) -- (13.16, 6.32) -- (13.30, 5.72) -- (13.44, 6.02);
+\node[font=\rmfamily\tiny, text=vermilion] at (12.95, 5.20) {Estimation Noise};
+
+% Minimalist Gate Box with ONLY the clean Wiener ratio
+\filldraw[fill=paperBg, draw=indigo, line width=0.7pt] (13.64, 5.54) rectangle (15.62, 6.40);
+\node[font=\rmfamily\scriptsize, text=indigo] at (14.63, 5.97)
+    {$\gamma_h^* = \dfrac{R_h^2}{R_h^2 + \eta_h^2}$};
+
+\draw[->, indigo, line width=0.75pt] (13.46, 5.96) -- (13.62, 5.96);
+\draw[->, indigo, line width=0.75pt] (15.64, 5.96) -- (15.86, 5.96);
+
+% Clean smooth context wave
+\draw[indigo, line width=1.4pt, smooth] plot coordinates {
+    (15.88, 5.90) (16.22, 6.34) (16.58, 5.68) (16.94, 6.22) (17.28, 5.94) (17.44, 6.02)
+};
+\node[font=\rmfamily\tiny\bfseries, text=indigo] at (16.66, 5.20) {Smooth Context $\widehat{O}_c$};
+
+% Quiet visual caption at bottom (No 2-line formula clutter!)
+\node[anchor=west, font=\rmfamily\tiny, text=inkMid] at (12.38, 4.64)
+    {Damps low-$R^2$ drift; pairs with RoPE-calibrated log-mass $\widehat{\ell}_c(q)$};
+
+
+% ============================================================================
+% COLUMN 02 — LOWER BAND: RETRIEVAL REGIME (SKYLINE + 3-DOT LEGEND + SPOTLIGHT)
+%   Band x = 6.68 .. 17.72, Split at x = 12.02
+% ============================================================================
+\fill[bandRet] (6.68, 0.45) rectangle (17.72, 3.98);
+\draw[vermilion, line width=0.8pt] (6.68, 3.98) -- (17.72, 3.98);
+
+\node[anchor=west, font=\rmfamily\footnotesize\bfseries, text=vermilion] at (6.96, 3.64)
+    {B. Retrieval Heads $\mathcal{H}_{\mathrm{ret}}$};
+\node[anchor=east, font=\sffamily\tiny\bfseries, text=vermilion] at (17.45, 3.64)
+    {\textsc{35\% KV Heads  $\cdot$  $2.86\times$ Concentrated Anchors}};
+\draw[vermilion!22, line width=0.45pt] (6.96, 3.42) -- (17.45, 3.42);
+
+% --- 2B Left: Taller Salience Skyline + Visual 3-Signal Legend (ZERO Pool_5 formula!) ---
+\node[anchor=west, font=\sffamily\tiny\bfseries, text=inkMid] at (6.96, 3.12)
+    {\textsc{Un-Averaged $5$-gram Span Extraction}};
+
+% Highlighted span zones
+\fill[vermilionSoft!85] (7.74, 1.54) rectangle (8.66, 2.86);
+\draw[vermilion, line width=0.7pt] (7.74, 2.86) -- (8.66, 2.86);
+\fill[vermilionSoft!85] (9.78, 1.54) rectangle (10.70, 2.86);
+\draw[vermilion, line width=0.7pt] (9.78, 2.86) -- (10.70, 2.86);
+
+\foreach \i/\bh/\colb in {
+    1/0.18/inkMuted!55, 2/0.14/inkMuted!55, 3/0.22/inkMuted!55,
+    4/0.86/vermilion, 5/1.14/vermilion, 6/1.00/vermilion, 7/0.80/vermilion,
+    8/0.18/inkMuted!55, 9/0.13/inkMuted!55, 10/0.24/inkMuted!55, 11/0.16/inkMuted!55, 12/0.20/inkMuted!55,
+    13/0.92/vermilion, 14/1.20/vermilion, 15/1.04/vermilion, 16/0.84/vermilion,
+    17/0.19/inkMuted!55, 18/0.15/inkMuted!55
+} {
+    \pgfmathsetmacro{\bx}{7.00 + \i*0.22}
+    \fill[\colb] (\bx, 1.54) rectangle ({\bx+0.13}, {1.54+\bh});
+}
+\draw[inkMid!80, line width=0.55pt] (7.08, 1.54) -- (11.30, 1.54);
+\node[font=\ttfamily\tiny, text=vermilion!95!black] at (8.20, 1.30) {Atacama};
+\node[font=\ttfamily\tiny, text=vermilion!95!black] at (10.24, 1.30) {7492-KILO};
+
+% Visual 3-Signal Legend Dots (Replaces long Pool_5 equation!)
+\fill[vermilion] (7.08, 0.80) circle (0.06cm);
+\node[anchor=west, font=\rmfamily\tiny, text=inkMid] at (7.18, 0.80) {Tail Attn};
+\fill[ochre] (8.52, 0.80) circle (0.06cm);
+\node[anchor=west, font=\rmfamily\tiny, text=inkMid] at (8.62, 0.80) {Target-RoPE};
+\fill[indigo] (10.22, 0.80) circle (0.06cm);
+\node[anchor=west, font=\rmfamily\tiny, text=inkMid] at (10.32, 0.80) {Leverage};
+
+\draw[vermilion!22, line width=0.45pt] (12.02, 0.65) -- (12.02, 3.26);
+\draw[flowRet] (11.48, 2.20) -- (12.32, 2.20);
+
+% --- 2B Right: Spacious Query Spotlight Router (ZERO Top-k LSE formula!) ---
+\node[anchor=west, font=\sffamily\tiny\bfseries, text=inkMid] at (12.38, 3.12)
+    {\textsc{Query Spotlight $\operatorname{Top-\mathit{k}}$ Cartridge Router}};
+
+\node[font=\rmfamily\scriptsize\bfseries, text=ink] at (14.96, 2.74) {User Query $q$};
+\fill[vermilion!13] (14.80, 2.54) -- (13.48, 1.92) -- (14.06, 1.92) -- cycle;
+\fill[vermilion!13] (15.12, 2.54) -- (15.66, 1.92) -- (16.24, 1.92) -- cycle;
+\draw[->, vermilion, line width=0.85pt] (14.84, 2.54) -- (13.77, 1.95);
+\draw[->, vermilion, line width=0.85pt] (15.08, 2.54) -- (15.95, 1.95);
+
+\foreach \cx/\act/\clbl in {
+    13.04/0/\mathcal{I}_1,
+    13.77/1/\mathcal{I}_2^\star,
+    14.50/0/\mathcal{I}_3,
+    15.23/0/\mathcal{I}_4,
+    15.96/1/\mathcal{I}_5^\star,
+    16.69/0/\mathcal{I}_C
+} {
+    \ifnum\act=1
+        \filldraw[fill=vermilion, draw=vermilion, line width=0.75pt]
+            ({\cx-0.27}, 1.34) rectangle ({\cx+0.27}, 1.92);
+        \node[font=\rmfamily\tiny\bfseries, text=paperBg] at (\cx, 1.63) {$\clbl$};
+    \else
+        \filldraw[fill=paperBg, draw=ruleStrong, line width=0.5pt]
+            ({\cx-0.26}, 1.35) rectangle ({\cx+0.26}, 1.91);
+        \node[font=\rmfamily\tiny, text=inkMuted] at (\cx, 1.63) {$\clbl$};
+    \fi
+}
+
+% Clean intuitive visual summary instead of long formula
+\node[anchor=west, font=\rmfamily\tiny, text=inkMid] at (12.38, 0.80)
+    {{\bfseries\color{vermilion} Top-$k$ chunks routed} $\;\cdot\;$ $139$ active slots vs.\ $658$ ($8\times$ SnapKV)};
+
+
+% ============================================================================
+% COLUMN 03 (x = 18.72 .. 23.55): VISUAL SDPA TILES, WEIGHT MIXER, & 1 MASTER EQ
+% ============================================================================
+% --- 3A: Visual Live FlashAttention Block ---
+\filldraw[fill=surfaceSub, draw=ochre!80, line width=0.65pt] (18.72, 6.22) rectangle (23.55, 7.62);
+\node[anchor=west, font=\sffamily\tiny\bfseries, text=ochre!95!black] at (18.94, 7.34)
+    {\textsc{Native PyTorch FlashAttention}};
+
+% 3 crisp mini input tiles inside Live SDPA block
+\filldraw[fill=ochreSoft, draw=ochre, line width=0.5pt] (18.96, 6.50) rectangle (19.96, 6.96);
+\node[font=\rmfamily\tiny, text=ochre!95!black] at (19.46, 6.73) {Sink $32$};
+\filldraw[fill=ochreSoft, draw=ochre, line width=0.5pt] (20.10, 6.50) rectangle (21.10, 6.96);
+\node[font=\rmfamily\tiny, text=ochre!95!black] at (20.60, 6.73) {Tail $64$};
+\filldraw[fill=paperBg, draw=inkMid, line width=0.5pt] (21.24, 6.50) rectangle (22.34, 6.96);
+\node[font=\rmfamily\tiny, text=ink] at (21.79, 6.73) {Live Gen};
+
+% --- 3B: Partitioned LSE Weight Bars + THE Single Master Equation ---
+\node[anchor=west, font=\sffamily\tiny\bfseries, text=inkMuted] at (18.72, 5.68)
+    {\textsc{Proportional $\LSE$ Monoid Mixer}};
+
+\node[anchor=west, font=\rmfamily\scriptsize, text=ochre!95!black] at (18.74, 5.16) {Live};
+\fill[surfaceSub] (19.86, 5.05) rectangle (22.02, 5.27);
+\fill[ochre] (19.86, 5.05) rectangle (20.58, 5.27);
+
+\node[anchor=west, font=\rmfamily\scriptsize, text=indigo] at (18.74, 4.62) {Stream};
+\fill[surfaceSub] (19.86, 4.51) rectangle (22.02, 4.73);
+\fill[indigo] (19.86, 4.51) rectangle (20.40, 4.73);
+
+\node[anchor=west, font=\rmfamily\scriptsize, text=vermilion] at (18.74, 4.08) {Retrieval};
+\fill[surfaceSub] (19.86, 3.97) rectangle (22.02, 4.19);
+\fill[vermilion] (19.86, 3.97) rectangle (21.72, 4.19);
+
+\draw[ink, line width=0.9pt, fill=paperBg] (22.95, 4.62) circle (0.33cm);
+\node[font=\rmfamily\normalsize\bfseries, text=ink] at (22.95, 4.62) {$\oplus$};
+
+\draw[->, ochre, line width=0.75pt] (22.08, 5.16) -- (22.64, 4.78);
+\draw[->, indigo, line width=0.75pt] (22.08, 4.62) -- (22.58, 4.62);
+\draw[->, vermilion, line width=0.75pt] (22.08, 4.08) -- (22.64, 4.46);
+\draw[flowLive] (22.95, 6.22) -- (22.95, 5.00);
+
+% THE Single Master Equation of Stage 3 (Clean, spacious, uncrowded!)
+\draw[ruleHair, line width=0.45pt] (18.72, 3.54) -- (23.55, 3.54);
+\node[anchor=west, font=\rmfamily\scriptsize, text=ink] at (18.72, 3.10)
+    {$\widehat{\operatorname{Attn}}(q) = w_{\mathrm{live}} O_{\mathrm{live}}^* + \sum_{c \in \mathcal{T}_k} w_c \widehat{O}_c(q)$};
+\node[anchor=west, font=\rmfamily\tiny, text=inkMuted] at (18.72, 2.60)
+    {Auto-mutes prefix on off-topic queries; zero error buildup};
+
+% --- 3C: Editorial Stat Ledger ---
+\draw[ink, line width=0.65pt] (18.72, 2.16) -- (23.55, 2.16);
+\draw[flowInk] (22.95, 4.24) -- (22.95, 3.74);
+
+\node[anchor=west, font=\sffamily\tiny\bfseries, text=inkMuted] at (18.72, 1.86)
+    {\textsc{Decoded Output:} \texttt{\color{vermilion}7492-KILO}};
+\draw[ruleHair, line width=0.45pt] (18.72, 1.60) -- (23.55, 1.60);
+
+\node[anchor=west, font=\rmfamily\small\bfseries, text=ink] at (18.72, 1.14) {$8.0\times$};
+\node[anchor=west, font=\sffamily\tiny, text=inkMuted] at (18.72, 0.76) {\textsc{Memory Comp.}};
+
+\draw[ruleHair, line width=0.5pt] (20.38, 0.64) -- (20.38, 1.38);
+\node[anchor=west, font=\rmfamily\small\bfseries, text=vermilion] at (20.56, 1.14) {$4.7\times$};
+\node[anchor=west, font=\sffamily\tiny, text=inkMuted] at (20.56, 0.76) {\textsc{Fewer Slots}};
+
+\draw[ruleHair, line width=0.5pt] (22.12, 0.64) -- (22.12, 1.38);
+\node[anchor=west, font=\rmfamily\small\bfseries, text=indigo] at (22.30, 1.14) {$\mathcal{O}(1)$};
+\node[anchor=west, font=\sffamily\tiny, text=inkMuted] at (22.30, 0.76) {\textsc{Doc Scaling}};
+
+
+% ============================================================================
+% DEDICATED INTER-COLUMN ROUTING LANES (ZERO TEXT CROSSINGS!)
+% ============================================================================
+\draw[flowStr] (5.44, 7.20) -- (5.92, 7.20) |- (6.68, 6.32);
+\draw[flowRet] (5.44, 6.98) -- (5.74, 6.98) |- (6.68, 2.50);
+
+\draw[flowCal] (4.92, 5.44) -- (6.30, 5.44) |- (6.68, 5.82);
+\draw[flowCal] (6.30, 5.44) |- (6.68, 2.10);
+
+\draw[flowStr] (5.28, 3.12) -- (6.46, 3.12) |- (6.68, 5.15);
+\draw[flowRet] (5.28, 2.66) -- (5.92, 2.66) |- (6.68, 1.65);
+
+\draw[flowStr] (17.72, 6.05) -- (18.12, 6.05) |- (18.68, 4.62);
+\draw[flowRet] (17.72, 2.20) -- (18.36, 2.20) |- (18.68, 4.08);
+
+\end{tikzpicture}
+\end{document}

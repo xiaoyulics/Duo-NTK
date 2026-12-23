@@ -1,0 +1,12 @@
+\section{Limitations \& Physical Boundaries}\label{sec:limitations}
+
+To delineate the exact operating envelope of \duontk{}, we highlight three physical and algorithmic boundaries:
+\begin{enumerate}
+    \item \textbf{Information-Theoretic Shannon Slot Ceiling:} Under $b_{\mathrm{fp}}$-bit floating-point storage ($b_{\mathrm{fp}}=16$), each compiled chunk $c$ stores exactly
+    \begin{equation}\label{eq:shannon_bits}
+        \mathcal{C}_{\mathrm{chunk}} = L H_{\mathrm{kv}}\Big(2\rret a d + (1 - \rret)\big(2 r_s d + 2 d + 1\big)\Big) b_{\mathrm{fp}} \;\text{bits}.
+    \end{equation}
+    By \Cref{thm:paradox} and standard rate-distortion counting over $m_c$ independent $d$-dimensional token innovations at distortion $\varepsilon$, any memory architecture with rank-$r_s$ streaming operators and $a$ retrieval anchors per chunk can losslessly index at most $\mathcal{O}\big(H_{\mathrm{kv}}(\rret a + (1-\rret)r_s)d\log(1/\varepsilon)\big)$ bits of arbitrary non-redundant key-value pairs per chunk. Consequently, when needle density within a single $m_c$-token chunk exceeds $a$ distinct high-entropy facts, or when multi-key queries scatter $> k$ target needles across $> k$ distinct chunks under strict $\Topk$ truncation, recall encounters a fundamental pigeonhole ceiling relative to $1.0\times$ lossless storage.
+    \item \textbf{Single-Turn Prefill Amortization Boundary:} \duontk{} requires one standard prefill pass over a prefix corpus to materialize KV states and pre-RoPE calibration queries prior to closed-form Cholesky/leverage compilation ($0.15\text{s}$--$1.9\text{s}$ per document on T4). Like \textsc{SnapKV}, \textsc{CapKV}, and \textsc{Cartridges}, its memory and HBM bandwidth gains target persistent system prefixes, multi-turn QA, and modular document repositories rather than single-turn prompts with $1$-token outputs.
+    \item \textbf{Python SDPA Dispatch vs.\ Fused Triton Epilogue:} Our reference implementation fuses $(O_{\mathrm{live}}^*, \ell_{\mathrm{live}}^*)$ and routed chunk estimators in standard PyTorch SDPA without custom CUDA extensions. Because Python-level $\Topk$ gather incurs a fixed $\approx 20\text{ms}$ kernel launch floor across $28$--$32$ layers, wall-clock decoding crosses below explicit unrouted KV concatenation once total prefix length exceeds $\approx 6\text{K}$ tokens ($K \ge 24$ modules in \Cref{fig:bound_scaling}b); fusing $\Topk$ chunk $\LSE$ gather directly into a single Triton FlashAttention epilogue would push this latency crossover down to $< 2\text{K}$ tokens.
+\end{enumerate}

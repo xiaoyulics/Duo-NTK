@@ -1,0 +1,168 @@
+\section{Reader's Guide, Proof-Dependency DAG, \& Master Notation}\label{app:notation_dag}
+
+To facilitate self-contained verification of our theoretical proofs, baseline comparisons, systems engineering, and benchmark reproductions, \Cref{tab:app_guide} summarizes the organization of the Appendices.
+
+\begin{table}[!htbp]
+\centering
+\small
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{@{}llp{0.62\textwidth}@{}}
+\toprule
+\rowcolor{edTableHead}
+{\sffamily\bfseries Appendix} & {\sffamily\bfseries Main-Text Link} & {\sffamily\bfseries Scope \& Contents} \\
+\midrule
+\Cref{app:notation_dag} & \Cref{sec:prelim,sec:theory_method} & Four-stage planar Proof-Dependency DAG (\Cref{fig:proof_dag}) and four-group Master Summary of Notation (\Cref{tab:master_notation}). \\
+\Cref{app:proofs} & \Cref{sec:prelim,sec:theory_method} & Exactness proof of the partitioned $\LSE$ monoid (\Cref{lem:monoid}), complete proofs of \Cref{thm:paradox,prop:rope,thm:bound,prop:wiener}, closed-form 2D non-negative holdout Wiener solver (\Cref{prop:wiener2d}), and full symbolic/Monte-Carlo verification trajectories (\Cref{tab:theory_certs,tab:traj_paradox,tab:traj_rope_wiener,tab:traj_bound}). \\
+\Cref{app:baselines_backbones} & \Cref{sec:prelim,sec:experiments,sec:discussion} & Architectural specifications of \textsc{Qwen2.5} ($1.5\text{B}, 7\text{B}$) and \textsc{Llama-3.1-8B} (\Cref{tab:backbone_specs}), top-$16$ profiled retrieval heads per model (\Cref{tab:top_heads}), and exact mathematical equations, complexity profiles, and mechanistic contrasts for all $12$ compressed baselines plus \textsc{Cartridges} (\Cref{tab:baseline_taxonomy}). \\
+\Cref{app:algorithms} & \Cref{sec:sub_arch,sec:experiments} & Copy-pasteable production pseudocode for offline prefix compilation (\Cref{alg:compile}) and partitioned $\LSE$ monoid decoding (\Cref{alg:decode}), $16\text{GB}$ single-T4 chunked prefill engineering, output-projection GQA isometry $P_{l,h}$, and byte-exact $16\text{K}$ memory ledger (\Cref{tab:memory_ledger}). \\
+\Cref{app:exp_details} & \Cref{sec:experiments,sec:results} & Per-task token lengths, compile latency, cache sizes, and Wiener shrinkage telemetry (\Cref{tab:task_telemetry}), verbatim prompt templates and chat-boundary rules, full $5$-task \textsc{LongBench} ablation matrix (\Cref{tab:lb_ablation_full}), and complete \textsc{Qwen2.5-1.5B} $28$-layer reconstruction, off-context derailment, and $K=64$ scaling matrices (\Cref{tab:qwen15_recon,tab:qwen15_derail_scaling}). \\
+\Cref{app:extended_related} & \Cref{sec:intro,sec:discussion} & Extended literature survey connecting \duontk{} to theoretical attention compressibility, sparsity, and I/O lower bounds, RoPE circuit complexity, kernelized/state-space duality, query-aware routing, KV quantization, and learned context distillation. \\
+\Cref{app:open_problems} & \Cref{sec:discussion,sec:limitations} & Four formalized open theoretical and GPU-kernel problems (\Cref{prob:adaptive_budget,prob:online_wiener,prob:triton_epilogue,prob:hierarchical_monoid}). \\
+\bottomrule
+\end{tabular}%
+}
+\caption{Reader's guide to the supplementary monograph appendices.}
+\label{tab:app_guide}
+\end{table}
+
+\subsection{Four-Stage Planar Proof-Dependency \& Architecture DAG}\label{app:sub_dag}
+
+\Cref{fig:proof_dag} maps the logical dependencies linking the algebraic primitives of \Cref{sec:prelim} to the pathology lower bounds (\Cref{sec:sub_paradox}), the variational risk bifurcation and error bounds (\Cref{sec:sub_arch,sec:sub_bounds}), and the compiled inference algorithms and physical boundaries (\Cref{sec:limitations,app:algorithms}).
+
+\begin{figure}[!htbp]
+\centering
+\resizebox{\textwidth}{!}{%
+\begin{tikzpicture}[
+    font=\sffamily\footnotesize,
+    >=Latex,
+    stagehdr/.style={font=\sffamily\bfseries\scriptsize, text=edPrimary, align=center},
+    primnode/.style={draw=edRule, line width=0.6pt, fill=edWarmBg, rounded corners=2pt, text width=3.35cm, minimum height=1.22cm, align=center, inner sep=4pt, text=edInk},
+    pathnode/.style={draw=edAccent!55, line width=0.65pt, fill=edThmBg, rounded corners=2pt, text width=3.45cm, minimum height=1.32cm, align=center, inner sep=4pt, text=edInk},
+    thmsnode/.style={draw=edPrimary!65, line width=0.7pt, fill=edTableHead, rounded corners=2pt, text width=3.55cm, minimum height=1.32cm, align=center, inner sep=4pt, text=edInk},
+    sysnode/.style={draw=edSage!70, line width=0.7pt, fill=duorow, rounded corners=2pt, text width=3.55cm, minimum height=1.32cm, align=center, inner sep=4pt, text=edInk},
+    dep/.style={->, line width=0.75pt, color=edPrimary!80},
+    mot/.style={->, dashed, line width=0.7pt, color=edAccent!80}
+]
+% Stage Headers
+\node[stagehdr] (h1) at (0, 3.60) {STAGE I: ALGEBRAIC\\PRIMITIVES (\S\ref{sec:prelim})};
+\node[stagehdr] (h2) at (4.35, 3.60) {STAGE II: PATHOLOGY\\LOWER BOUNDS (\S\ref{sec:sub_paradox})};
+\node[stagehdr] (h3) at (8.85, 3.60) {STAGE III: VARIATIONAL LIFT\\\& GUARANTEES (\S\ref{sec:sub_arch}--\ref{sec:sub_bounds})};
+\node[stagehdr] (h4) at (13.45, 3.60) {STAGE IV: PRODUCTION\\SYSTEMS \& LIMITS (\S\ref{sec:limitations}, App.\ \ref{app:algorithms})};
+
+% Stage I Nodes
+\node[primnode] (n_rope) at (0, 1.55) {\textbf{GQA \& RoPE Action}\\Eq.\ \eqref{eq:rope_ip}: $q_t = \mathcal{R}_t \tilde{q}_t$,\\$SO(2)^{d/2}$ relative phase};
+\node[primnode] (n_mon)  at (0, -0.55) {\textbf{Partitioned $\LSE$ Monoid}\\\Cref{lem:monoid} \& Eq.\ \eqref{eq:monoid_exact}:\\Abelian $(\R^d \times \R, \oplus)$};
+\node[primnode] (n_deg)  at (0, -2.55) {\textbf{Operator Quotient}\\Table \ref{tab:unified_degeneration}: $(\rret, \gamma_h, k)$\\6 boundary degenerations};
+
+% Stage II Nodes
+\node[pathnode] (n_par)  at (4.35, 1.55) {\textbf{Smoothness--Recall}\\\Cref{thm:paradox}: Diffuse $\mathcal{O}(1/M)$\\vs.\ Needle $(1-\frac{\Deff}{M-1})\sigma_v^2$};
+\node[pathnode] (n_dir)  at (4.35, -0.55) {\textbf{RoPE Non-Commutativity}\\\Cref{prop:rope}: $[\operatorname{Avg}_m,\mathcal{R}_\tau]\ne 0$,\\Dirichlet $D_m(\omega_j)$ \& Jensen bias};
+\node[pathnode] (n_head) at (4.35, -2.55) {\textbf{Head Concentration}\\Eq.\ \eqref{eq:head_score}: $\mathcal{S}_{\mathrm{ret}}(l,h)$ splits\\$\Hret$ ($35\%$) vs.\ $\Hstr$ ($65\%$)};
+
+% Stage III Nodes
+\node[thmsnode] (n_var)  at (8.85, 1.55) {\textbf{Post-Prefix Risk Objective}\\Eq.\ \eqref{eq:variational_obj}: $\min_{\mathrm{Mem}(\Theta)\le B} \mathcal{J}(\Theta)$\\Target-RoPE $Q_{\mathrm{fit}} \sqcup Q_{\mathrm{val}}$};
+\node[thmsnode] (n_wie)  at (8.85, -0.55) {\textbf{Wiener Streaming Gate}\\\Cref{prop:wiener,prop:wiener2d}:\\$\gamma_h^* = \frac{R^2}{R^2+\eta^2}$, $2\times 2$ holdout};
+\node[thmsnode] (n_bnd)  at (8.85, -2.55) {\textbf{Non-Accumulating Bound}\\\Cref{thm:bound}: $\varepsilon_O + 2(\tanh\varepsilon_\ell + \delta_k)\Vmax$\\independent of chunk count $C$};
+
+% Stage IV Nodes
+\node[sysnode]  (n_alg1) at (13.45, 1.55) {\textbf{Offline Compiler}\\\Cref{alg:compile}: Batched Cholesky,\\rank-$r_s$ SVD, Nystr\"om $\hat{\ell}_{\mathrm{lev}}$};
+\node[sysnode]  (n_alg2) at (13.45, -0.55) {\textbf{Routed $\LSE$ Decode}\\\Cref{alg:decode} \& Eq.\ \eqref{eq:hbm_io}:\\$\mathcal{O}(\rret k a d)$ constant HBM I/O};
+\node[sysnode]  (n_lim)  at (13.45, -2.55) {\textbf{Shannon Slot Ceiling}\\Eq.\ \eqref{eq:shannon_bits}: $\mathcal{C}_{\mathrm{chunk}}$ bit bound\\\& $K \ge 24$ SDPA crossover};
+
+% Planar Directed Edges (Zero Crossings)
+\draw[dep] (n_rope.east) -- (n_par.west);
+\draw[dep] (n_rope.south east) -- (n_dir.north west);
+\draw[dep] (n_mon.east) -- (n_dir.west);
+\draw[dep] (n_mon.south) -- (n_deg.north);
+\draw[dep] (n_deg.east) -- (n_head.west);
+
+\draw[mot] (n_par.east) -- (n_var.west);
+\draw[mot] (n_dir.north east) -- (n_var.south west);
+\draw[mot] (n_dir.east) -- (n_wie.west);
+\draw[dep] (n_head.north east) -- (n_wie.south west);
+\draw[dep] (n_head.east) -- (n_bnd.west);
+\draw[dep, rounded corners=4pt] (n_mon.west) -- ++(-0.34, 0) |- (0, -3.92) -| (n_bnd.south);
+
+\draw[dep] (n_var.east) -- (n_alg1.west);
+\draw[dep] (n_wie.north east) -- (n_alg1.south west);
+\draw[dep] (n_wie.east) -- (n_alg2.west);
+\draw[dep] (n_bnd.north east) -- (n_alg2.south west);
+\draw[dep] (n_bnd.east) -- (n_lim.west);
+\draw[mot, rounded corners=4pt] (n_par.north) -- ++(0, 0.42) -| ([xshift=0.36cm]n_lim.east) -- (n_lim.east);
+\end{tikzpicture}%
+}
+\caption{\textbf{Four-stage proof-dependency and system architecture DAG.} Solid petrol arrows denote direct algebraic or proof dependencies; dashed terracotta arrows denote pathology-to-design constraints.}
+\label{fig:proof_dag}
+\end{figure}
+
+\begin{itemize}
+    \item \textbf{Stage I (Algebraic Primitives):} Relative $SO(2)^{d/2}$ RoPE inner products \eqref{eq:rope_ip} and the exact abelian $\LSE$ monoid homomorphism (\Cref{lem:monoid}) establish an exact log-mass decomposition over arbitrary prefix partitions and place six prior compression families onto a single three-coordinate space $(\rret, \gamma_h, k)$ (\Cref{tab:unified_degeneration}).
+    \item \textbf{Stage II (Pathology Lower Bounds):} \Cref{thm:paradox} proves that any static rank-$\Deff$ operator acts as a low-pass value filter that fails on orthogonal needle lookup, while \Cref{prop:rope} proves that pooling post-RoPE keys attenuates high-frequency rotary planes by $D_m(\omega_j)$ and biases chunk $\LSE$ weights downward.
+    \item \textbf{Stage III (Variational Lift \& Guarantees):} Minimizing post-prefix reconstruction risk \eqref{eq:variational_obj} over Target-RoPE calibration splits $Q_{\mathrm{fit}} \sqcup Q_{\mathrm{val}}$ motivates bifurcating diffuse heads $\Hstr$ (governed by closed-form Wiener shrinkage, \Cref{prop:wiener,prop:wiener2d}) from sparse heads $\Hret$ (governed by the chunk-count-independent composition bound, \Cref{thm:bound}).
+    \item \textbf{Stage IV (Production Systems \& Physical Limits):} \Cref{alg:compile,alg:decode} realize these estimators via batched Tensor-Core GEMMs/Cholesky solves and $\mathcal{O}(1)$-slot $\Topk$ $\LSE$ decoding \eqref{eq:hbm_io}, bounded fundamentally by the per-chunk Shannon bit capacity \eqref{eq:shannon_bits}.
+\end{itemize}
+
+\subsection{Master Summary of Notation}\label{app:sub_notation}
+
+\Cref{tab:master_notation} catalogs all mathematical symbols used across the main text and appendices, grouped into four functional domains with strict define-before-use cross-references. Throughout all derivations and pseudocode, we adhere to four uniform conventions:
+\begin{itemize}
+    \item \textbf{Row-Vector Sequence Layout \& Tensor Domains:} Token embeddings, queries, keys, and values are represented as row vectors $q, k_\tau, v_\tau \in \R^d$ (stacked row-wise into matrices $K_{\mathcal{S}}, V_{\mathcal{S}} \in \R^{\abs{\mathcal{S}} \times d}$), while inner products $\ip{u}{v} = u^\top v$ denote standard Euclidean dot products and $\norm{\cdot}_2, \norm{\cdot}_F$ denote vector $\ell_2$ and matrix Frobenius norms.
+    \item \textbf{Grouped-Query Indexing $(l, h, g)$:} In an $L$-layer GQA Transformer, $h \in \{1, \dots, H_{\mathrm{kv}}\}$ indexes a shared Key-Value head and $g \in \{1, \dots, G\}$ ($G = H_q / H_{\mathrm{kv}}$) indexes the query sub-heads sharing $(K^{(l,h)}, V^{(l,h)})$. Whenever single-head operator analysis applies identically across $(l, h)$, layer/head superscripts are suppressed for readability.
+    \item \textbf{Extended-Real Partitioned Monoid Arithmetic:} Log-partition masses take values in $\R \cup \{-\infty\}$, with empty-subset identity $(0_d, -\infty)$ satisfying $\operatorname{logaddexp}(\ell, -\infty) = \ell$ and $e^{-\infty} = 0$.
+    \item \textbf{Exact Float vs.\ Byte Accounting:} $\operatorname{Mem}(\cdot)$ counts total stored floating-point scalars across all $L \times H_{\mathrm{kv}}$ KV heads (multiplied by $2\text{ bytes}$ for IEEE FP16 VRAM and HBM bandwidth calculations).
+\end{itemize}
+
+\begin{table}[!htbp]
+\centering
+\footnotesize
+\renewcommand{\arraystretch}{1.12}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{@{}llp{0.61\textwidth}l@{}}
+\toprule
+\rowcolor{edTableHead}
+{\sffamily\bfseries Domain} & {\sffamily\bfseries Symbol} & {\sffamily\bfseries Mathematical Meaning \& Tensor Domain} & {\sffamily\bfseries Defined} \\
+\midrule
+\multirow{8}{*}{\shortstack[l]{\textbf{I. Model,}\\\textbf{GQA \&}\\\textbf{RoPE}}}
+ & $L,\, H_q,\, H_{\mathrm{kv}},\, G$ & Transformer layer count, query heads, KV heads, and GQA group ratio $G = H_q / H_{\mathrm{kv}}$ & \Cref{sec:prelim} \\
+ & $d,\, d_{\mathrm{model}}$ & Per-head feature dimension ($d=128$) and hidden residual dimension $d_{\mathrm{model}} = H_q d$ & \Cref{sec:prelim} \\
+ & $M,\, N$ & Persistent prefix token length ($M = \abs{\mathcal{I}_{\mathrm{pre}}}$) and total sequence length ($N = \abs{\mathcal{I}_{\mathrm{all}}}$) & \Cref{sec:prelim} \\
+ & $\tilde{q}_t,\, \tilde{k}_\tau \in \R^d$ & Pre-RoPE query vector at position $t$ and pre-RoPE key vector at position $\tau$ & Eq.\ \eqref{eq:rope_ip} \\
+ & $\mathcal{R}_t \in SO(2)^{d/2}$ & Block-diagonal rotary position matrix $\bigoplus_{j=0}^{d/2-1} R(t\omega_j)$ with $\omega_j = \theta_{\mathrm{base}}^{-2j/d}$ & Eq.\ \eqref{eq:rope_ip} \\
+ & $D_m(\omega_j) \in [0, 1]$ & Discrete Dirichlet phasor attenuation $\abs{\sin(m\omega_j/2)/(m\sin(\omega_j/2))}$ over span $m$ & Eq.\ \eqref{eq:dirichlet_sinc} \\
+ & $\bar{v},\, \widetilde{V},\, \sigma_v^2$ & Prefix value mean $\bar{v} \in \R^d$, zero-mean innovations $\widetilde{V} \in \R^{M\times d}$, and variance $\Var(V)=\sigma_v^2$ & \Cref{thm:paradox} \\
+ & $P_{l,h} \in \R^{d \times d}$ & Exact GQA output-projection isometry satisfying $\norm{v P_{l,h}}_2^2 = \frac{1}{G}\sum_{g=1}^G \norm{v W_O^{(l,h,g)}}_2^2$ & \Cref{app:baselines_backbones} \\
+\midrule
+\multirow{8}{*}{\shortstack[l]{\textbf{II. $\LSE$}\\\textbf{Monoid \&}\\\textbf{Head Split}}}
+ & $\mathcal{I}_{\mathrm{sink}},\, \mathcal{I}_{\mathrm{tail}},\, \mathcal{I}_{\mathrm{live}}$ & Explicit sink $[0,s)$ ($s=32$), trailing $[M-\tau_{\mathrm{tail}}, M)$ ($\tau_{\mathrm{tail}}=64$), and live FlashAttention index sets & \Cref{sec:prelim} \\
+ & $\{\mathcal{I}_c\}_{c=1}^C,\, m_c$ & Partition of middle prefix $[s, M-\tau_{\mathrm{tail}})$ into $C$ contiguous chunks of length $m_c = \abs{\mathcal{I}_c}$ & \Cref{sec:prelim} \\
+ & $\ell_{\mathcal{S}}^*(q),\, O_{\mathcal{S}}^*(q)$ & Exact local log-partition mass $\in \R$ and local normalized attention output $\in \R^d$ on subset $\mathcal{S}$ & Eq.\ \eqref{eq:lse_pair} \\
+ & $\oplus$ & Commutative associative $\LSE$ monoid binary operator on $\R^d \times (\R \cup \{-\infty\})$ & \Cref{lem:monoid} \\
+ & $w_s^*(q),\, \widehat{w}_s(q)$ & Exact and estimated global Softmax convex combination weights across partition blocks $s$ & Eq.\ \eqref{eq:monoid_exact} \\
+ & $\mathcal{S}_{\mathrm{ret}}(l, h),\, \beta_l$ & Long-range top-$4$ causal attention concentration score and Layer-$0$ discount ($\beta_0=0.25, \beta_{l>0}=1$) & Eq.\ \eqref{eq:head_score} \\
+ & $\rret \in [0, 1]$ & Fraction of KV heads allocated to explicit anchor dictionary lane (fixed at $\rret = 0.35$) & \Cref{sec:sub_arch} \\
+ & $\Hret,\, \Hstr$ & Disjoint partition of all $L H_{\mathrm{kv}}$ KV heads into Retrieval Heads ($\Hret$) and Streaming Heads ($\Hstr$) & \Cref{sec:sub_arch} \\
+\midrule
+\multirow{8}{*}{\shortstack[l]{\textbf{III. Wiener}\\\textbf{Streaming}\\\textbf{NTK Lane}}}
+ & $\mathcal{P}_{\mathrm{fit}},\, \mathcal{P}_{\mathrm{val}}$ & Disjoint intra-prefix token index subsets ($\abs{\mathcal{P}_{\mathrm{fit}}}=96, \abs{\mathcal{P}_{\mathrm{val}}}=48$) preserving all $G$ GQA sub-heads & Eq.\ \eqref{eq:target_rope} \\
+ & $Q_{\mathrm{fit}},\, Q_{\mathrm{val}}$ & Target-RoPE post-prefix fit ($N_{\mathrm{fit}}=96G$) and holdout validation ($N_{\mathrm{val}}=48G$) query matrices & Eq.\ \eqref{eq:target_rope} \\
+ & $\psi_h(q),\, \Phi_{\mathrm{fit}}^{(h)}$ & Centered query feature $(q - \bar{q}_h)/\sqrt{d} \in \R^d$ and stacked design matrix $\in \R^{N_{\mathrm{fit}}\times d}$ & \Cref{sec:sub_arch} \\
+ & $\lambda_h \ge 1.0$ & Trace-scaled Cholesky ridge regularization penalty $\max(1, \frac{1}{N_{\mathrm{fit}}}\norm{\Phi_{\mathrm{fit}}^{(h)}}_F^2)$ & \Cref{sec:sub_arch} \\
+ & $r_s,\, A_c^{(h)}, B_c^{(h)}$ & Streaming SVD truncation rank ($r_s=6$) and low-rank factors $A_c^{(h)}\in\R^{d\times r_s}, B_c^{(h)}\in\R^{r_s\times d}$ & Eq.\ \eqref{eq:stream_op} \\
+ & $\bar{k}_c^{(h)},\, b_c^{(h)}$ & Chunk key centroid $\in \R^d$ and Target-RoPE $\LSE$ debiasing scalar compensating $D_{m_c}(\omega_j)$ & Eq.\ \eqref{eq:stream_op} \\
+ & $R^2,\, \eta^2,\, \gamma_h^*$ & Out-of-sample signal explainability, estimation noise ratio, and Wiener gain $\gamma_h^* = R^2/(R^2+\eta^2)$ & \Cref{prop:wiener} \\
+ & $\alpha_{0,h}^*,\, \alpha_{1,h}^* \in [0, 1]$ & Closed-form holdout 2D non-negative Wiener shrinkage weights on mean displacement and NTK delta & Eq.\ \eqref{eq:wiener_holdout} \\
+\midrule
+\multirow{8}{*}{\shortstack[l]{\textbf{IV. Span}\\\textbf{Anchors,}\\\textbf{Routing \&}\\\textbf{Bounds}}}
+ & $s_{\mathrm{tail}},\, s_{\mathrm{glob}},\, \hat{\ell}_{\mathrm{lev}}$ & Normalized chunk-tail attention ($W_{\mathrm{obs}}=24$), Target-RoPE attention, and Nystr\"om ridge leverage & Eq.\ \eqref{eq:hybrid_salience} \\
+ & $\mu_c,\, s_{\mathrm{sal}}(\tau)$ & Centered key Gram ridge $\frac{1}{2d m_c}\norm{\widetilde{K}_c}_F^2$ and $5$-gram smoothed hybrid token salience on $\mathcal{I}_c$ & Eq.\ \eqref{eq:hybrid_salience} \\
+ & $a,\, K_{c,\mathrm{anc}}, V_{c,\mathrm{anc}}$ & Retained un-averaged anchors per retrieval chunk and exact gather tensors $\in \R^{a \times d}$ ($D_1(\omega_j)=1$) & \Cref{sec:sub_arch} \\
+ & $k,\, \mathcal{T}_k(q),\, \rho_{\mathrm{sub}}$ & Routed active chunk budget, $\Topk$ selected chunk set $\subset [C]$, and sub-sampling debiasing ($\rho_{\mathrm{sub}}=0.35$) & \Cref{sec:sub_arch} \\
+ & $\varepsilon_O,\, \varepsilon_\ell,\, \delta_k(q),\, \Vmax$ & Chunk output error bound, log-mass error bound, pruned routing tail mass, and value norm ceiling & \Cref{thm:bound} \\
+ & $\kappa_{\mathrm{comp}}$ & Total floating-point memory compression ratio $\operatorname{Mem}(\text{Full KV}) / \operatorname{Mem}(\Theta)$ ($8.0\times$ or $5.0\times$) & Eq.\ \eqref{eq:variational_obj} \\
+ & $\mathcal{B}_{\mathrm{HBM}},\, \mathcal{C}_{\mathrm{chunk}}$ & Per-token active decode HBM traffic (bytes/token) and per-chunk compressed storage capacity (bits) & Eqs.\ \eqref{eq:hbm_io}, \eqref{eq:shannon_bits} \\
+\bottomrule
+\end{tabular}%
+}
+\caption{Master summary of notation across operator theory, architecture, and complexity analysis.}
+\label{tab:master_notation}
+\end{table}

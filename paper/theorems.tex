@@ -1,0 +1,64 @@
+%==============================================================================
+%  theorems.tex — theorem-like environments, deferred proofs, cleveref names.
+%  All share one counter, numbered within section (Theorem 2.1, Lemma 2.2, ...).
+%==============================================================================
+
+% ---- Impeccable Editorial Style: asserted results (top/bottom hairline canvas) -
+\theoremstyle{impeccablethm}
+\newtheorem{theorem}{Theorem}[section]
+\renewcommand{\theHtheorem}{\thesection.\arabic{theorem}}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{conjecture}[theorem]{Conjecture}
+\newtheorem{fact}[theorem]{Fact}
+
+\impeccablethmbox{theorem}
+\impeccablethmbox{proposition}
+\impeccablethmbox{lemma}
+\impeccablethmbox{corollary}
+
+% ---- Definition style: definitions/assumptions (upright body) --------------
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{assumption}[theorem]{Assumption}
+\newtheorem{example}[theorem]{Example}
+\newtheorem{problem}[theorem]{Open Problem}
+\impeccablethmbox{problem}
+
+% ---- Remark style: asides (upright body, slanted head) ---------------------
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+\newtheorem{claim}[theorem]{Claim}
+
+% ---- cleveref display names (explicit => independent of package load order) -
+\crefname{theorem}{Theorem}{Theorems}          \Crefname{theorem}{Theorem}{Theorems}
+\crefname{proposition}{Proposition}{Propositions}
+\Crefname{proposition}{Proposition}{Propositions}
+\crefname{lemma}{Lemma}{Lemmas}                \Crefname{lemma}{Lemma}{Lemmas}
+\crefname{corollary}{Corollary}{Corollaries}   \Crefname{corollary}{Corollary}{Corollaries}
+\crefname{conjecture}{Conjecture}{Conjectures} \Crefname{conjecture}{Conjecture}{Conjectures}
+\crefname{fact}{Fact}{Facts}                   \Crefname{fact}{Fact}{Facts}
+\crefname{definition}{Definition}{Definitions} \Crefname{definition}{Definition}{Definitions}
+\crefname{assumption}{Assumption}{Assumptions} \Crefname{assumption}{Assumption}{Assumptions}
+\crefname{example}{Example}{Examples}          \Crefname{example}{Example}{Examples}
+\crefname{problem}{Problem}{Problems}          \Crefname{problem}{Problem}{Problems}
+\crefname{remark}{Remark}{Remarks}             \Crefname{remark}{Remark}{Remarks}
+\crefname{claim}{Claim}{Claims}                \Crefname{claim}{Claim}{Claims}
+\crefname{algorithm}{Algorithm}{Algorithms}    \Crefname{algorithm}{Algorithm}{Algorithms}
+
+%==============================================================================
+%  Deferred proofs — state a result once, restate it verbatim in the appendix.
+%
+%    Body:      \begin{restatable}[Name]{theorem}{ThmFoo}\label{thm:foo}
+%                 ... statement ...
+%               \end{restatable}
+%               \begin{proof}[Proof sketch] ... \end{proof}   % optional
+%
+%    Appendix:  \ThmFoo*                       % restates with the ORIGINAL number
+%               \begin{proof} ... full proof ... \end{proof}
+%
+%  The starred \ThmFoo* reprints the stored statement, so the appendix copy can
+%  never drift from the body.  The macro name (\ThmFoo) must be letters only.
+%  Mechanism: thm-restate, loaded in preamble.tex.
+%==============================================================================

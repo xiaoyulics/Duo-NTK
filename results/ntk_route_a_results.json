@@ -1,0 +1,1296 @@
+{
+  "model": "Qwen/Qwen2.5-1.5B-Instruct",
+  "gpu": "Tesla T4",
+  "corpus": {
+    "sink_tokens": 39,
+    "doc_tokens": 1174,
+    "total_tokens": 1213,
+    "prefill_sec": 2.187
+  },
+  "sanity": {
+    "top1_agreement_pct": 100.0,
+    "mean_bf16_logit_diff": 0.456
+  },
+  "compile_sec": {
+    "single_static_ntk": 0.257,
+    "route_a_shared_linear": 9.318,
+    "route_a_plus_nystrom_8_7x": 3.009,
+    "route_a_plus_nystrom_5_9x": 4.138,
+    "route_a_plus_nystrom_4_0x": 4.941
+  },
+  "exp1_reconstruction": {
+    "Single Static NTK (EMNLP'25)": {
+      "compression": 17.01,
+      "cos_sim": 0.8737,
+      "rel_l2": 0.467,
+      "lse_mae": 1.8885
+    },
+    "Route A Shared-Linear (C=16, 0 tok)": {
+      "compression": 5.84,
+      "cos_sim": 0.7329,
+      "rel_l2": 0.6738,
+      "lse_mae": 0.867
+    },
+    "Ablation: Leverage Select (No Fit)": {
+      "compression": 5.97,
+      "cos_sim": 0.7658,
+      "rel_l2": 0.6966,
+      "lse_mae": 0.5192
+    },
+    "Route A+ Nystrom-NTK (8.7x, Adap)": {
+      "compression": 8.86,
+      "cos_sim": 0.8053,
+      "rel_l2": 0.5694,
+      "lse_mae": 0.6491
+    },
+    "Route A Nystrom-NTK  (5.9x, Unif)": {
+      "compression": 5.97,
+      "cos_sim": 0.8282,
+      "rel_l2": 0.5347,
+      "lse_mae": 0.5192
+    },
+    "Route A+ Nystrom-NTK (5.9x, Adap)": {
+      "compression": 5.97,
+      "cos_sim": 0.8297,
+      "rel_l2": 0.5311,
+      "lse_mae": 0.5321
+    },
+    "Route A+ Nystrom-NTK (4.0x, HiFi)": {
+      "compression": 4.01,
+      "cos_sim": 0.8807,
+      "rel_l2": 0.4469,
+      "lse_mae": 0.4557
+    }
+  },
+  "exp2_qa": {
+    "Full KV Cache (1.0x Oracle)": {
+      "compression": 1.0,
+      "active_slots": 1174,
+      "needle_acc_pct": 56.25,
+      "multihop_recall_pct": 50.0,
+      "gold_nll": 0.8875,
+      "samples": [
+        {
+          "q": "What is the emergency uplink override passcode for Project Helios?",
+          "gen": "The emergency uplink override passcode for Project Helios is 7492-KILO.",
+          "gold": "7492-KILO",
+          "hit": true
+        },
+        {
+          "q": "Who is the Systems Lead for Project Helios at the Atacama station?",
+          "gen": "Dr. Marina Kovacs",
+          "gold": "Dr. Marina Kovacs",
+          "hit": true
+        },
+        {
+          "q": "What TCP diagnostic port does the Borealis-IV readout resonator purge valve listen on?",
+          "gen": "The Borealis-IV readout resonator purge valve listens on TCP diagnostic port 9184",
+          "gold": "9184",
+          "hit": true
+        }
+      ]
+    },
+    "No Context (Lower Bound)": {
+      "compression": 999.0,
+      "active_slots": 0,
+      "needle_acc_pct": 0.0,
+      "multihop_recall_pct": 0.0,
+      "gold_nll": 4.1223,
+      "samples": [
+        {
+          "q": "What is the emergency uplink override passcode for Project Helios?",
+          "gen": "The emergency uplink override passcode for Project Helios is 1234.",
+          "gold": "7492-KILO",
+          "hit": false
+        },
+        {
+          "q": "Who is the Systems Lead for Project Helios at the Atacama station?",
+          "gen": "The Systems Lead for Project Helios at the Atacama station is not specified in the given reference corpus.",
+          "gold": "Dr. Marina Kovacs",
+          "hit": false
+        },
+        {
+          "q": "What TCP diagnostic port does the Borealis-IV readout resonator purge valve listen on?",
+          "gen": "The Borealis-IV readout resonator purge valve listens on TCP diagnostic port 1024",
+          "gold": "9184",
+          "hit": false
+        }
+      ]
+    },
+    "MeanPool KV (6.1x, 192 KV tok)": {
+      "compression": 6.11,
+      "active_slots": 192,
+      "needle_acc_pct": 0.0,
+      "multihop_recall_pct": 0.0,
+      "gold_nll": 4.1672,
+      "samples": [
+        {
+          "q": "What is the emergency uplink override passcode for Project Helios?",
+          "gen": "The emergency uplink override passcode for Project Helios is 1234.",
+          "gold": "7492-KILO",
+          "hit": false
+        },
+        {
+          "q": "Who is the Systems Lead for Project Helios at the Atacama station?",
+          "gen": "The Systems Lead for Project Helios at the Atacama station is not explicitly mentioned in the provided text.",
+          "gold": "Dr. Marina Kovacs",
+          "hit": false
+        },
+        {
+          "q": "What TCP diagnostic port does the Borealis-IV readout resonator purge valve listen on?",
+          "gen": "The Borealis-IV readout resonator purge valve listens on TCP diagnostic port 5000",
+          "gold": "9184",
+          "hit": false
+        }
+      ]
+    },
+    "Offline SnapKV (6.1x, 192 KV tok)": {
+      "compression": 6.11,
+      "active_slots": 192,
+      "needle_acc_pct": 25.0,
+      "multihop_recall_pct": 0.0,
+      "gold_nll": 2.5221,
+      "samples": [
+        {
+          "q": "What is the emergency uplink override passcode for Project Helios?",
+          "gen": "The emergency uplink override passcode for Project Helios is not explicitly stated in the provided reference text.",
+          "gold": "7492-KILO",
+          "hit": false
+        },
+        {
+          "q": "Who is the Systems Lead for Project Helios at the Atacama station?",
+          "gen": "The Systems Lead for Project Helios at the Atacama station is not explicitly mentioned in the provided text.",
+          "gold": "Dr. Marina Kovacs",
+          "hit": false
+        },
+        {
+          "q": "What TCP diagnostic port does the Borealis-IV readout resonator purge valve listen on?",
+          "gen": "The Borealis-IV readout resonator purge valve listens on TCP diagnostic port 9184",
+          "gold": "9184",
+          "hit": true
+        }
+      ]
+    },
+    "Single Static NTK (EMNLP'25)": {
+      "compression": 17.01,
+      "active_slots": 0,
+      "needle_acc_pct": 0.0,
+      "multihop_recall_pct": 0.0,
+      "gold_nll": 4.1689,
+      "samples": [
+        {
+          "q": "What is the emergency uplink override passcode for Project Helios?",
+          "gen": "The emergency uplink override passcode for Project Helios is 123456.",
+          "gold": "7492-KILO",
+          "hit": false
+        },
+        {
+          "q": "Who is the Systems Lead for Project Helios at the Atacama station?",
+          "gen": "The Systems Lead for Project Helios at the Atacama station is not explicitly stated in the provided text.",
+          "gold": "Dr. Marina Kovacs",
+          "hit": false
+        },
+        {
+          "q": "What TCP diagnostic port does the Borealis-IV readout resonator purge valve listen on?",
+          "gen": "The Borealis-IV readout resonator purge valve listens on TCP diagnostic port 1024",
+          "gold": "9184",
+          "hit": false
+        }
+      ]
+    },
+    "Route A Shared-Linear (6.5x, 0 tok)": {
+      "compression": 5.84,
+      "active_slots": 0,
+      "needle_acc_pct": 0.0,
+      "multihop_recall_pct": 0.0,
+      "gold_nll": 3.9433,
+      "samples": [
+        {
+          "q": "What is the emergency uplink override passcode for Project Helios?",
+          "gen": "The emergency uplink override passcode for Project Helios is not explicitly stated in the given text.",
+          "gold": "7492-KILO",
+          "hit": false
+        },
+        {
+          "q": "Who is the Systems Lead for Project Helios at the Atacama station?",
+          "gen": "The Systems Lead for Project Helios at the Atacama station is not explicitly mentioned in the provided text.",
+          "gold": "Dr. Marina Kovacs",
+          "hit": false
+        },
+        {
+          "q": "What TCP diagnostic port does the Borealis-IV readout resonator purge valve listen on?",
+          "gen": "The Borealis-IV readout resonator purge valve listens on TCP port 1024.",
+          "gold": "9184",
+          "hit": false
+        }
+      ]
+    },
+    "Ablation: Leverage Select (5.9x)": {
+      "compression": 5.97,
+      "active_slots": 48,
+      "needle_acc_pct": 6.25,
+      "multihop_recall_pct": 0.0,
+      "gold_nll": 3.0575,
+      "samples": [
+        {
+          "q": "What is the emergency uplink override passcode for Project Helios?",
+          "gen": "The emergency uplink override passcode for Project Helios is \"KILOMETER\".",
+          "gold": "7492-KILO",
+          "hit": false
+        },
+        {
+          "q": "Who is the Systems Lead for Project Helios at the Atacama station?",
+          "gen": "The Systems Lead for Project Helios at the Atacama station is Dr. Kovacs.",
+          "gold": "Dr. Marina Kovacs",
+          "hit": true
+        },
+        {
+          "q": "What TCP diagnostic port does the Borealis-IV readout resonator purge valve listen on?",
+          "gen": "The Borealis-IV readout resonator purge valve listens on a TELNET diagnostic port.",
+          "gold": "9184",
+          "hit": false
+        }
+      ]
+    },
+    "Route A+ Nystrom-NTK (8.7x, Top-2)": {
+      "compression": 8.86,
+      "active_slots": 32,
+      "needle_acc_pct": 0.0,
+      "multihop_recall_pct": 0.0,
+      "gold_nll": 3.6305,
+      "samples": [
+        {
+          "q": "What is the emergency uplink override passcode for Project Helios?",
+          "gen": "The emergency uplink override passcode for Project Helios is 23456.",
+          "gold": "7492-KILO",
+          "hit": false
+        },
+        {
+          "q": "Who is the Systems Lead for Project Helios at the Atacama station?",
+          "gen": "The Systems Lead for Project Helios at the Atacama station is not explicitly mentioned in the provided text.",
+          "gold": "Dr. Marina Kovacs",
+          "hit": false
+        },
+        {
+          "q": "What TCP diagnostic port does the Borealis-IV readout resonator purge valve listen on?",
+          "gen": "The Borealis-IV readout resonator purge valve listens on TCP port 9000.",
+          "gold": "9184",
+          "hit": false
+        }
+      ]
+    },
+    "Route A Nystrom-NTK (5.9x, Unif)": {
+      "compression": 5.97,
+      "active_slots": 48,
+      "needle_acc_pct": 6.25,
+      "multihop_recall_pct": 0.0,
+      "gold_nll": 3.322,
+      "samples": [
+        {
+          "q": "What is the emergency uplink override passcode for Project Helios?",
+          "gen": "The emergency uplink override passcode for Project Helios is 2478.",
+          "gold": "7492-KILO",
+          "hit": false
+        },
+        {
+          "q": "Who is the Systems Lead for Project Helios at the Atacama station?",
+          "gen": "The Systems Lead for Project Helios at the Atacama station is Dr. Kovacs.",
+          "gold": "Dr. Marina Kovacs",
+          "hit": true
+        },
+        {
+          "q": "What TCP diagnostic port does the Borealis-IV readout resonator purge valve listen on?",
+          "gen": "The Borealis-IV readout resonator purge valve listens on TCP port 918.",
+          "gold": "9184",
+          "hit": false
+        }
+      ]
+    },
+    "Route A+ Nystrom-NTK (5.9x, Adap)": {
+      "compression": 5.97,
+      "active_slots": 48,
+      "needle_acc_pct": 0.0,
+      "multihop_recall_pct": 0.0,
+      "gold_nll": 3.2095,
+      "samples": [
+        {
+          "q": "What is the emergency uplink override passcode for Project Helios?",
+          "gen": "The emergency uplink override passcode for Project Helios is 214748364",
+          "gold": "7492-KILO",
+          "hit": false
+        },
+        {
+          "q": "Who is the Systems Lead for Project Helios at the Atacama station?",
+          "gen": "The Systems Lead for Project Helios at the Atacama station is Dr. Maria Lopez.",
+          "gold": "Dr. Marina Kovacs",
+          "hit": false
+        },
+        {
+          "q": "What TCP diagnostic port does the Borealis-IV readout resonator purge valve listen on?",
+          "gen": "The Borealis-IV readout resonator purge valve listens on port 9180 for the",
+          "gold": "9184",
+          "hit": false
+        }
+      ]
+    },
+    "Route A+ Nystrom-NTK (4.0x, Top-3)": {
+      "compression": 4.01,
+      "active_slots": 108,
+      "needle_acc_pct": 6.25,
+      "multihop_recall_pct": 0.0,
+      "gold_nll": 2.6003,
+      "samples": [
+        {
+          "q": "What is the emergency uplink override passcode for Project Helios?",
+          "gen": "The emergency uplink override passcode for Project Helios is 7452.",
+          "gold": "7492-KILO",
+          "hit": false
+        },
+        {
+          "q": "Who is the Systems Lead for Project Helios at the Atacama station?",
+          "gen": "The Systems Lead for Project Helios at the Atacama station is Dr. Maria Rodriguez.",
+          "gold": "Dr. Marina Kovacs",
+          "hit": false
+        },
+        {
+          "q": "What TCP diagnostic port does the Borealis-IV readout resonator purge valve listen on?",
+          "gen": "The Borealis-IV readout resonator purge valve listens on TCP port 9182.",
+          "gold": "9184",
+          "hit": false
+        }
+      ]
+    }
+  },
+  "exp3a_derailment": {
+    "Clean Base Model (No Docs Reference)": {
+      "off_ctx_acc_pct": 70.0,
+      "kl_drift": 0.0,
+      "prefix_active_pct": 100.0
+    },
+    "Full KV Cache (8 Docs Mounted)": {
+      "off_ctx_acc_pct": 70.0,
+      "kl_drift": 0.3734,
+      "prefix_active_pct": 100.0
+    },
+    "MeanPool Explicit KV (Ungated)": {
+      "off_ctx_acc_pct": 60.0,
+      "kl_drift": 0.1512,
+      "prefix_active_pct": 100.0
+    },
+    "Single Static NTK (Ungated)": {
+      "off_ctx_acc_pct": 80.0,
+      "kl_drift": 0.2242,
+      "prefix_active_pct": 100.0
+    },
+    "Route A+ Nystrom-NTK (Ungated)": {
+      "off_ctx_acc_pct": 70.0,
+      "kl_drift": 0.4103,
+      "prefix_active_pct": 100.0
+    },
+    "Route A+ Nystrom-NTK (LSE Gated, Ours)": {
+      "off_ctx_acc_pct": 70.0,
+      "kl_drift": 0.353,
+      "prefix_active_pct": 15.0
+    }
+  },
+  "exp3b_scaling": {
+    "4": {
+      "explicit_cartridge_tokens": 1024,
+      "explicit_decode_ms": 8.489,
+      "explicit_vram_mb": 29.36,
+      "route_a_active_slots": 48,
+      "route_a_decode_ms": 29.524,
+      "route_a_vram_mb": 2.75
+    },
+    "16": {
+      "explicit_cartridge_tokens": 4096,
+      "explicit_decode_ms": 23.0,
+      "explicit_vram_mb": 117.44,
+      "route_a_active_slots": 48,
+      "route_a_decode_ms": 29.585,
+      "route_a_vram_mb": 11.01
+    },
+    "32": {
+      "explicit_cartridge_tokens": 8192,
+      "explicit_decode_ms": 44.554,
+      "explicit_vram_mb": 234.88,
+      "route_a_active_slots": 48,
+      "route_a_decode_ms": 29.214,
+      "route_a_vram_mb": 22.02
+    },
+    "64": {
+      "explicit_cartridge_tokens": 16384,
+      "explicit_decode_ms": 87.889,
+      "explicit_vram_mb": 469.76,
+      "route_a_active_slots": 48,
+      "route_a_decode_ms": 30.313,
+      "route_a_vram_mb": 44.04
+    }
+  },
+  "sntk_orthogonal_upgrade": {
+    "compile_sec": {
+      "sntk_9x": 3.29,
+      "sntk_6x": 3.514,
+      "sntk_4x": 3.336
+    },
+    "exp2_qa": {
+      "SNTK-Memory (9.0x, Top-2, 26 slots)": {
+        "compression": 8.89,
+        "active_slots": 26,
+        "needle_acc_pct": 0.0,
+        "multihop_recall_pct": 0.0,
+        "gold_nll": 4.221,
+        "samples": [
+          {
+            "q": "What is the emergency uplink override passcode for Project Helios?",
+            "gen": "The emergency uplink override passcode for Project Helios is not specified in the given text.",
+            "gold": "7492-KILO",
+            "hit": false
+          },
+          {
+            "q": "Who is the Systems Lead for Project Helios at the Atacama station?",
+            "gen": "The Systems Lead for Project Helios at the Atacama station is not explicitly mentioned in the provided text.",
+            "gold": "Dr. Marina Kovacs",
+            "hit": false
+          },
+          {
+            "q": "What TCP diagnostic port does the Borealis-IV readout resonator purge valve listen on?",
+            "gen": "The diagnostic port for the Borealis-IV readout resonator purge valve is not specified in the given",
+            "gold": "9184",
+            "hit": false
+          },
+          {
+            "q": "What base temperature in millikelvin does the Borealis-IV mixing chamber stabilize at?",
+            "gen": "The Borealis-IV mixing chamber stabilizes at a base temperature of 273.15",
+            "gold": "14.2 millikelvin",
+            "hit": false
+          }
+        ]
+      },
+      "SNTK-NoRes Ablation (6.2x, Top-3)": {
+        "compression": 6.24,
+        "active_slots": 66,
+        "needle_acc_pct": 0.0,
+        "multihop_recall_pct": 0.0,
+        "gold_nll": 3.9718,
+        "samples": [
+          {
+            "q": "What is the emergency uplink override passcode for Project Helios?",
+            "gen": "The emergency uplink override passcode for Project Helios is not explicitly stated in the provided text. However,",
+            "gold": "7492-KILO",
+            "hit": false
+          },
+          {
+            "q": "Who is the Systems Lead for Project Helios at the Atacama station?",
+            "gen": "The Systems Lead for Project Helios at the Atacama station is not explicitly stated in the provided text.",
+            "gold": "Dr. Marina Kovacs",
+            "hit": false
+          },
+          {
+            "q": "What TCP diagnostic port does the Borealis-IV readout resonator purge valve listen on?",
+            "gen": "The Borealis-IV readout resonator purge valve listens on TCP port 1024.",
+            "gold": "9184",
+            "hit": false
+          },
+          {
+            "q": "What base temperature in millikelvin does the Borealis-IV mixing chamber stabilize at?",
+            "gen": "The Borealis-IV mixing chamber stabilizes at a base temperature of 273.15",
+            "gold": "14.2 millikelvin",
+            "hit": false
+          }
+        ]
+      },
+      "SNTK-Memory (6.0x, Top-2, 40 slots)": {
+        "compression": 5.99,
+        "active_slots": 40,
+        "needle_acc_pct": 0.0,
+        "multihop_recall_pct": 0.0,
+        "gold_nll": 4.1359,
+        "samples": [
+          {
+            "q": "What is the emergency uplink override passcode for Project Helios?",
+            "gen": "The emergency uplink override passcode for Project Helios is not explicitly stated in the provided text.",
+            "gold": "7492-KILO",
+            "hit": false
+          },
+          {
+            "q": "Who is the Systems Lead for Project Helios at the Atacama station?",
+            "gen": "The Systems Lead for Project Helios at the Atacama station is not explicitly mentioned in the provided text.",
+            "gold": "Dr. Marina Kovacs",
+            "hit": false
+          },
+          {
+            "q": "What TCP diagnostic port does the Borealis-IV readout resonator purge valve listen on?",
+            "gen": "The Borealis-IV readout resonator purge valve listens on TCP port 5000.",
+            "gold": "9184",
+            "hit": false
+          },
+          {
+            "q": "What base temperature in millikelvin does the Borealis-IV mixing chamber stabilize at?",
+            "gen": "The Borealis-IV mixing chamber stabilizes at a base temperature of 25 millikelvin.",
+            "gold": "14.2 millikelvin",
+            "hit": false
+          }
+        ]
+      },
+      "SNTK-Memory (6.0x, Top-3, 60 slots)": {
+        "compression": 5.99,
+        "active_slots": 60,
+        "needle_acc_pct": 0.0,
+        "multihop_recall_pct": 0.0,
+        "gold_nll": 4.1962,
+        "samples": [
+          {
+            "q": "What is the emergency uplink override passcode for Project Helios?",
+            "gen": "The emergency uplink override passcode for Project Helios is not specified in the given text.",
+            "gold": "7492-KILO",
+            "hit": false
+          },
+          {
+            "q": "Who is the Systems Lead for Project Helios at the Atacama station?",
+            "gen": "The Systems Lead for Project Helios at the Atacama station is not explicitly mentioned in the provided text.",
+            "gold": "Dr. Marina Kovacs",
+            "hit": false
+          },
+          {
+            "q": "What TCP diagnostic port does the Borealis-IV readout resonator purge valve listen on?",
+            "gen": "The Borealis-IV readout resonator purge valve listens on TCP diagnostic port 5000",
+            "gold": "9184",
+            "hit": false
+          },
+          {
+            "q": "What base temperature in millikelvin does the Borealis-IV mixing chamber stabilize at?",
+            "gen": "The Borealis-IV mixing chamber stabilizes at a base temperature of 25 millikelvin.",
+            "gold": "14.2 millikelvin",
+            "hit": false
+          }
+        ]
+      },
+      "SNTK-Memory (4.1x, Top-3, 93 slots)": {
+        "compression": 4.02,
+        "active_slots": 93,
+        "needle_acc_pct": 0.0,
+        "multihop_recall_pct": 0.0,
+        "gold_nll": 4.1039,
+        "samples": [
+          {
+            "q": "What is the emergency uplink override passcode for Project Helios?",
+            "gen": "The emergency uplink override passcode for Project Helios is not explicitly stated in the given text.",
+            "gold": "7492-KILO",
+            "hit": false
+          },
+          {
+            "q": "Who is the Systems Lead for Project Helios at the Atacama station?",
+            "gen": "The Systems Lead for Project Helios at the Atacama station is not explicitly stated in the given text.",
+            "gold": "Dr. Marina Kovacs",
+            "hit": false
+          },
+          {
+            "q": "What TCP diagnostic port does the Borealis-IV readout resonator purge valve listen on?",
+            "gen": "The Borealis-IV dilution refrigerator purge valve listens on TCP port 502.",
+            "gold": "9184",
+            "hit": false
+          },
+          {
+            "q": "What base temperature in millikelvin does the Borealis-IV mixing chamber stabilize at?",
+            "gen": "The Borealis-IV dilution refrigerator stabilizes at a base temperature of 4. 5 mill",
+            "gold": "14.2 millikelvin",
+            "hit": false
+          }
+        ]
+      }
+    },
+    "exp3a_derailment": {
+      "SNTK-Memory (6.0x, Ungated)": {
+        "off_ctx_acc_pct": 70.0,
+        "kl_drift": 0.5811,
+        "prefix_active_pct": 100.0
+      },
+      "SNTK-Memory (6.0x, LSE Gate tau=0.2)": {
+        "off_ctx_acc_pct": 70.0,
+        "kl_drift": 0.5437,
+        "prefix_active_pct": 14.1
+      }
+    }
+  },
+  "natural_lse_and_sntk": {
+    "compile_sec": {
+      "sntk_9x": 3.29,
+      "sntk_6x": 3.514,
+      "sntk_4x": 3.336
+    },
+    "exp2_qa": {
+      "Route A+ Nystrom-NTK (5.9x, Natural LSE)": {
+        "compression": 5.97,
+        "active_slots": 72,
+        "needle_acc_pct": 0.0,
+        "multihop_recall_pct": 0.0,
+        "gold_nll": 3.2145,
+        "samples": [
+          {
+            "q": "What is the emergency uplink override passcode for Project Helios?",
+            "gen": "The emergency uplink override passcode for Project Helios is 23456.",
+            "gold": "7492-KILO",
+            "hit": false
+          },
+          {
+            "q": "Who is the Systems Lead for Project Helios at the Atacama station?",
+            "gen": "The Systems Lead for Project Helios at the Atacama station is Dr. Maria Lopez.",
+            "gold": "Dr. Marina Kovacs",
+            "hit": false
+          },
+          {
+            "q": "What TCP diagnostic port does the Borealis-IV readout resonator purge valve listen on?",
+            "gen": "The Borealis-IV readout resonator purge valve listens on port 9180 for the",
+            "gold": "9184",
+            "hit": false
+          },
+          {
+            "q": "What base temperature in millikelvin does the Borealis-IV mixing chamber stabilize at?",
+            "gen": "The Borealis-IV mixing chamber stabilizes at a base temperature of 273.15",
+            "gold": "14.2 millikelvin",
+            "hit": false
+          }
+        ]
+      },
+      "Route A+ Nystrom-NTK (4.0x, Natural LSE)": {
+        "compression": 4.01,
+        "active_slots": 108,
+        "needle_acc_pct": 6.25,
+        "multihop_recall_pct": 0.0,
+        "gold_nll": 2.5897,
+        "samples": [
+          {
+            "q": "What is the emergency uplink override passcode for Project Helios?",
+            "gen": "The emergency uplink override passcode for Project Helios is 7452.",
+            "gold": "7492-KILO",
+            "hit": false
+          },
+          {
+            "q": "Who is the Systems Lead for Project Helios at the Atacama station?",
+            "gen": "The Systems Lead for Project Helios at the Atacama station is Dr. Maria Rodriguez.",
+            "gold": "Dr. Marina Kovacs",
+            "hit": false
+          },
+          {
+            "q": "What TCP diagnostic port does the Borealis-IV readout resonator purge valve listen on?",
+            "gen": "The Borealis-IV readout resonator purge valve listens on TCP port 9182.",
+            "gold": "9184",
+            "hit": false
+          },
+          {
+            "q": "What base temperature in millikelvin does the Borealis-IV mixing chamber stabilize at?",
+            "gen": "The Borealis-IV mixing chamber stabilizes at a base temperature of 273.15",
+            "gold": "14.2 millikelvin",
+            "hit": false
+          }
+        ]
+      },
+      "SNTK-Memory (8.9x, Top-3, 39 slots)": {
+        "compression": 8.89,
+        "active_slots": 39,
+        "needle_acc_pct": 0.0,
+        "multihop_recall_pct": 0.0,
+        "gold_nll": 4.2421,
+        "samples": [
+          {
+            "q": "What is the emergency uplink override passcode for Project Helios?",
+            "gen": "The emergency uplink override passcode for Project Helios is not specified in the given text.",
+            "gold": "7492-KILO",
+            "hit": false
+          },
+          {
+            "q": "Who is the Systems Lead for Project Helios at the Atacama station?",
+            "gen": "The Systems Lead for Project Helios at the Atacama station is not specified in the given text.",
+            "gold": "Dr. Marina Kovacs",
+            "hit": false
+          },
+          {
+            "q": "What TCP diagnostic port does the Borealis-IV readout resonator purge valve listen on?",
+            "gen": "The reference text does not contain a specific answer to the question about the TCP diagnostic port for the Borealis",
+            "gold": "9184",
+            "hit": false
+          },
+          {
+            "q": "What base temperature in millikelvin does the Borealis-IV mixing chamber stabilize at?",
+            "gen": "The text does not provide a specific base temperature in millikelvin that the Borealis-IV mixing chamber",
+            "gold": "14.2 millikelvin",
+            "hit": false
+          }
+        ]
+      },
+      "SNTK-NoRes Ablation (6.2x, Top-3, 66 slots)": {
+        "compression": 6.24,
+        "active_slots": 66,
+        "needle_acc_pct": 0.0,
+        "multihop_recall_pct": 0.0,
+        "gold_nll": 3.9048,
+        "samples": [
+          {
+            "q": "What is the emergency uplink override passcode for Project Helios?",
+            "gen": "The emergency uplink override passcode for Project Helios is not explicitly stated in the provided text. The text",
+            "gold": "7492-KILO",
+            "hit": false
+          },
+          {
+            "q": "Who is the Systems Lead for Project Helios at the Atacama station?",
+            "gen": "The Systems Lead for Project Helios at the Atacama station is not explicitly stated in the provided text.",
+            "gold": "Dr. Marina Kovacs",
+            "hit": false
+          },
+          {
+            "q": "What TCP diagnostic port does the Borealis-IV readout resonator purge valve listen on?",
+            "gen": "The Borealis-IV readout resonator purge valve listens on TCP port 1024.",
+            "gold": "9184",
+            "hit": false
+          },
+          {
+            "q": "What base temperature in millikelvin does the Borealis-IV mixing chamber stabilize at?",
+            "gen": "The base temperature in millikelvin that the Borealis-IV mixing chamber stabilizes at is not explicitly",
+            "gold": "14.2 millikelvin",
+            "hit": false
+          }
+        ]
+      },
+      "SNTK-Memory (6.0x, Top-3, 60 slots)": {
+        "compression": 5.99,
+        "active_slots": 60,
+        "needle_acc_pct": 0.0,
+        "multihop_recall_pct": 0.0,
+        "gold_nll": 4.1592,
+        "samples": [
+          {
+            "q": "What is the emergency uplink override passcode for Project Helios?",
+            "gen": "The exact fact/value from the text regarding the emergency uplink override passcode for Project Helios is not provided",
+            "gold": "7492-KILO",
+            "hit": false
+          },
+          {
+            "q": "Who is the Systems Lead for Project Helios at the Atacama station?",
+            "gen": "The Systems Lead for Project Helios at the Atacama station is not explicitly mentioned in the given text.",
+            "gold": "Dr. Marina Kovacs",
+            "hit": false
+          },
+          {
+            "q": "What TCP diagnostic port does the Borealis-IV readout resonator purge valve listen on?",
+            "gen": "The Borealis-IV readout resonator purge valve listens on TCP diagnostic port 5000",
+            "gold": "9184",
+            "hit": false
+          },
+          {
+            "q": "What base temperature in millikelvin does the Borealis-IV mixing chamber stabilize at?",
+            "gen": "The Borealis-IV mixing chamber stabilizes at a base temperature of 25 millikelvin.",
+            "gold": "14.2 millikelvin",
+            "hit": false
+          }
+        ]
+      },
+      "SNTK-Memory (6.0x, Top-4, 80 slots)": {
+        "compression": 5.99,
+        "active_slots": 80,
+        "needle_acc_pct": 0.0,
+        "multihop_recall_pct": 0.0,
+        "gold_nll": 4.1804,
+        "samples": [
+          {
+            "q": "What is the emergency uplink override passcode for Project Helios?",
+            "gen": "The exact fact/value from the text regarding the emergency uplink override passcode for Project Helios is not provided",
+            "gold": "7492-KILO",
+            "hit": false
+          },
+          {
+            "q": "Who is the Systems Lead for Project Helios at the Atacama station?",
+            "gen": "The Systems Lead for Project Helios at the Atacama station is not explicitly mentioned in the provided text.",
+            "gold": "Dr. Marina Kovacs",
+            "hit": false
+          },
+          {
+            "q": "What TCP diagnostic port does the Borealis-IV readout resonator purge valve listen on?",
+            "gen": "The reference text does not contain a specific TCP diagnostic port number for the Borealis-IV readout reson",
+            "gold": "9184",
+            "hit": false
+          },
+          {
+            "q": "What base temperature in millikelvin does the Borealis-IV mixing chamber stabilize at?",
+            "gen": "paque",
+            "gold": "14.2 millikelvin",
+            "hit": false
+          }
+        ]
+      },
+      "SNTK-Memory (4.0x, Top-3, 93 slots)": {
+        "compression": 4.02,
+        "active_slots": 93,
+        "needle_acc_pct": 0.0,
+        "multihop_recall_pct": 0.0,
+        "gold_nll": 4.0829,
+        "samples": [
+          {
+            "q": "What is the emergency uplink override passcode for Project Helios?",
+            "gen": "The emergency uplink override passcode for Project Helios is not specified in the given text.",
+            "gold": "7492-KILO",
+            "hit": false
+          },
+          {
+            "q": "Who is the Systems Lead for Project Helios at the Atacama station?",
+            "gen": "The Systems Lead for Project Helios at the Atacama station is not explicitly stated in the given text.",
+            "gold": "Dr. Marina Kovacs",
+            "hit": false
+          },
+          {
+            "q": "What TCP diagnostic port does the Borealis-IV readout resonator purge valve listen on?",
+            "gen": "The Borealis-IV dilution refrigerator purge valve listens on TCP port 502.",
+            "gold": "9184",
+            "hit": false
+          },
+          {
+            "q": "What base temperature in millikelvin does the Borealis-IV mixing chamber stabilize at?",
+            "gen": "The Borealis-IV dilution refrigerator stabilizes at a base temperature of 4. 5 mill",
+            "gold": "14.2 millikelvin",
+            "hit": false
+          }
+        ]
+      }
+    },
+    "sntk_6x_off_ctx": {
+      "acc_pct": 70.0,
+      "kl_drift": 0.5811
+    }
+  },
+  "sntk_v2_clean": {
+    "compile_sec": {
+      "sntk_9x": 3.104,
+      "sntk_6x": 3.329,
+      "sntk_4x": 3.203
+    },
+    "exp1_reconstruction": {
+      "SNTK-v2 (9.0x, Top-2)": {
+        "compression": 9.17,
+        "cos_sim": 0.7073,
+        "rel_l2": 0.7038,
+        "lse_mae": 1.2641
+      },
+      "SNTK-v2 NoRes (6.1x)": {
+        "compression": 6.11,
+        "cos_sim": 0.6897,
+        "rel_l2": 0.7041,
+        "lse_mae": 1.1391
+      },
+      "SNTK-v2 (6.1x, Top-3)": {
+        "compression": 6.38,
+        "cos_sim": 0.7521,
+        "rel_l2": 0.682,
+        "lse_mae": 1.1693
+      },
+      "SNTK-v2 (4.1x, Top-3)": {
+        "compression": 4.07,
+        "cos_sim": 0.789,
+        "rel_l2": 0.6242,
+        "lse_mae": 1.03
+      }
+    },
+    "exp2_qa": {
+      "SNTK-v2 (9.0x, Top-2, 26 slots)": {
+        "compression": 9.17,
+        "active_slots": 26,
+        "needle_acc_pct": 0.0,
+        "multihop_recall_pct": 0.0,
+        "gold_nll": 3.7799,
+        "samples": [
+          {
+            "q": "What is the emergency uplink override passcode for Project Helios?",
+            "gen": "The emergency uplink override passcode for Project Helios is not explicitly stated in the provided reference corpus. The",
+            "gold": "7492-KILO",
+            "hit": false
+          },
+          {
+            "q": "Who is the Systems Lead for Project Helios at the Atacama station?",
+            "gen": "The Systems Lead for Project Helios at the Atacama station is not mentioned in the provided reference corpus.",
+            "gold": "Dr. Marina Kovacs",
+            "hit": false
+          },
+          {
+            "q": "What TCP diagnostic port does the Borealis-IV readout resonator purge valve listen on?",
+            "gen": "The Borealis-IV readout resonator purge valve listens on TCP diagnostic port 9000",
+            "gold": "9184",
+            "hit": false
+          },
+          {
+            "q": "What base temperature in millikelvin does the Borealis-IV mixing chamber stabilize at?",
+            "gen": "The Borealis-IV mixing chamber stabilizes at a base temperature of 253 K (5",
+            "gold": "14.2 millikelvin",
+            "hit": false
+          }
+        ]
+      },
+      "SNTK-v2 NoRes (6.1x, Top-3, 69 sl)": {
+        "compression": 6.11,
+        "active_slots": 69,
+        "needle_acc_pct": 18.75,
+        "multihop_recall_pct": 0.0,
+        "gold_nll": 2.727,
+        "samples": [
+          {
+            "q": "What is the emergency uplink override passcode for Project Helios?",
+            "gen": "The emergency uplink override passcode for Project Helios is not explicitly stated in the provided reference corpus. The",
+            "gold": "7492-KILO",
+            "hit": false
+          },
+          {
+            "q": "Who is the Systems Lead for Project Helios at the Atacama station?",
+            "gen": "The Systems Lead for Project Helios at the Atacama station is not explicitly mentioned in the provided reference corpus",
+            "gold": "Dr. Marina Kovacs",
+            "hit": false
+          },
+          {
+            "q": "What TCP diagnostic port does the Borealis-IV readout resonator purge valve listen on?",
+            "gen": "The Borealis-IV readout resonator purge valve listens on TCP diagnostic port 9144",
+            "gold": "9184",
+            "hit": false
+          },
+          {
+            "q": "What base temperature in millikelvin does the Borealis-IV mixing chamber stabilize at?",
+            "gen": "The Borealis-IV mixing chamber stabilizes at a base temperature of 273.15",
+            "gold": "14.2 millikelvin",
+            "hit": false
+          }
+        ]
+      },
+      "SNTK-v2 (6.1x, Top-2, 40 slots)": {
+        "compression": 6.38,
+        "active_slots": 40,
+        "needle_acc_pct": 12.5,
+        "multihop_recall_pct": 0.0,
+        "gold_nll": 3.1536,
+        "samples": [
+          {
+            "q": "What is the emergency uplink override passcode for Project Helios?",
+            "gen": "The emergency uplink override passcode for Project Helios is not explicitly stated in the provided reference corpus. The",
+            "gold": "7492-KILO",
+            "hit": false
+          },
+          {
+            "q": "Who is the Systems Lead for Project Helios at the Atacama station?",
+            "gen": "The Systems Lead for Project Helios at the Atacama station is not mentioned in the provided reference corpus.",
+            "gold": "Dr. Marina Kovacs",
+            "hit": false
+          },
+          {
+            "q": "What TCP diagnostic port does the Borealis-IV readout resonator purge valve listen on?",
+            "gen": "The Borealis-IV readout resonator purge valve listens on TCP diagnostic port 9184",
+            "gold": "9184",
+            "hit": true
+          },
+          {
+            "q": "What base temperature in millikelvin does the Borealis-IV mixing chamber stabilize at?",
+            "gen": "The Borealis-IV mixing chamber stabilizes at a base temperature of 253 K (\u2212",
+            "gold": "14.2 millikelvin",
+            "hit": false
+          }
+        ]
+      },
+      "SNTK-v2 (6.1x, Top-3, 60 slots)": {
+        "compression": 6.38,
+        "active_slots": 60,
+        "needle_acc_pct": 12.5,
+        "multihop_recall_pct": 0.0,
+        "gold_nll": 3.1902,
+        "samples": [
+          {
+            "q": "What is the emergency uplink override passcode for Project Helios?",
+            "gen": "The emergency uplink override passcode for Project Helios is not mentioned in the provided reference corpus. The text",
+            "gold": "7492-KILO",
+            "hit": false
+          },
+          {
+            "q": "Who is the Systems Lead for Project Helios at the Atacama station?",
+            "gen": "The Systems Lead for Project Helios at the Atacama station is not mentioned in the provided reference corpus.",
+            "gold": "Dr. Marina Kovacs",
+            "hit": false
+          },
+          {
+            "q": "What TCP diagnostic port does the Borealis-IV readout resonator purge valve listen on?",
+            "gen": "The Borealis-IV readout resonator purge valve listens on TCP diagnostic port 9184",
+            "gold": "9184",
+            "hit": true
+          },
+          {
+            "q": "What base temperature in millikelvin does the Borealis-IV mixing chamber stabilize at?",
+            "gen": "The Borealis-IV mixing chamber stabilizes at a base temperature of 233 K (1",
+            "gold": "14.2 millikelvin",
+            "hit": false
+          }
+        ]
+      },
+      "SNTK-v2 (4.1x, Top-3, 96 slots)": {
+        "compression": 4.07,
+        "active_slots": 96,
+        "needle_acc_pct": 25.0,
+        "multihop_recall_pct": 0.0,
+        "gold_nll": 2.6557,
+        "samples": [
+          {
+            "q": "What is the emergency uplink override passcode for Project Helios?",
+            "gen": "The emergency uplink override passcode for Project Helios is not explicitly stated in the provided reference corpus. The",
+            "gold": "7492-KILO",
+            "hit": false
+          },
+          {
+            "q": "Who is the Systems Lead for Project Helios at the Atacama station?",
+            "gen": "The Systems Lead for Project Helios at the Atacama station is not explicitly mentioned in the provided reference corpus",
+            "gold": "Dr. Marina Kovacs",
+            "hit": false
+          },
+          {
+            "q": "What TCP diagnostic port does the Borealis-IV readout resonator purge valve listen on?",
+            "gen": "The Borealis-IV readout resonator purge valve listens on TCP diagnostic port 9184",
+            "gold": "9184",
+            "hit": true
+          },
+          {
+            "q": "What base temperature in millikelvin does the Borealis-IV mixing chamber stabilize at?",
+            "gen": "The Borealis-IV mixing chamber stabilizes at a base temperature of 273.15",
+            "gold": "14.2 millikelvin",
+            "hit": false
+          }
+        ]
+      }
+    },
+    "off_context": {
+      "acc_pct": 80.0,
+      "kl_drift": 0.6089
+    }
+  },
+  "duontk_breakthrough": {
+    "top_retrieval_heads": [
+      [
+        14,
+        0,
+        0.4444
+      ],
+      [
+        19,
+        0,
+        0.3475
+      ],
+      [
+        23,
+        0,
+        0.2636
+      ],
+      [
+        16,
+        0,
+        0.2544
+      ],
+      [
+        12,
+        0,
+        0.2516
+      ],
+      [
+        8,
+        0,
+        0.2322
+      ],
+      [
+        25,
+        1,
+        0.2297
+      ],
+      [
+        6,
+        1,
+        0.2155
+      ],
+      [
+        24,
+        1,
+        0.1836
+      ],
+      [
+        27,
+        0,
+        0.1801
+      ],
+      [
+        20,
+        0,
+        0.1777
+      ],
+      [
+        9,
+        1,
+        0.1762
+      ],
+      [
+        12,
+        1,
+        0.1729
+      ],
+      [
+        6,
+        0,
+        0.163
+      ],
+      [
+        22,
+        1,
+        0.1615
+      ],
+      [
+        13,
+        1,
+        0.1606
+      ],
+      [
+        20,
+        1,
+        0.1605
+      ]
+    ],
+    "compile_sec": {
+      "duo_9x": 2.071,
+      "duo_6x": 1.944,
+      "duo_4x": 1.637
+    },
+    "exp2_qa": {
+      "Duo-NTK (9.0x, Top-2, 21 avg slots)": {
+        "compression": 10.2,
+        "avg_active_slots": 21.0,
+        "needle_acc_pct": 25.0,
+        "multihop_recall_pct": 0.0,
+        "gold_nll": 2.8613,
+        "samples": [
+          {
+            "q": "What is the emergency uplink override passcode for Project Helios?",
+            "gen": "The emergency uplink override passcode for Project Helios is 123456.",
+            "gold": "7492-KILO",
+            "hit": false
+          },
+          {
+            "q": "Who is the Systems Lead for Project Helios at the Atacama station?",
+            "gen": "The text does not provide a specific answer to the question \"Who is the Systems Lead for Project Helios at",
+            "gold": "Dr. Marina Kovacs",
+            "hit": false
+          },
+          {
+            "q": "What TCP diagnostic port does the Borealis-IV readout resonator purge valve listen on?",
+            "gen": "The TCP diagnostic port that the Borealis-IV readout resonator purge valve listens on is 9",
+            "gold": "9184",
+            "hit": false
+          },
+          {
+            "q": "What base temperature in millikelvin does the Borealis-IV mixing chamber stabilize at?",
+            "gen": "The Borealis-IV mixing chamber stabilizes at a base temperature of 100 millikelvin",
+            "gold": "14.2 millikelvin",
+            "hit": false
+          }
+        ]
+      },
+      "Duo-NTK (6.1x, Top-2, 35 avg slots)": {
+        "compression": 6.68,
+        "avg_active_slots": 35.2,
+        "needle_acc_pct": 25.0,
+        "multihop_recall_pct": 12.5,
+        "gold_nll": 2.5893,
+        "samples": [
+          {
+            "q": "What is the emergency uplink override passcode for Project Helios?",
+            "gen": "The emergency uplink override passcode for Project Helios is not specified in the given reference text.",
+            "gold": "7492-KILO",
+            "hit": false
+          },
+          {
+            "q": "Who is the Systems Lead for Project Helios at the Atacama station?",
+            "gen": "The text does not provide specific information about the \"Helios\" project or the \"Atacama\" station",
+            "gold": "Dr. Marina Kovacs",
+            "hit": false
+          },
+          {
+            "q": "What TCP diagnostic port does the Borealis-IV readout resonator purge valve listen on?",
+            "gen": "The Borealis-IV dilution refrigeration unit's readout resonator purge valve listens on TCP diagnostic",
+            "gold": "9184",
+            "hit": false
+          },
+          {
+            "q": "What base temperature in millikelvin does the Borealis-IV mixing chamber stabilize at?",
+            "gen": "The Borealis-IV mixing chamber stabilizes at a base temperature of 100 millikelvin",
+            "gold": "14.2 millikelvin",
+            "hit": false
+          }
+        ]
+      },
+      "Duo-NTK (6.1x, Top-3, 53 avg slots)": {
+        "compression": 6.68,
+        "avg_active_slots": 52.8,
+        "needle_acc_pct": 25.0,
+        "multihop_recall_pct": 12.5,
+        "gold_nll": 2.5697,
+        "samples": [
+          {
+            "q": "What is the emergency uplink override passcode for Project Helios?",
+            "gen": "The emergency uplink override passcode for Project Helios is not specified in the given reference text.",
+            "gold": "7492-KILO",
+            "hit": false
+          },
+          {
+            "q": "Who is the Systems Lead for Project Helios at the Atacama station?",
+            "gen": "The text does not provide a specific answer to the question \"Who is the Systems Lead for Project Helios at",
+            "gold": "Dr. Marina Kovacs",
+            "hit": false
+          },
+          {
+            "q": "What TCP diagnostic port does the Borealis-IV readout resonator purge valve listen on?",
+            "gen": "The Borealis-IV dilution refrigeration unit's readout resonator purge valve listens on TCP diagnostic",
+            "gold": "9184",
+            "hit": false
+          },
+          {
+            "q": "What base temperature in millikelvin does the Borealis-IV mixing chamber stabilize at?",
+            "gen": "The Borealis-IV mixing chamber stabilizes at a base temperature of 100 millikelvin",
+            "gold": "14.2 millikelvin",
+            "hit": false
+          }
+        ]
+      },
+      "Duo-NTK (4.1x, Top-3, 82 avg slots)": {
+        "compression": 4.59,
+        "avg_active_slots": 82.5,
+        "needle_acc_pct": 37.5,
+        "multihop_recall_pct": 12.5,
+        "gold_nll": 2.3411,
+        "samples": [
+          {
+            "q": "What is the emergency uplink override passcode for Project Helios?",
+            "gen": "The emergency uplink override passcode for Project Helios is 7206.",
+            "gold": "7492-KILO",
+            "hit": false
+          },
+          {
+            "q": "Who is the Systems Lead for Project Helios at the Atacama station?",
+            "gen": "The Systems Lead for Project Helios at the Atacama station is not explicitly mentioned in the provided text.",
+            "gold": "Dr. Marina Kovacs",
+            "hit": false
+          },
+          {
+            "q": "What TCP diagnostic port does the Borealis-IV readout resonator purge valve listen on?",
+            "gen": "The Borealis-IV readout resonator purge valve listens on TCP diagnostic port 9184",
+            "gold": "9184",
+            "hit": true
+          },
+          {
+            "q": "What base temperature in millikelvin does the Borealis-IV mixing chamber stabilize at?",
+            "gen": "The mixing chamber of the Borealis-IV superconducting magnet stabilizes at a base temperature of",
+            "gold": "14.2 millikelvin",
+            "hit": false
+          }
+        ]
+      }
+    },
+    "off_context": {
+      "acc_pct": 80.0,
+      "kl_drift": 0.3593
+    }
+  }
+}

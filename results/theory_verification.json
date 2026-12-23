@@ -1,0 +1,179 @@
+{
+  "theorem_1_paradox": [
+    {
+      "M": 32,
+      "diffuse_cos": 0.5346,
+      "needle_cos": 1.0,
+      "needle_top1_recall_pct": 100.0,
+      "emp_needle_mse": 0.0,
+      "asymp_bound_mse": 0.0
+    },
+    {
+      "M": 64,
+      "diffuse_cos": 0.94958,
+      "needle_cos": 0.87513,
+      "needle_top1_recall_pct": 100.0,
+      "emp_needle_mse": 32.0733,
+      "asymp_bound_mse": 32.3664
+    },
+    {
+      "M": 128,
+      "diffuse_cos": 0.98743,
+      "needle_cos": 0.82133,
+      "needle_top1_recall_pct": 46.88,
+      "emp_needle_mse": 48.1135,
+      "asymp_bound_mse": 48.018
+    },
+    {
+      "M": 256,
+      "diffuse_cos": 0.99536,
+      "needle_cos": 0.81245,
+      "needle_top1_recall_pct": 7.03,
+      "emp_needle_mse": 55.3436,
+      "asymp_bound_mse": 55.4489
+    },
+    {
+      "M": 512,
+      "diffuse_cos": 0.99829,
+      "needle_cos": 0.81963,
+      "needle_top1_recall_pct": 1.17,
+      "emp_needle_mse": 59.6372,
+      "asymp_bound_mse": 59.4575
+    },
+    {
+      "M": 1024,
+      "diffuse_cos": 0.99892,
+      "needle_cos": 0.77601,
+      "needle_top1_recall_pct": 0.1,
+      "emp_needle_mse": 61.6897,
+      "asymp_bound_mse": 61.6201
+    },
+    {
+      "M": 2048,
+      "diffuse_cos": 0.9992,
+      "needle_cos": 0.69266,
+      "needle_top1_recall_pct": 0.0,
+      "emp_needle_mse": 62.6758,
+      "asymp_bound_mse": 62.6389
+    }
+  ],
+  "theorem_2_partition_exactness": {
+    "max_err_O": 3.95516952522712e-16,
+    "max_err_lse": 8.881784197001252e-16
+  },
+  "theorem_2_rope_cancellation": [
+    {
+      "span_m": 16,
+      "high_freq_amp_retained": 0.33895,
+      "mid_freq_amp_retained": 0.98019,
+      "low_freq_amp_retained": 0.99998,
+      "max_formula_diff": 2.220446049250313e-16
+    },
+    {
+      "span_m": 64,
+      "high_freq_amp_retained": 0.08248,
+      "mid_freq_amp_retained": 0.7659,
+      "low_freq_amp_retained": 0.99968,
+      "max_formula_diff": 4.440892098500626e-16
+    },
+    {
+      "span_m": 256,
+      "high_freq_amp_retained": 0.0195,
+      "mid_freq_amp_retained": 0.40865,
+      "low_freq_amp_retained": 0.99483,
+      "max_formula_diff": 1.2212453270876722e-15
+    },
+    {
+      "span_m": 512,
+      "high_freq_amp_retained": 0.00928,
+      "mid_freq_amp_retained": 0.23776,
+      "low_freq_amp_retained": 0.97965,
+      "max_formula_diff": 7.771561172376096e-16
+    }
+  ],
+  "theorem_3_non_accumulating_bound": [
+    {
+      "C_chunks": 2,
+      "emp_mean_err": 0.07964,
+      "emp_max_err": 0.08,
+      "theo_bound": 0.44,
+      "delta_k_max": 0.0
+    },
+    {
+      "C_chunks": 4,
+      "emp_mean_err": 0.07885,
+      "emp_max_err": 0.07999,
+      "theo_bound": 0.44,
+      "delta_k_max": 0.0
+    },
+    {
+      "C_chunks": 8,
+      "emp_mean_err": 0.07937,
+      "emp_max_err": 0.11735,
+      "theo_bound": 0.6374,
+      "delta_k_max": 0.0658
+    },
+    {
+      "C_chunks": 16,
+      "emp_mean_err": 0.08808,
+      "emp_max_err": 0.27835,
+      "theo_bound": 1.33012,
+      "delta_k_max": 0.29671
+    },
+    {
+      "C_chunks": 32,
+      "emp_mean_err": 0.10796,
+      "emp_max_err": 0.38734,
+      "theo_bound": 2.21246,
+      "delta_k_max": 0.59082
+    },
+    {
+      "C_chunks": 64,
+      "emp_mean_err": 0.15328,
+      "emp_max_err": 0.52043,
+      "theo_bound": 2.23831,
+      "delta_k_max": 0.59944
+    },
+    {
+      "C_chunks": 128,
+      "emp_mean_err": 0.23735,
+      "emp_max_err": 0.63156,
+      "theo_bound": 2.59023,
+      "delta_k_max": 0.71674
+    }
+  ],
+  "theorem_3_wiener_shrinkage": [
+    {
+      "R2": 0.15,
+      "eta2": 0.25,
+      "gamma_star": 0.375,
+      "risk_drop_zero": 1.0,
+      "risk_unshrunk_one": 1.1,
+      "risk_wiener_opt": 0.9437
+    },
+    {
+      "R2": 0.45,
+      "eta2": 0.2,
+      "gamma_star": 0.6923,
+      "risk_drop_zero": 1.0,
+      "risk_unshrunk_one": 0.75,
+      "risk_wiener_opt": 0.6885
+    },
+    {
+      "R2": 0.75,
+      "eta2": 0.15,
+      "gamma_star": 0.8333,
+      "risk_drop_zero": 1.0,
+      "risk_unshrunk_one": 0.4,
+      "risk_wiener_opt": 0.375
+    },
+    {
+      "R2": 0.9,
+      "eta2": 0.05,
+      "gamma_star": 0.9474,
+      "risk_drop_zero": 1.0,
+      "risk_unshrunk_one": 0.15,
+      "risk_wiener_opt": 0.1474
+    }
+  ]
+}

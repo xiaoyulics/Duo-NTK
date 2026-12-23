@@ -1,0 +1,288 @@
+% ==============================================================================
+%  impeccable-mono.sty — Bespoke Swiss-Humanist Editorial Monograph Template
+%  Designed from scratch following anti-AI-slop & fine-press principles:
+%    - Tri-font pairing: Palatino (newpx) prose/math + Source Sans Pro display + Inconsolata
+%    - Perceptually balanced warm mineral & pigment palette (zero neon/indigo/gradients)
+%    - Asymmetric Swiss ragged-right frontispiece & two-column abstract ledger
+%    - Top/bottom hairline theorem canvases (zero thick left side-stripes or rounded cages)
+% ==============================================================================
+\NeedsTeXFormat{LaTeX2e}
+\ProvidesPackage{impeccable-mono}[2026/12/11 Bespoke Editorial Monograph Style]
+
+% ---- 1. Color System (Warm Paper & Mineral Pigments) -------------------------
+\RequirePackage[table]{xcolor}
+\definecolor{edInk}{HTML}{17191E}       % Deep carbon charcoal for display & primary rules
+\definecolor{edBody}{HTML}{23262B}      % High-contrast warm graphite for body prose
+\definecolor{edMuted}{HTML}{5C626B}     % Slate-graphite for running headers & metadata
+\definecolor{edPrimary}{HTML}{173F5F}   % Oxford Petrol: authoritative scholarly blue
+\definecolor{edAccent}{HTML}{A63A2B}    % Venetian Terracotta: warm editorial rust-crimson
+\definecolor{edSage}{HTML}{1B6B61}      % Mineral Verdigris: empirical highlight accent
+\definecolor{edWarmBg}{HTML}{F6F4EE}    % Cotton Alabaster: subtle warm surface for abstract
+\definecolor{edThmBg}{HTML}{F8F7F2}     % Whisper-warm paper field for theorems
+\definecolor{edTableHead}{HTML}{F2EFE8} % Warm stone tint for table header bands
+\definecolor{edRule}{HTML}{CFCAC0}      % Crisp 0.5pt warm-stone hairline
+\definecolor{edDarkRule}{HTML}{262A30}  % 0.9pt architectural ledger rule
+\definecolor{duorow}{HTML}{E9F2F0}      % Soft mineral-verdigris row highlight for Duo-NTK
+
+% ---- 2. Page Geometry (Optimal Bringhurst ~75-char Reading Measure) ----------
+\RequirePackage[
+  letterpaper,
+  left=0.98in,
+  right=0.98in,
+  top=0.84in,
+  bottom=0.90in,
+  headheight=23pt,
+  headsep=14pt,
+  footskip=25pt
+]{geometry}
+
+% ---- 3. Mathematics & Tri-Font Typography ------------------------------------
+\RequirePackage[T1]{fontenc}
+\RequirePackage[utf8]{inputenc}
+\RequirePackage{amsmath,mathtools,amsthm}
+\RequirePackage{thm-restate}
+\RequirePackage{newpxtext}
+\RequirePackage{newpxmath}
+\IfFileExists{sourcesans.sty}{%
+  \RequirePackage[semibold]{sourcesans}%
+}{%
+  \RequirePackage[semibold]{sourcesanspro}%
+}
+\RequirePackage[scaled=0.91]{zi4}
+\RequirePackage[expansion=true,protrusion=true]{microtype}
+\RequirePackage{bm}
+
+% Optical rhythm & Swiss block paragraphs
+\linespread{1.075}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{4.5pt plus 1.5pt minus 0.5pt}
+\AtBeginDocument{\color{edBody}}
+
+% ---- 4. Running Headers & Footers --------------------------------------------
+\RequirePackage{fancyhdr}
+\newcommand{\@shorttitle}{}
+\newcommand{\shorttitle}[1]{\renewcommand{\@shorttitle}{#1}}
+
+\renewcommand{\sectionmark}[1]{\markboth{\thesection\hspace{0.55em}#1}{}}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\sffamily\fontsize{7.5}{10}\selectfont\color{edMuted}\MakeUppercase{\@shorttitle}}
+\fancyhead[R]{\sffamily\fontsize{7.6}{10}\selectfont\color{edPrimary}\nouppercase{\leftmark}}
+\fancyfoot[C]{\sffamily\fontsize{8.5}{11}\selectfont\color{edMuted}\thepage}
+\renewcommand{\headrulewidth}{0.45pt}
+\renewcommand{\headrule}{\hbox to\headwidth{\color{edRule}\leaders\hrule height \headrulewidth\hfill}}
+\renewcommand{\footrulewidth}{0pt}
+
+\fancypagestyle{plain}{%
+  \fancyhf{}%
+  \fancyfoot[C]{\sffamily\fontsize{8.5}{11}\selectfont\color{edMuted}\thepage}%
+  \renewcommand{\headrulewidth}{0pt}%
+}
+
+% ---- 5. Editorial Section & Run-In Heading Hierarchy -------------------------
+\RequirePackage{titlesec}
+
+\titleformat{\section}
+  {\sffamily\bfseries\fontsize{13.0}{16}\selectfont\color{edInk}}
+  {\makebox[1.45em][l]{\color{edAccent}\thesection}}
+  {0pt}
+  {}
+  [\vspace{3.5pt}{\color{edRule}\titlerule[0.45pt]}]
+\titlespacing*{\section}{0pt}{16pt plus 4pt minus 2pt}{7pt plus 2pt}
+
+\titleformat{\subsection}
+  {\sffamily\bfseries\fontsize{10.8}{14}\selectfont\color{edPrimary}}
+  {\textcolor{edAccent}{\thesubsection}}
+  {0.6em}
+  {}
+\titlespacing*{\subsection}{0pt}{12pt plus 3pt minus 1pt}{4pt plus 1pt}
+
+\titleformat{\subsubsection}
+  {\sffamily\bfseries\fontsize{9.8}{13}\selectfont\color{edInk}}
+  {\textcolor{edMuted}{\thesubsubsection}}
+  {0.55em}
+  {}
+\titlespacing*{\subsubsection}{0pt}{9pt plus 2pt minus 1pt}{3pt}
+
+\titleformat{\paragraph}[runin]
+  {\sffamily\bfseries\fontsize{9.6}{13}\selectfont\color{edInk}}
+  {\theparagraph}
+  {0pt}
+  {}
+\titlespacing*{\paragraph}{0pt}{6.5pt plus 2pt minus 1pt}{0.65em}
+
+% ---- 6. Lists, Captions, & Booktabs Refinement -------------------------------
+\RequirePackage{enumitem}
+\setlist[itemize]{
+  label={\textcolor{edAccent}{\raisebox{0.24ex}{\tiny$\blacksquare$}}},
+  leftmargin=1.4em,
+  itemsep=2.5pt,
+  topsep=3.5pt,
+  parsep=1.5pt
+}
+\setlist[enumerate]{
+  label={\sffamily\bfseries\fontsize{9.2}{12}\selectfont\color{edPrimary}\arabic*.},
+  leftmargin=1.6em,
+  itemsep=3pt,
+  topsep=3.5pt,
+  parsep=1.5pt
+}
+
+\RequirePackage{caption}
+\captionsetup{
+  font={small,color=edBody},
+  labelfont={sf,bf,color=edPrimary},
+  labelsep=period,
+  skip=7pt
+}
+
+\RequirePackage{booktabs}
+\setlength{\heavyrulewidth}{0.85pt}
+\setlength{\lightrulewidth}{0.45pt}
+\setlength{\cmidrulewidth}{0.4pt}
+
+% ---- 7. Fine-Press Theorem Canvases (Top/Bottom Hairlines Only) --------------
+\RequirePackage{tcolorbox}
+\tcbuselibrary{skins,breakable}
+
+\newtheoremstyle{impeccablethm}
+  {0pt}   % Space above (handled by tcolorbox)
+  {0pt}   % Space below
+  {\normalfont\color{edBody}} % Upright serif body so math pops cleanly
+  {0pt}   % Indent
+  {\sffamily\bfseries\color{edPrimary}} % Theorem head font
+  {.}     % Punctuation after theorem head
+  {0.6em} % Space after theorem head
+  {\thmname{#1}\thmnumber{\ #2}\thmnote{\ \textcolor{edAccent}{\textbullet}\ \textcolor{edInk}{#3}}}
+
+\newcommand{\impeccablethmbox}[1]{%
+  \tcolorboxenvironment{#1}{
+    enhanced,
+    breakable,
+    sharp corners,
+    boxrule=0pt,
+    toprule=0.55pt,
+    bottomrule=0.55pt,
+    colframe=edRule,
+    colback=edThmBg,
+    left=9pt,
+    right=9pt,
+    top=6.5pt,
+    bottom=6.5pt,
+    before skip=8pt plus 2pt,
+    after skip=8pt plus 2pt,
+    parbox=false
+  }%
+}
+
+% Refined Proof Environment
+\renewcommand{\qedsymbol}{\textcolor{edPrimary}{\small$\blacksquare$}}
+\renewenvironment{proof}[1][\proofname]{\par
+  \pushQED{\qed}%
+  \normalfont \topsep4pt \trivlist
+  \item[\hskip\labelsep\sffamily\bfseries\fontsize{9.4}{12}\selectfont\color{edMuted}#1\@addpunct{.}]\ignorespaces
+}{%
+  \popQED\endtrivlist\@endpefalse
+}
+
+% ---- 8. Asymmetric Swiss Monograph Frontispiece ------------------------------
+\newcommand{\eddot}{\hspace{0.45em}\textperiodcentered\hspace{0.45em}}
+\newcommand{\@kickerleft}{RESEARCH MONOGRAPH}
+\newcommand{\@kickermid}{COMPOSABLE PARAMETRIC MEMORY}
+\newcommand{\@kickerright}{TECHNICAL PREPRINT\eddot DECEMBER 2026}
+\newcommand{\@mainheadline}{}
+\newcommand{\@subheadline}{}
+\newcommand{\@authorline}{}
+\newcommand{\@affilline}{}
+\newcommand{\@keywordlist}{}
+
+\newcommand{\editorialtitle}[2]{%
+  \renewcommand{\@mainheadline}{#1}%
+  \renewcommand{\@subheadline}{#2}%
+}
+\newcommand{\editorialauthors}[2]{%
+  \renewcommand{\@authorline}{#1}%
+  \renewcommand{\@affilline}{#2}%
+}
+\newcommand{\editorialkeywords}[1]{%
+  \renewcommand{\@keywordlist}{#1}%
+}
+\newcommand{\editorialkicker}[3]{%
+  \renewcommand{\@kickerleft}{#1}%
+  \renewcommand{\@kickermid}{#2}%
+  \renewcommand{\@kickerright}{#3}%
+}
+
+\newcommand{\makeeditorialfront}[2]{%
+  % #1 = left-rail technical specification items
+  % #2 = abstract prose content
+  \thispagestyle{plain}%
+  \begingroup
+  \setlength{\parskip}{0pt}%
+  % Top structural ledger bar
+  {\color{edDarkRule}\hrule height 0.95pt}%
+  \vspace{4.5pt}%
+  \hbox to \textwidth{%
+    {\sffamily\bfseries\fontsize{7.5}{9.5}\selectfont\color{edAccent}\MakeUppercase{\@kickerleft}}%
+    \hspace{0.55em}{\color{edRule}\textbar}\hspace{0.55em}%
+    {\sffamily\fontsize{7.5}{9.5}\selectfont\color{edMuted}\MakeUppercase{\@kickermid}}%
+    \hfill
+    {\sffamily\fontsize{7.5}{9.5}\selectfont\color{edMuted}\@kickerright}%
+  }%
+  \vspace{13pt}%
+  % Dramatic ragged-right two-tier display title
+  {\raggedright
+    {\sffamily\bfseries\fontsize{21.0}{24.5}\selectfont\color{edInk}\@mainheadline\par}%
+    \vspace{4.5pt}%
+    {\sffamily\fontsize{13.8}{17.8}\selectfont\color{edPrimary}\@subheadline\par}%
+  }%
+  \vspace{12pt}%
+  % Swiss Grid Author & Keywords Ledger
+  {\color{edRule}\hrule height 0.5pt}%
+  \vspace{8pt}%
+  \noindent
+  {\raggedright \@authorline\par}%
+  \vspace{7pt}%
+  {\color{edRule}\hrule height 0.4pt}%
+  \vspace{5.5pt}%
+  \noindent
+  {\sffamily\fontsize{7.8}{10.5}\selectfont
+    \textcolor{edAccent}{\textbf{KEYWORDS}}\hspace{0.75em}%
+    \textcolor{edMuted}{\@keywordlist}\par}%
+  \vspace{5.5pt}%
+  {\color{edRule}\hrule height 0.5pt}%
+  \vspace{11pt}%
+  % Asymmetric Two-Column Swiss Abstract Canvas (Warm Alabaster, Top/Bottom Hairlines)
+  \begin{tcolorbox}[
+    enhanced,
+    sharp corners,
+    boxrule=0pt,
+    toprule=0.6pt,
+    bottomrule=0.6pt,
+    colframe=edRule,
+    colback=edWarmBg,
+    left=9pt,
+    right=9pt,
+    top=8pt,
+    bottom=8pt,
+    before skip=0pt,
+    after skip=8pt
+  ]
+    \noindent
+    \renewcommand{\arraystretch}{1.0}%
+    \begin{tabular}{@{}p{0.185\linewidth}@{\hspace{10pt}{\color{edRule}\vrule width 0.45pt}\hspace{11pt}}p{0.762\linewidth}@{}}
+      {\raggedright
+       {\sffamily\bfseries\fontsize{7.8}{9.8}\selectfont\color{edAccent}ABSTRACT\par}%
+       \vspace{4.5pt}%
+       {\color{edRule}\rule{22pt}{0.6pt}\par}%
+       \vspace{6pt}%
+       {\sffamily\fontsize{7.5}{10.1}\selectfont #1\par}}
+      &
+      {\setlength{\parskip}{4.2pt}%
+       \fontsize{9.15}{12.35}\selectfont\color{edBody}#2\par}
+    \end{tabular}%
+  \end{tcolorbox}%
+  \endgroup
+}
+
+\endinput

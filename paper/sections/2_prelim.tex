@@ -1,0 +1,57 @@
+\section{Unified Operator View \& Exact LSE Partitioning}\label{sec:prelim}
+
+\paragraph{Grouped-Query Attention with RoPE.}
+Consider an autoregressive Transformer with $L$ layers, $H_q$ query heads, and $H_{\mathrm{kv}}$ key-value heads ($G = H_q / H_{\mathrm{kv}}$ query heads per GQA group; \citealp{yang2024qwen2,dubey2024llama}), with head dimension $d$. At a given layer and head, let a persistent prefix occupy token indices $\mathcal{I}_{\mathrm{pre}} = \{0, \dots, M-1\}$, followed by downstream user query and generated tokens at positions $t \ge M$. Under Rotary Position Embeddings (RoPE; \citealp{su2024roformer}), a pre-RoPE query $\tilde{q}_t \in \R^d$ at position $t$ and pre-RoPE key $\tilde{k}_\tau \in \R^d$ at position $\tau$ transform under orthogonal block-diagonal $SO(2)^{d/2}$ rotations $\mathcal{R}_t = \bigoplus_{j=0}^{d/2-1} R(t\omega_j)$ with frequencies $\omega_j = \theta_{\mathrm{base}}^{-2j/d}$:
+\begin{equation}\label{eq:rope_ip}
+    q_t = \mathcal{R}_t \tilde{q}_t, \qquad k_\tau = \mathcal{R}_\tau \tilde{k}_\tau, \qquad \ip{q_t}{k_\tau} = \tilde{q}_t^\top \mathcal{R}_{\tau - t} \tilde{k}_\tau.
+\end{equation}
+Given full keys $K \in \R^{N \times d}$ and values $V \in \R^{N \times d}$ over $\mathcal{I}_{\mathrm{all}} = \mathcal{I}_{\mathrm{pre}} \cup \mathcal{I}_{\mathrm{live}}$ ($N = \abs{\mathcal{I}_{\mathrm{all}}}$), exact scaled dot-product attention for query $q \in \R^d$ computes
+\begin{equation}\label{eq:exact_attn}
+    \Attn^*(q; K, V) = \Softmax\!\left(\frac{q^\top K^\top}{\sqrt{d}}\right) V \in \R^d.
+\end{equation}
+
+\paragraph{Static NTK-Attention.}
+Motivated by the infinite-width NTK linearization of prefix-tuning \citep{jacot2018neural,li2021prefix}, \citet{liang2025infinite} approximate prefix attention over $K_{\mathrm{pre}}, V_{\mathrm{pre}} \in \R^{M \times d}$ via a single static feature map $\phi(q) \in \R^{1 + \Deff}$ and operator matrix $Z \in \R^{(1+\Deff) \times d}$, paired with a scalar log-mass estimator from mean key $\bar{k} = \frac{1}{M}\sum_{\tau=0}^{M-1} k_\tau$:
+\begin{equation}\label{eq:static_ntk}
+    \widehat{O}_{\mathrm{pre}}(q) = \phi(q)^\top Z, \qquad \widehat{\ell}_{\mathrm{pre}}(q) = \frac{\ip{q}{\bar{k}}}{\sqrt{d}} + b.
+\end{equation}
+
+\paragraph{Exact Partitioned Log-Sum-Exp Monoid.}
+To compose heterogeneous compressed prefix blocks with exact live KV tokens without modifying FlashAttention \citep{dao2022flashattention}, we partition $\mathcal{I}_{\mathrm{all}}$ into disjoint index sets: an explicit attention-sink and trailing-edge live cache $\mathcal{I}_{\mathrm{live}} = \mathcal{I}_{\mathrm{sink}} \cup \mathcal{I}_{\mathrm{tail}} \cup \mathcal{I}_{\mathrm{gen}}$ \citep{xiao2024efficient} and $C$ contiguous middle prefix chunks $\{\mathcal{I}_1, \dots, \mathcal{I}_C\}$ of length $m_c = \abs{\mathcal{I}_c}$. For any nonempty subset $\mathcal{S} \subseteq \mathcal{I}_{\mathrm{all}}$, define its local log-partition mass and normalized attention output:
+\begin{equation}\label{eq:lse_pair}
+    \ell_{\mathcal{S}}^*(q) \coloneqq \log \sum_{\tau \in \mathcal{S}} \exp\!\left(\frac{\ip{q}{k_\tau}}{\sqrt{d}}\right), \qquad
+    O_{\mathcal{S}}^*(q) \coloneqq \sum_{\tau \in \mathcal{S}} \frac{\exp(\ip{q}{k_\tau}/\sqrt{d})}{\exp(\ell_{\mathcal{S}}^*(q))}\, v_\tau.
+\end{equation}
+Because $(O_{\mathcal{S}}^*, \ell_{\mathcal{S}}^*)$ forms a commutative associative monoid under log-mass convex combination (\Cref{lem:monoid}), exact attention \eqref{eq:exact_attn} decomposes identically as
+\begin{equation}\label{eq:monoid_exact}
+    \Attn^*(q; K, V) = w_{\mathrm{live}}^*(q) O_{\mathrm{live}}^*(q) + \sum_{c=1}^{C} w_c^*(q) O_c^*(q),
+\end{equation}
+where $w_s^*(q) = \frac{\exp(\ell_s^*(q))}{\exp(\ell_{\mathrm{live}}^*(q)) + \sum_{c'=1}^{C} \exp(\ell_{c'}^*(q))}$ for $s \in \{\mathrm{live}, 1, \dots, C\}$. PyTorch's native FlashAttention/SDPA returns $(O_{\mathrm{live}}^*, \ell_{\mathrm{live}}^*)$ directly, allowing arbitrary chunk estimators $\{(\widehat{O}_c(q), \widehat{\ell}_c(q))\}_{c=1}^C$ to fuse in $\mathcal{O}(C d)$ vector arithmetic—including automatic off-context suppression whenever $\ell_{\mathrm{live}}^*(q) \gg \max_c \widehat{\ell}_c(q)$.
+
+\begin{table*}[t]
+\centering
+\small
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{@{}llllll@{}}
+\toprule
+\rowcolor{edTableHead}
+{\sffamily\bfseries Memory Architecture} & {\sffamily\bfseries Degeneration Limit in \duontk{} $(\rret, C, \gamma_h, k)$} & {\sffamily\bfseries Streaming Heads $\Hstr$} & {\sffamily\bfseries Retrieval Heads $\Hret$} & {\sffamily\bfseries Active Decode HBM I/O} & {\sffamily\bfseries Primary Failure Mode} \\
+\midrule
+Full KV Cache (Oracle) & $\rret=1,\; C=1,\; a=M,\; k=1$ & --- & Exact full $(K, V)$ & $\mathcal{O}(M d)$ linear & Memory \& latency wall \\
+Static \ntkattn{} (EMNLP'25) & $\rret=0,\; C=1,\; \gamma_h=1,\; k=1$ & Global rank-$\Deff$ NTK & None ($0$ KV slots) & $\mathcal{O}(\Deff d)$ constant & $0\%$ needle recall (\Cref{thm:paradox}) \\
+\textsc{StreamingLLM} (ICLR'24) & $\rret=0,\; b_c^{(h)} \to -\infty\;\; (k=0)$ & Sink + tail $\mathcal{I}_{\mathrm{live}}$ only & Sink + tail $\mathcal{I}_{\mathrm{live}}$ only & $\mathcal{O}((s+\tau_{\mathrm{tail}})d)$ & Total mid-prefix erasure \\
+\textsc{SnapKV} ('24) / \textsc{CapKV} (ICML'26) & $\rret=1,\; k=C$ (unrouted) & --- (uniform budget) & Tail-attn / leverage KV & $\mathcal{O}(M d / \kappa_{\mathrm{comp}})$ linear & $3\times$ head budget waste; no routing \\
+\textsc{GRKV} (EMNLP'26) & $\rret=1,\; k=C$, carrier ridge merge & --- (uniform budget) & Ridge-merged carriers & $\mathcal{O}(M d / \kappa_{\mathrm{comp}})$ linear & Carrier value blur; linear slots \\
+\textsc{DuoAttention} (ICLR'25) & $\rret \in (0,1),\; b_c^{(h)} \to -\infty,\; k=C$ & Sink + tail $\mathcal{I}_{\mathrm{live}}$ only & Unrouted explicit KV & $\mathcal{O}(\rret M d / \kappa_{\mathrm{comp}})$ linear & $\mathcal{O}(M)$ slots; drops global $\Hstr$ gist \\
+\midrule
+\rowcolor{duorow}
+\textbf{\duontk{} (Ours)} & $\rret \in (0,1),\; C \ge 4,\; \gamma_h = \gamma_h^*,\; k \ll C$ & \textbf{Target-RoPE Wiener-NTK} & \textbf{Routed leverage anchors} & \textbf{$\mathcal{O}(\rret k a d)$ constant} & Shannon slot ceiling at $\gg 16\text{K}$ \\
+\bottomrule
+\end{tabular}%
+}
+\caption{\textbf{Unified operator view and exact backward degeneration.} Under the partitioned $\LSE$ monoid \eqref{eq:monoid_exact}, six representative training-free prefix memory paradigms emerge as exact boundary cases of \duontk{} along three core coordinates: retrieval head fraction $\rret$, Wiener streaming gate $\gamma_h$ (with log-mass offset $b_c^{(h)}$), and routed chunk budget $k$.}
+\label{tab:unified_degeneration}
+\end{table*}
+
+\paragraph{Unified Operator Quotient \& Exact Backward Degeneration.}
+\Cref{tab:unified_degeneration} reveals that seemingly disparate KV compression families inhabit a single three-coordinate operator space $(\rret, \gamma_h, k)$ over the monoid \eqref{eq:monoid_exact}. Setting $C=1, \rret=0, \gamma_h=1$ recovers single-operator \ntkattn{} \citep{liang2025infinite}; sending middle-chunk log-masses $b_c^{(h)} \to -\infty$ with $\rret=0$ recovers \textsc{StreamingLLM} \citep{xiao2024efficient}, or with $\rret > 0$ and unrouted $k=C$ recovers \textsc{DuoAttention} \citep{xiao2025duoattention}; setting $\rret=1, k=C$ under tail-window or output-leverage scoring recovers \textsc{SnapKV} \citep{li2024snapkv} and \textsc{CapKV} \citep{yang2026capkv}. Consequently, prior methods represent boundary projections that sacrifice either exact dictionary capacity ($\rret=0$), streaming head memory ($b_c^{(h)} \to -\infty$), or sub-linear active HBM traffic ($k=C$).

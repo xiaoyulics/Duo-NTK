@@ -1,0 +1,33 @@
+\section{Experimental Setup}\label{sec:experiments}
+
+\paragraph{Models.}
+We evaluate \duontk{} across three open-weight instruction-tuned GQA Transformer backbones spanning two model families and scales:
+(1) \textbf{\textsc{Qwen2.5-1.5B-Instruct}} \citep{yang2024qwen2} ($L=28$, $H_q=12$, $H_{\mathrm{kv}}=2$, $G=6$, $d=128$) for layer-wise reconstruction, off-context derailment, and multi-module latency scaling ($K=4\dots 64$);
+(2) \textbf{\textsc{Qwen2.5-7B-Instruct}} ($L=28$, $H_q=28$, $H_{\mathrm{kv}}=4$, $G=7$, $d=128$, $112$ KV heads); and
+(3) \textbf{\textsc{Llama-3.1-8B-Instruct}} \citep{dubey2024llama} ($L=32$, $H_q=32$, $H_{\mathrm{kv}}=8$, $G=4$, $d=128$, $256$ KV heads) for standard long-context benchmark evaluations.
+All KV caches, anchor states, and NTK operator parameters are stored and evaluated in unquantized floating-point precision; for 7B/8B single-GPU memory efficiency on $16\text{GB}$ T4 hardware, frozen base MLP/projection weights use NF4 weight-only storage with native FP16 Tensor Core compute, verified via an exact SDPA vs.\ partitioned-monoid sanity check achieving $100.0\%$ Top-1 token agreement on both backbones (mean logit difference $0.0068$ on \textsc{Qwen2.5-7B} and $0.0052$ on \textsc{Llama-3.1-8B}).
+
+\paragraph{Benchmarks \& Metrics.}
+We evaluate on three complementary suites:
+\begin{itemize}
+    \item \textbf{\textsc{LongBench}} \citep{bai2024longbench}: Five canonical English tasks spanning single-document scientific/multi-field QA (\texttt{qasper}, \texttt{multifieldqa\_en}; token-level F1), multi-document multi-hop QA (\texttt{hotpotqa}, \texttt{2wikimqa}; F1), and long-form government report summarization (\texttt{gov\_report}; ROUGE-L), using official \textsc{LongBench} prompt templates and exact `metrics.py` normalization.
+    \item \textbf{\textsc{RULER} Multi-Length Retrieval} \citep{hsieh2024ruler}: Exact passkey retrieval across $4\text{K}$, $8\text{K}$, and $16\text{K}$ token haystacks under both Single-Key Needle-in-a-Haystack (\texttt{S-NIAH}, needles uniformly placed across $\{10\%, 30\%, 50\%, 70\%, 90\%\}$ depths) and Multi-Key Composable Needle-in-a-Haystack (\texttt{MK-NIAH}, requiring simultaneous recall of two distinct target keys amidst distracting records).
+    \item \textbf{Mechanistic Diagnostics}: (i) $28$-layer hidden-state Cosine Similarity, Relative $\ell_2$ Error, and $\LSE$ Mean Absolute Error ($\mathrm{MAE}$); (ii) Off-Context Derailment ($\mathrm{KL\_Drift}$ relative to the unmounted base model when $8$ irrelevant corpus modules are mounted during general MMLU/math/code queries); and (iii) Multi-Cartridge Composition Scaling ($K \in \{4, 16, 32, 64\}$ modules up to $16{,}384$ prefix tokens).
+\end{itemize}
+
+\paragraph{Baselines \& Fair Budget Accounting.}
+Every compressed baseline is evaluated under \emph{strictly matched total memory compression} ($\kappa_{\mathrm{comp}} = 8.0\times$, plus a higher-fidelity $5.0\times$ operating point for \duontk{}) with identical explicit sink ($s=32$) and local tail ($\tau_{\mathrm{tail}}=64$) protection, counting \emph{every stored float}—including sink/tail KV caches, anchor KV slots, low-rank streaming operator matrices $(A_c, B_c)$, mean keys $\bar{k}_c$, and scalar offsets $b_c$:
+(1) \textbf{Full KV Cache ($1.0\times$)} (uncompressed upper bound);
+(2) \textbf{Static \ntkattn{}} \citep{liang2025infinite} ($C=1$ closed-form prefix operator across all heads);
+(3) \textbf{\textsc{StreamingLLM} ($8.0\times$)} \citep{xiao2024efficient} (sink + trailing local token window);
+(4) \textbf{\textsc{MeanPool KV} ($8.0\times$)} (uniform chunked post-RoPE average pooling);
+(5) \textbf{$\mathrm{H_2O}$ ($8.0\times$)} \citep{zhang2023h2o} (global cumulative heavy-hitter eviction across prefix queries);
+(6) \textbf{\textsc{CaM} ($8.0\times$)} \citep{zhang2024cam} (importance-gated merging of evicted KV states into surviving heavy-hitter anchors);
+(7) \textbf{Offline \textsc{SnapKV} ($8.0\times$)} \citep{li2024snapkv} ($5$-gram smoothed tail-observation heavy-hitter selection);
+(8) \textbf{Offline \textsc{PyramidKV} ($8.0\times$)} \citep{cai2024pyramidkv} (layer-pyramidal funnel allocation summing to exact $8.0\times$ global budget);
+(9) \textbf{\textsc{Ada-KV} ($8.0\times$)} \citep{feng2024adakv} (adaptive per-head observation-window budget allocation within each layer);
+(10) \textbf{\textsc{DuoAttention} ($8.0\times$)} \citep{xiao2025duoattention} (concentrating $100\%$ of middle KV budget onto the top $35\%$ retrieval heads while streaming heads keep sink + tail only);
+(11) \textbf{\textsc{CapKV} ($8.0\times$, ICML'26)} \citep{yang2026capkv} (information-theoretic log-determinant capacity maximization via output-space statistical leverage scores $w_i u_i^\top A_h^{-1} u_i$);
+(12) \textbf{\textsc{CriticalKV} ($8.0\times$, ICML'26)} \citep{feng2026criticalkv} (output-perturbation-constrained cross-head eviction weighted by downstream output-projection norms $\norm{v_i W_O^{(h)}}_2$); and
+(13) \textbf{\textsc{GRKV} ($8.0\times$, EMNLP'26)} \citep{peng2026grkv} (closed-form global Woodbury ridge-regression reconstruction of evicted KV states onto \textsc{CriticalKV} span carriers).
+For \duontk{}, we fix $\rret = 0.35$, chunk size $\approx 384$--$512$ tokens, streaming rank $r_s = 6$, and default $\Topk$ routing $k=4$ across all tasks without per-dataset tuning, evaluating three streaming shrinkage regimes under strictly matched $8.0\times$ memory: unshrunk hybrid ($\gamma_h=1$), task-agnostic \emph{closed-form holdout Wiener shrinkage} ($\gamma_h^*$ via \eqref{eq:wiener_holdout}), and hard sparse-shrunk ($\gamma_h=0$), alongside orthogonal mechanism ablations and a decode-time routing sweep $k \in \{2, 4, 8, 16, 32\}$. Complete backbone specifications, baseline equations, production pseudocode, byte-exact memory ledgers, and prompt protocols appear in \Cref{app:baselines_backbones,app:algorithms,app:exp_details}.

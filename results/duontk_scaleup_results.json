@@ -1,0 +1,1782 @@
+{
+  "gpu": "Tesla T4",
+  "vram_gb": 15.64,
+  "models": {
+    "Qwen2.5-7B-Instruct": {
+      "model_id": "Qwen/Qwen2.5-7B-Instruct",
+      "sanity_check": {
+        "top1_agreement_pct": 100.0,
+        "mean_logit_diff": 0.0068
+      },
+      "longbench": {
+        "qasper": {
+          "metric": "F1",
+          "n_docs": 16,
+          "avg_tokens": 4520,
+          "results": {
+            "Full KV (1.0x)": {
+              "score": 42.6,
+              "avg_compression": 1.0,
+              "avg_active_slots": 4520.1
+            },
+            "Static NTK (EMNLP'25, 8x)": {
+              "score": 6.25,
+              "avg_compression": 28.07,
+              "avg_active_slots": 96.0
+            },
+            "StreamingLLM (8.0x)": {
+              "score": 17.28,
+              "avg_compression": 8.0,
+              "avg_active_slots": 564.9
+            },
+            "MeanPool KV (8.0x)": {
+              "score": 12.5,
+              "avg_compression": 8.0,
+              "avg_active_slots": 564.9
+            },
+            "Offline SnapKV (8.0x)": {
+              "score": 19.96,
+              "avg_compression": 8.0,
+              "avg_active_slots": 564.9
+            },
+            "Offline PyramidKV (8.0x)": {
+              "score": 17.99,
+              "avg_compression": 8.0,
+              "avg_active_slots": 564.9
+            },
+            "Duo-NTK (8.0x, Ours)": {
+              "score": 10.64,
+              "avg_compression": 8.02,
+              "avg_active_slots": 137.4
+            },
+            "Duo-NTK (8.0x, Shrunk)": {
+              "score": 18.79,
+              "avg_compression": 8.02,
+              "avg_active_slots": 137.4
+            },
+            "Duo-NTK (5.0x, Ours)": {
+              "score": 23.08,
+              "avg_compression": 5.01,
+              "avg_active_slots": 362.1
+            },
+            "Ablation: Duo-NTK w/o Streaming NTK (8.0x)": {
+              "score": 18.79,
+              "avg_compression": 8.02,
+              "avg_active_slots": 137.4
+            },
+            "Ablation: Uniform All-Head NTK (8.0x)": {
+              "score": 12.5,
+              "avg_compression": 8.08,
+              "avg_active_slots": 100.6
+            },
+            "H2O (8.0x)": {
+              "score": 25.45,
+              "avg_compression": 8.0,
+              "avg_active_slots": 575.0
+            },
+            "CaM (8.0x)": {
+              "score": 19.63,
+              "avg_compression": 8.0,
+              "avg_active_slots": 575.0
+            },
+            "Ada-KV (8.0x)": {
+              "score": 15.85,
+              "avg_compression": 8.0,
+              "avg_active_slots": 575.0
+            },
+            "DuoAttention (8.0x)": {
+              "score": 21.63,
+              "avg_compression": 8.0,
+              "avg_active_slots": 575.0
+            },
+            "CapKV (ICML'26, 8.0x)": {
+              "score": 17.3,
+              "avg_compression": 8.0,
+              "avg_active_slots": 575.0
+            },
+            "CriticalKV (ICML'26, 8.0x)": {
+              "score": 17.3,
+              "avg_compression": 8.0,
+              "avg_active_slots": 575.0
+            },
+            "GRKV (EMNLP'26, 8.0x)": {
+              "score": 17.82,
+              "avg_compression": 8.0,
+              "avg_active_slots": 575.0
+            }
+          }
+        },
+        "multifieldqa_en": {
+          "metric": "F1",
+          "n_docs": 16,
+          "avg_tokens": 4370,
+          "results": {
+            "Full KV (1.0x)": {
+              "score": 50.62,
+              "avg_compression": 1.0,
+              "avg_active_slots": 4370.6
+            },
+            "Static NTK (EMNLP'25, 8x)": {
+              "score": 24.36,
+              "avg_compression": 27.15,
+              "avg_active_slots": 96.0
+            },
+            "StreamingLLM (8.0x)": {
+              "score": 25.18,
+              "avg_compression": 8.0,
+              "avg_active_slots": 546.4
+            },
+            "MeanPool KV (8.0x)": {
+              "score": 21.36,
+              "avg_compression": 8.0,
+              "avg_active_slots": 546.4
+            },
+            "Offline SnapKV (8.0x)": {
+              "score": 26.81,
+              "avg_compression": 8.0,
+              "avg_active_slots": 546.4
+            },
+            "Offline PyramidKV (8.0x)": {
+              "score": 25.96,
+              "avg_compression": 8.0,
+              "avg_active_slots": 546.4
+            },
+            "Duo-NTK (8.0x, Ours)": {
+              "score": 28.47,
+              "avg_compression": 8.02,
+              "avg_active_slots": 135.8
+            },
+            "Duo-NTK (8.0x, Shrunk)": {
+              "score": 32.64,
+              "avg_compression": 8.02,
+              "avg_active_slots": 135.8
+            },
+            "Duo-NTK (5.0x, Ours)": {
+              "score": 33.05,
+              "avg_compression": 5.01,
+              "avg_active_slots": 359.9
+            },
+            "Ablation: Duo-NTK w/o Streaming NTK (8.0x)": {
+              "score": 32.64,
+              "avg_compression": 8.02,
+              "avg_active_slots": 135.8
+            },
+            "Ablation: Uniform All-Head NTK (8.0x)": {
+              "score": 25.25,
+              "avg_compression": 8.11,
+              "avg_active_slots": 99.6
+            },
+            "H2O (8.0x)": {
+              "score": 29.72,
+              "avg_compression": 8.0,
+              "avg_active_slots": 561.6
+            },
+            "CaM (8.0x)": {
+              "score": 27.76,
+              "avg_compression": 8.0,
+              "avg_active_slots": 561.6
+            },
+            "Ada-KV (8.0x)": {
+              "score": 32.24,
+              "avg_compression": 8.0,
+              "avg_active_slots": 561.6
+            },
+            "DuoAttention (8.0x)": {
+              "score": 36.01,
+              "avg_compression": 8.0,
+              "avg_active_slots": 561.6
+            },
+            "CapKV (ICML'26, 8.0x)": {
+              "score": 28.8,
+              "avg_compression": 8.0,
+              "avg_active_slots": 561.6
+            },
+            "CriticalKV (ICML'26, 8.0x)": {
+              "score": 26.14,
+              "avg_compression": 8.0,
+              "avg_active_slots": 561.6
+            },
+            "GRKV (EMNLP'26, 8.0x)": {
+              "score": 24.26,
+              "avg_compression": 8.0,
+              "avg_active_slots": 561.6
+            }
+          }
+        },
+        "hotpotqa": {
+          "metric": "F1",
+          "n_docs": 16,
+          "avg_tokens": 5870,
+          "results": {
+            "Full KV (1.0x)": {
+              "score": 54.17,
+              "avg_compression": 1.0,
+              "avg_active_slots": 5870.4
+            },
+            "Static NTK (EMNLP'25, 8x)": {
+              "score": 25.38,
+              "avg_compression": 36.46,
+              "avg_active_slots": 96.0
+            },
+            "StreamingLLM (8.0x)": {
+              "score": 37.5,
+              "avg_compression": 8.0,
+              "avg_active_slots": 733.8
+            },
+            "MeanPool KV (8.0x)": {
+              "score": 32.76,
+              "avg_compression": 8.0,
+              "avg_active_slots": 733.8
+            },
+            "Offline SnapKV (8.0x)": {
+              "score": 25.0,
+              "avg_compression": 8.0,
+              "avg_active_slots": 733.8
+            },
+            "Offline PyramidKV (8.0x)": {
+              "score": 31.25,
+              "avg_compression": 8.0,
+              "avg_active_slots": 733.8
+            },
+            "Duo-NTK (8.0x, Ours)": {
+              "score": 41.67,
+              "avg_compression": 8.01,
+              "avg_active_slots": 141.1
+            },
+            "Duo-NTK (8.0x, Shrunk)": {
+              "score": 54.17,
+              "avg_compression": 8.01,
+              "avg_active_slots": 141.1
+            },
+            "Duo-NTK (5.0x, Ours)": {
+              "score": 56.25,
+              "avg_compression": 5.0,
+              "avg_active_slots": 429.9
+            },
+            "Ablation: Duo-NTK w/o Streaming NTK (8.0x)": {
+              "score": 54.17,
+              "avg_compression": 8.01,
+              "avg_active_slots": 141.1
+            },
+            "Ablation: Uniform All-Head NTK (8.0x)": {
+              "score": 26.06,
+              "avg_compression": 8.14,
+              "avg_active_slots": 101.1
+            },
+            "H2O (8.0x)": {
+              "score": 40.81,
+              "avg_compression": 8.0,
+              "avg_active_slots": 717.4
+            },
+            "CaM (8.0x)": {
+              "score": 40.81,
+              "avg_compression": 8.0,
+              "avg_active_slots": 717.4
+            },
+            "Ada-KV (8.0x)": {
+              "score": 47.23,
+              "avg_compression": 8.0,
+              "avg_active_slots": 717.4
+            },
+            "DuoAttention (8.0x)": {
+              "score": 40.38,
+              "avg_compression": 8.0,
+              "avg_active_slots": 717.5
+            },
+            "CapKV (ICML'26, 8.0x)": {
+              "score": 54.32,
+              "avg_compression": 8.0,
+              "avg_active_slots": 717.4
+            },
+            "CriticalKV (ICML'26, 8.0x)": {
+              "score": 44.58,
+              "avg_compression": 8.0,
+              "avg_active_slots": 717.4
+            },
+            "GRKV (EMNLP'26, 8.0x)": {
+              "score": 44.58,
+              "avg_compression": 8.0,
+              "avg_active_slots": 717.4
+            }
+          }
+        },
+        "2wikimqa": {
+          "metric": "F1",
+          "n_docs": 16,
+          "avg_tokens": 5688,
+          "results": {
+            "Full KV (1.0x)": {
+              "score": 51.26,
+              "avg_compression": 1.0,
+              "avg_active_slots": 5688.5
+            },
+            "Static NTK (EMNLP'25, 8x)": {
+              "score": 16.24,
+              "avg_compression": 35.33,
+              "avg_active_slots": 96.0
+            },
+            "StreamingLLM (8.0x)": {
+              "score": 20.3,
+              "avg_compression": 8.0,
+              "avg_active_slots": 711.1
+            },
+            "MeanPool KV (8.0x)": {
+              "score": 23.61,
+              "avg_compression": 8.0,
+              "avg_active_slots": 711.1
+            },
+            "Offline SnapKV (8.0x)": {
+              "score": 30.94,
+              "avg_compression": 8.0,
+              "avg_active_slots": 711.1
+            },
+            "Offline PyramidKV (8.0x)": {
+              "score": 28.12,
+              "avg_compression": 8.0,
+              "avg_active_slots": 711.1
+            },
+            "Duo-NTK (8.0x, Ours)": {
+              "score": 42.88,
+              "avg_compression": 8.01,
+              "avg_active_slots": 140.0
+            },
+            "Duo-NTK (8.0x, Shrunk)": {
+              "score": 44.62,
+              "avg_compression": 8.01,
+              "avg_active_slots": 140.0
+            },
+            "Duo-NTK (5.0x, Ours)": {
+              "score": 43.92,
+              "avg_compression": 5.01,
+              "avg_active_slots": 415.0
+            },
+            "Ablation: Duo-NTK w/o Streaming NTK (8.0x)": {
+              "score": 44.62,
+              "avg_compression": 8.01,
+              "avg_active_slots": 140.0
+            },
+            "Ablation: Uniform All-Head NTK (8.0x)": {
+              "score": 16.56,
+              "avg_compression": 8.12,
+              "avg_active_slots": 100.2
+            },
+            "H2O (8.0x)": {
+              "score": 25.0,
+              "avg_compression": 8.0,
+              "avg_active_slots": 692.4
+            },
+            "CaM (8.0x)": {
+              "score": 33.64,
+              "avg_compression": 8.0,
+              "avg_active_slots": 692.4
+            },
+            "Ada-KV (8.0x)": {
+              "score": 16.76,
+              "avg_compression": 8.0,
+              "avg_active_slots": 692.4
+            },
+            "DuoAttention (8.0x)": {
+              "score": 38.16,
+              "avg_compression": 8.0,
+              "avg_active_slots": 692.5
+            },
+            "CapKV (ICML'26, 8.0x)": {
+              "score": 16.88,
+              "avg_compression": 8.0,
+              "avg_active_slots": 692.4
+            },
+            "CriticalKV (ICML'26, 8.0x)": {
+              "score": 22.96,
+              "avg_compression": 8.0,
+              "avg_active_slots": 692.4
+            },
+            "GRKV (EMNLP'26, 8.0x)": {
+              "score": 22.96,
+              "avg_compression": 8.0,
+              "avg_active_slots": 692.4
+            }
+          }
+        },
+        "gov_report": {
+          "metric": "ROUGE-L",
+          "n_docs": 16,
+          "avg_tokens": 5859,
+          "results": {
+            "Full KV (1.0x)": {
+              "score": 11.8,
+              "avg_compression": 1.0,
+              "avg_active_slots": 5859.6
+            },
+            "Static NTK (EMNLP'25, 8x)": {
+              "score": 8.9,
+              "avg_compression": 36.39,
+              "avg_active_slots": 96.0
+            },
+            "StreamingLLM (8.0x)": {
+              "score": 9.95,
+              "avg_compression": 8.0,
+              "avg_active_slots": 732.4
+            },
+            "MeanPool KV (8.0x)": {
+              "score": 8.78,
+              "avg_compression": 8.0,
+              "avg_active_slots": 732.4
+            },
+            "Offline SnapKV (8.0x)": {
+              "score": 10.1,
+              "avg_compression": 8.0,
+              "avg_active_slots": 732.4
+            },
+            "Offline PyramidKV (8.0x)": {
+              "score": 10.04,
+              "avg_compression": 8.0,
+              "avg_active_slots": 732.4
+            },
+            "Duo-NTK (8.0x, Ours)": {
+              "score": 11.59,
+              "avg_compression": 8.01,
+              "avg_active_slots": 140.7
+            },
+            "Duo-NTK (8.0x, Shrunk)": {
+              "score": 12.03,
+              "avg_compression": 8.01,
+              "avg_active_slots": 140.7
+            },
+            "Duo-NTK (5.0x, Ours)": {
+              "score": 11.63,
+              "avg_compression": 5.0,
+              "avg_active_slots": 431.8
+            },
+            "Ablation: Duo-NTK w/o Streaming NTK (8.0x)": {
+              "score": 12.03,
+              "avg_compression": 8.01,
+              "avg_active_slots": 140.7
+            },
+            "Ablation: Uniform All-Head NTK (8.0x)": {
+              "score": 10.41,
+              "avg_compression": 8.15,
+              "avg_active_slots": 101.1
+            },
+            "H2O (8.0x)": {
+              "score": 9.01,
+              "avg_compression": 8.0,
+              "avg_active_slots": 761.9
+            },
+            "CaM (8.0x)": {
+              "score": 8.62,
+              "avg_compression": 8.0,
+              "avg_active_slots": 761.9
+            },
+            "Ada-KV (8.0x)": {
+              "score": 8.18,
+              "avg_compression": 8.0,
+              "avg_active_slots": 761.9
+            },
+            "DuoAttention (8.0x)": {
+              "score": 9.02,
+              "avg_compression": 8.0,
+              "avg_active_slots": 762.0
+            },
+            "CapKV (ICML'26, 8.0x)": {
+              "score": 8.15,
+              "avg_compression": 8.0,
+              "avg_active_slots": 761.9
+            },
+            "CriticalKV (ICML'26, 8.0x)": {
+              "score": 8.61,
+              "avg_compression": 8.0,
+              "avg_active_slots": 761.9
+            },
+            "GRKV (EMNLP'26, 8.0x)": {
+              "score": 8.08,
+              "avg_compression": 8.0,
+              "avg_active_slots": 761.9
+            }
+          }
+        }
+      },
+      "ruler": {
+        "4K": {
+          "compile_sec_8x": 3.2589,
+          "results": {
+            "Full KV (1.0x)": {
+              "s_niah": 100.0,
+              "mk_niah": 70.0,
+              "overall": 85.0,
+              "compression": 1.0,
+              "active_slots": 3962.7
+            },
+            "Static NTK (EMNLP'25)": {
+              "s_niah": 0.0,
+              "mk_niah": 0.0,
+              "overall": 0.0,
+              "compression": 24.61,
+              "active_slots": 96.0
+            },
+            "StreamingLLM (8.0x)": {
+              "s_niah": 20.0,
+              "mk_niah": 0.0,
+              "overall": 10.0,
+              "compression": 8.0,
+              "active_slots": 495.4
+            },
+            "Offline SnapKV (8.0x)": {
+              "s_niah": 0.0,
+              "mk_niah": 0.0,
+              "overall": 0.0,
+              "compression": 8.0,
+              "active_slots": 495.4
+            },
+            "Offline PyramidKV (8.0x)": {
+              "s_niah": 0.0,
+              "mk_niah": 0.0,
+              "overall": 0.0,
+              "compression": 8.0,
+              "active_slots": 495.4
+            },
+            "Duo-NTK (8.0x, Hybrid)": {
+              "s_niah": 0.0,
+              "mk_niah": 10.0,
+              "overall": 5.0,
+              "compression": 8.04,
+              "active_slots": 136.6
+            },
+            "Duo-NTK (8.0x, Shrunk)": {
+              "s_niah": 0.0,
+              "mk_niah": 20.0,
+              "overall": 10.0,
+              "compression": 8.04,
+              "active_slots": 136.6
+            },
+            "Duo-NTK (5.0x, Ours)": {
+              "s_niah": 60.0,
+              "mk_niah": 10.0,
+              "overall": 35.0,
+              "compression": 5.01,
+              "active_slots": 356.8
+            },
+            "H2O (8.0x)": {
+              "s_niah": 0.0,
+              "mk_niah": 0.0,
+              "overall": 0.0,
+              "compression": 8.0,
+              "active_slots": 495.4
+            },
+            "CaM (8.0x)": {
+              "s_niah": 0.0,
+              "mk_niah": 0.0,
+              "overall": 0.0,
+              "compression": 8.0,
+              "active_slots": 495.4
+            },
+            "Ada-KV (8.0x)": {
+              "s_niah": 0.0,
+              "mk_niah": 0.0,
+              "overall": 0.0,
+              "compression": 8.0,
+              "active_slots": 495.4
+            },
+            "DuoAttention (8.0x)": {
+              "s_niah": 80.0,
+              "mk_niah": 0.0,
+              "overall": 40.0,
+              "compression": 8.0,
+              "active_slots": 495.5
+            },
+            "CapKV (ICML'26, 8.0x)": {
+              "s_niah": 0.0,
+              "mk_niah": 0.0,
+              "overall": 0.0,
+              "compression": 8.0,
+              "active_slots": 495.4
+            },
+            "CriticalKV (ICML'26, 8.0x)": {
+              "s_niah": 0.0,
+              "mk_niah": 0.0,
+              "overall": 0.0,
+              "compression": 8.0,
+              "active_slots": 495.4
+            },
+            "GRKV (EMNLP'26, 8.0x)": {
+              "s_niah": 0.0,
+              "mk_niah": 0.0,
+              "overall": 0.0,
+              "compression": 8.0,
+              "active_slots": 495.4
+            }
+          }
+        },
+        "8K": {
+          "compile_sec_8x": 6.4248,
+          "results": {
+            "Full KV (1.0x)": {
+              "s_niah": 100.0,
+              "mk_niah": 80.0,
+              "overall": 90.0,
+              "compression": 1.0,
+              "active_slots": 8058.9
+            },
+            "Static NTK (EMNLP'25)": {
+              "s_niah": 0.0,
+              "mk_niah": 0.0,
+              "overall": 0.0,
+              "compression": 50.05,
+              "active_slots": 96.0
+            },
+            "StreamingLLM (8.0x)": {
+              "s_niah": 20.0,
+              "mk_niah": 10.0,
+              "overall": 15.0,
+              "compression": 8.0,
+              "active_slots": 1007.4
+            },
+            "Offline SnapKV (8.0x)": {
+              "s_niah": 0.0,
+              "mk_niah": 0.0,
+              "overall": 0.0,
+              "compression": 8.0,
+              "active_slots": 1007.4
+            },
+            "Offline PyramidKV (8.0x)": {
+              "s_niah": 0.0,
+              "mk_niah": 0.0,
+              "overall": 0.0,
+              "compression": 8.0,
+              "active_slots": 1007.4
+            },
+            "Duo-NTK (8.0x, Hybrid)": {
+              "s_niah": 0.0,
+              "mk_niah": 20.0,
+              "overall": 10.0,
+              "compression": 8.03,
+              "active_slots": 139.9
+            },
+            "Duo-NTK (8.0x, Shrunk)": {
+              "s_niah": 0.0,
+              "mk_niah": 10.0,
+              "overall": 5.0,
+              "compression": 8.03,
+              "active_slots": 139.9
+            },
+            "Duo-NTK (5.0x, Ours)": {
+              "s_niah": 40.0,
+              "mk_niah": 40.0,
+              "overall": 40.0,
+              "compression": 5.01,
+              "active_slots": 380.1
+            },
+            "H2O (8.0x)": {
+              "s_niah": 0.0,
+              "mk_niah": 0.0,
+              "overall": 0.0,
+              "compression": 8.0,
+              "active_slots": 1007.4
+            },
+            "CaM (8.0x)": {
+              "s_niah": 0.0,
+              "mk_niah": 0.0,
+              "overall": 0.0,
+              "compression": 8.0,
+              "active_slots": 1007.4
+            },
+            "Ada-KV (8.0x)": {
+              "s_niah": 0.0,
+              "mk_niah": 0.0,
+              "overall": 0.0,
+              "compression": 8.0,
+              "active_slots": 1007.4
+            },
+            "DuoAttention (8.0x)": {
+              "s_niah": 100.0,
+              "mk_niah": 50.0,
+              "overall": 75.0,
+              "compression": 8.0,
+              "active_slots": 1007.3
+            },
+            "CapKV (ICML'26, 8.0x)": {
+              "s_niah": 60.0,
+              "mk_niah": 10.0,
+              "overall": 35.0,
+              "compression": 8.0,
+              "active_slots": 1007.4
+            },
+            "CriticalKV (ICML'26, 8.0x)": {
+              "s_niah": 0.0,
+              "mk_niah": 0.0,
+              "overall": 0.0,
+              "compression": 8.0,
+              "active_slots": 1007.4
+            },
+            "GRKV (EMNLP'26, 8.0x)": {
+              "s_niah": 0.0,
+              "mk_niah": 0.0,
+              "overall": 0.0,
+              "compression": 8.0,
+              "active_slots": 1007.4
+            }
+          }
+        },
+        "16K": {
+          "compile_sec_8x": 10.3579,
+          "results": {
+            "Full KV (1.0x)": {
+              "s_niah": 100.0,
+              "mk_niah": 80.0,
+              "overall": 90.0,
+              "compression": 1.0,
+              "active_slots": 16248.1
+            },
+            "Static NTK (EMNLP'25)": {
+              "s_niah": 0.0,
+              "mk_niah": 0.0,
+              "overall": 0.0,
+              "compression": 100.92,
+              "active_slots": 96.0
+            },
+            "StreamingLLM (8.0x)": {
+              "s_niah": 20.0,
+              "mk_niah": 10.0,
+              "overall": 15.0,
+              "compression": 8.0,
+              "active_slots": 2031.1
+            },
+            "Offline SnapKV (8.0x)": {
+              "s_niah": 0.0,
+              "mk_niah": 0.0,
+              "overall": 0.0,
+              "compression": 8.0,
+              "active_slots": 2031.1
+            },
+            "Offline PyramidKV (8.0x)": {
+              "s_niah": 0.0,
+              "mk_niah": 0.0,
+              "overall": 0.0,
+              "compression": 8.0,
+              "active_slots": 2031.1
+            },
+            "Duo-NTK (8.0x, Hybrid)": {
+              "s_niah": 20.0,
+              "mk_niah": 20.0,
+              "overall": 20.0,
+              "compression": 8.03,
+              "active_slots": 178.5
+            },
+            "Duo-NTK (8.0x, Shrunk)": {
+              "s_niah": 40.0,
+              "mk_niah": 10.0,
+              "overall": 25.0,
+              "compression": 8.03,
+              "active_slots": 178.5
+            },
+            "Duo-NTK (5.0x, Ours)": {
+              "s_niah": 60.0,
+              "mk_niah": 40.0,
+              "overall": 50.0,
+              "compression": 5.01,
+              "active_slots": 492.9
+            },
+            "H2O (8.0x)": {
+              "s_niah": 20.0,
+              "mk_niah": 0.0,
+              "overall": 10.0,
+              "compression": 8.0,
+              "active_slots": 2031.1
+            },
+            "CaM (8.0x)": {
+              "s_niah": 20.0,
+              "mk_niah": 0.0,
+              "overall": 10.0,
+              "compression": 8.0,
+              "active_slots": 2031.1
+            },
+            "Ada-KV (8.0x)": {
+              "s_niah": 20.0,
+              "mk_niah": 0.0,
+              "overall": 10.0,
+              "compression": 8.0,
+              "active_slots": 2031.1
+            },
+            "DuoAttention (8.0x)": {
+              "s_niah": 100.0,
+              "mk_niah": 50.0,
+              "overall": 75.0,
+              "compression": 8.0,
+              "active_slots": 2031.1
+            },
+            "CapKV (ICML'26, 8.0x)": {
+              "s_niah": 80.0,
+              "mk_niah": 60.0,
+              "overall": 70.0,
+              "compression": 8.0,
+              "active_slots": 2031.1
+            },
+            "CriticalKV (ICML'26, 8.0x)": {
+              "s_niah": 0.0,
+              "mk_niah": 10.0,
+              "overall": 5.0,
+              "compression": 8.0,
+              "active_slots": 2031.1
+            },
+            "GRKV (EMNLP'26, 8.0x)": {
+              "s_niah": 0.0,
+              "mk_niah": 10.0,
+              "overall": 5.0,
+              "compression": 8.0,
+              "active_slots": 2031.1
+            }
+          }
+        }
+      },
+      "timing": {
+        "head_profile_sec": 1.67
+      },
+      "top_retrieval_heads": [
+        [
+          22,
+          0,
+          0.4324
+        ],
+        [
+          14,
+          0,
+          0.3847
+        ],
+        [
+          19,
+          2,
+          0.3523
+        ],
+        [
+          16,
+          1,
+          0.3471
+        ],
+        [
+          8,
+          3,
+          0.3308
+        ],
+        [
+          17,
+          2,
+          0.302
+        ],
+        [
+          16,
+          0,
+          0.2861
+        ],
+        [
+          16,
+          2,
+          0.2822
+        ],
+        [
+          22,
+          3,
+          0.2713
+        ],
+        [
+          15,
+          2,
+          0.2581
+        ],
+        [
+          23,
+          1,
+          0.2343
+        ],
+        [
+          14,
+          1,
+          0.2267
+        ],
+        [
+          4,
+          1,
+          0.2125
+        ],
+        [
+          17,
+          1,
+          0.2084
+        ],
+        [
+          22,
+          1,
+          0.2019
+        ],
+        [
+          19,
+          3,
+          0.1864
+        ]
+      ]
+    },
+    "Llama-3.1-8B-Instruct": {
+      "model_id": "unsloth/Meta-Llama-3.1-8B-Instruct",
+      "sanity_check": {
+        "top1_agreement_pct": 100.0,
+        "mean_logit_diff": 0.0052
+      },
+      "longbench": {
+        "qasper": {
+          "metric": "F1",
+          "n_docs": 16,
+          "avg_tokens": 4526,
+          "results": {
+            "Full KV (1.0x)": {
+              "score": 53.58,
+              "avg_compression": 1.0,
+              "avg_active_slots": 4526.4
+            },
+            "Static NTK (EMNLP'25, 8x)": {
+              "score": 7.07,
+              "avg_compression": 28.11,
+              "avg_active_slots": 96.0
+            },
+            "StreamingLLM (8.0x)": {
+              "score": 27.18,
+              "avg_compression": 8.0,
+              "avg_active_slots": 565.7
+            },
+            "MeanPool KV (8.0x)": {
+              "score": 6.25,
+              "avg_compression": 8.0,
+              "avg_active_slots": 565.7
+            },
+            "Offline SnapKV (8.0x)": {
+              "score": 24.63,
+              "avg_compression": 8.0,
+              "avg_active_slots": 565.7
+            },
+            "Offline PyramidKV (8.0x)": {
+              "score": 27.04,
+              "avg_compression": 8.0,
+              "avg_active_slots": 565.7
+            },
+            "Duo-NTK (8.0x, Ours)": {
+              "score": 36.85,
+              "avg_compression": 8.03,
+              "avg_active_slots": 139.0
+            },
+            "Duo-NTK (8.0x, Shrunk)": {
+              "score": 43.46,
+              "avg_compression": 8.03,
+              "avg_active_slots": 139.0
+            },
+            "Duo-NTK (5.0x, Ours)": {
+              "score": 49.92,
+              "avg_compression": 5.01,
+              "avg_active_slots": 349.1
+            },
+            "H2O (8.0x)": {
+              "score": 24.94,
+              "avg_compression": 8.0,
+              "avg_active_slots": 565.7
+            },
+            "CaM (8.0x)": {
+              "score": 32.18,
+              "avg_compression": 8.0,
+              "avg_active_slots": 565.7
+            },
+            "Ada-KV (8.0x)": {
+              "score": 26.5,
+              "avg_compression": 8.0,
+              "avg_active_slots": 565.7
+            },
+            "DuoAttention (8.0x)": {
+              "score": 35.03,
+              "avg_compression": 8.0,
+              "avg_active_slots": 565.7
+            },
+            "CapKV (ICML'26, 8.0x)": {
+              "score": 27.85,
+              "avg_compression": 8.0,
+              "avg_active_slots": 565.7
+            },
+            "CriticalKV (ICML'26, 8.0x)": {
+              "score": 27.18,
+              "avg_compression": 8.0,
+              "avg_active_slots": 565.7
+            },
+            "GRKV (EMNLP'26, 8.0x)": {
+              "score": 27.47,
+              "avg_compression": 8.0,
+              "avg_active_slots": 565.7
+            }
+          }
+        },
+        "multifieldqa_en": {
+          "metric": "F1",
+          "n_docs": 16,
+          "avg_tokens": 4422,
+          "results": {
+            "Full KV (1.0x)": {
+              "score": 48.77,
+              "avg_compression": 1.0,
+              "avg_active_slots": 4422.1
+            },
+            "Static NTK (EMNLP'25, 8x)": {
+              "score": 20.91,
+              "avg_compression": 27.47,
+              "avg_active_slots": 96.0
+            },
+            "StreamingLLM (8.0x)": {
+              "score": 28.89,
+              "avg_compression": 8.0,
+              "avg_active_slots": 552.6
+            },
+            "MeanPool KV (8.0x)": {
+              "score": 23.63,
+              "avg_compression": 8.0,
+              "avg_active_slots": 552.6
+            },
+            "Offline SnapKV (8.0x)": {
+              "score": 31.52,
+              "avg_compression": 8.0,
+              "avg_active_slots": 552.6
+            },
+            "Offline PyramidKV (8.0x)": {
+              "score": 30.26,
+              "avg_compression": 8.0,
+              "avg_active_slots": 552.6
+            },
+            "Duo-NTK (8.0x, Ours)": {
+              "score": 37.3,
+              "avg_compression": 8.03,
+              "avg_active_slots": 135.8
+            },
+            "Duo-NTK (8.0x, Shrunk)": {
+              "score": 33.77,
+              "avg_compression": 8.03,
+              "avg_active_slots": 135.8
+            },
+            "Duo-NTK (5.0x, Ours)": {
+              "score": 37.82,
+              "avg_compression": 5.01,
+              "avg_active_slots": 358.8
+            },
+            "H2O (8.0x)": {
+              "score": 38.74,
+              "avg_compression": 8.0,
+              "avg_active_slots": 552.6
+            },
+            "CaM (8.0x)": {
+              "score": 31.87,
+              "avg_compression": 8.0,
+              "avg_active_slots": 552.6
+            },
+            "Ada-KV (8.0x)": {
+              "score": 25.63,
+              "avg_compression": 8.0,
+              "avg_active_slots": 552.6
+            },
+            "DuoAttention (8.0x)": {
+              "score": 32.62,
+              "avg_compression": 8.0,
+              "avg_active_slots": 552.6
+            },
+            "CapKV (ICML'26, 8.0x)": {
+              "score": 27.01,
+              "avg_compression": 8.0,
+              "avg_active_slots": 552.6
+            },
+            "CriticalKV (ICML'26, 8.0x)": {
+              "score": 28.89,
+              "avg_compression": 8.0,
+              "avg_active_slots": 552.6
+            },
+            "GRKV (EMNLP'26, 8.0x)": {
+              "score": 28.89,
+              "avg_compression": 8.0,
+              "avg_active_slots": 552.6
+            }
+          }
+        },
+        "hotpotqa": {
+          "metric": "F1",
+          "n_docs": 16,
+          "avg_tokens": 5703,
+          "results": {
+            "Full KV (1.0x)": {
+              "score": 55.03,
+              "avg_compression": 1.0,
+              "avg_active_slots": 5703.9
+            },
+            "Static NTK (EMNLP'25, 8x)": {
+              "score": 1.85,
+              "avg_compression": 35.43,
+              "avg_active_slots": 96.0
+            },
+            "StreamingLLM (8.0x)": {
+              "score": 35.62,
+              "avg_compression": 8.0,
+              "avg_active_slots": 712.8
+            },
+            "MeanPool KV (8.0x)": {
+              "score": 25.17,
+              "avg_compression": 8.0,
+              "avg_active_slots": 712.8
+            },
+            "Offline SnapKV (8.0x)": {
+              "score": 47.27,
+              "avg_compression": 8.0,
+              "avg_active_slots": 712.8
+            },
+            "Offline PyramidKV (8.0x)": {
+              "score": 47.22,
+              "avg_compression": 8.0,
+              "avg_active_slots": 712.8
+            },
+            "Duo-NTK (8.0x, Ours)": {
+              "score": 31.82,
+              "avg_compression": 8.03,
+              "avg_active_slots": 140.7
+            },
+            "Duo-NTK (8.0x, Shrunk)": {
+              "score": 36.09,
+              "avg_compression": 8.03,
+              "avg_active_slots": 140.7
+            },
+            "Duo-NTK (5.0x, Ours)": {
+              "score": 45.2,
+              "avg_compression": 5.01,
+              "avg_active_slots": 424.8
+            },
+            "H2O (8.0x)": {
+              "score": 47.77,
+              "avg_compression": 8.0,
+              "avg_active_slots": 712.8
+            },
+            "CaM (8.0x)": {
+              "score": 41.67,
+              "avg_compression": 8.0,
+              "avg_active_slots": 712.8
+            },
+            "Ada-KV (8.0x)": {
+              "score": 41.05,
+              "avg_compression": 8.0,
+              "avg_active_slots": 712.8
+            },
+            "DuoAttention (8.0x)": {
+              "score": 28.99,
+              "avg_compression": 8.0,
+              "avg_active_slots": 712.8
+            },
+            "CapKV (ICML'26, 8.0x)": {
+              "score": 35.9,
+              "avg_compression": 8.0,
+              "avg_active_slots": 712.8
+            },
+            "CriticalKV (ICML'26, 8.0x)": {
+              "score": 42.88,
+              "avg_compression": 8.0,
+              "avg_active_slots": 712.8
+            },
+            "GRKV (EMNLP'26, 8.0x)": {
+              "score": 42.88,
+              "avg_compression": 8.0,
+              "avg_active_slots": 712.8
+            }
+          }
+        },
+        "2wikimqa": {
+          "metric": "F1",
+          "n_docs": 16,
+          "avg_tokens": 5456,
+          "results": {
+            "Full KV (1.0x)": {
+              "score": 57.22,
+              "avg_compression": 1.0,
+              "avg_active_slots": 5456.4
+            },
+            "Static NTK (EMNLP'25, 8x)": {
+              "score": 11.19,
+              "avg_compression": 33.89,
+              "avg_active_slots": 96.0
+            },
+            "StreamingLLM (8.0x)": {
+              "score": 20.98,
+              "avg_compression": 8.0,
+              "avg_active_slots": 681.9
+            },
+            "MeanPool KV (8.0x)": {
+              "score": 9.39,
+              "avg_compression": 8.0,
+              "avg_active_slots": 681.9
+            },
+            "Offline SnapKV (8.0x)": {
+              "score": 33.73,
+              "avg_compression": 8.0,
+              "avg_active_slots": 681.9
+            },
+            "Offline PyramidKV (8.0x)": {
+              "score": 30.76,
+              "avg_compression": 8.0,
+              "avg_active_slots": 681.9
+            },
+            "Duo-NTK (8.0x, Ours)": {
+              "score": 30.78,
+              "avg_compression": 8.03,
+              "avg_active_slots": 140.1
+            },
+            "Duo-NTK (8.0x, Shrunk)": {
+              "score": 52.39,
+              "avg_compression": 8.03,
+              "avg_active_slots": 140.1
+            },
+            "Duo-NTK (5.0x, Ours)": {
+              "score": 54.98,
+              "avg_compression": 5.01,
+              "avg_active_slots": 411.7
+            },
+            "H2O (8.0x)": {
+              "score": 44.77,
+              "avg_compression": 8.0,
+              "avg_active_slots": 681.9
+            },
+            "CaM (8.0x)": {
+              "score": 30.93,
+              "avg_compression": 8.0,
+              "avg_active_slots": 681.9
+            },
+            "Ada-KV (8.0x)": {
+              "score": 32.37,
+              "avg_compression": 8.0,
+              "avg_active_slots": 681.9
+            },
+            "DuoAttention (8.0x)": {
+              "score": 25.61,
+              "avg_compression": 8.0,
+              "avg_active_slots": 681.9
+            },
+            "CapKV (ICML'26, 8.0x)": {
+              "score": 34.87,
+              "avg_compression": 8.0,
+              "avg_active_slots": 681.9
+            },
+            "CriticalKV (ICML'26, 8.0x)": {
+              "score": 32.56,
+              "avg_compression": 8.0,
+              "avg_active_slots": 681.9
+            },
+            "GRKV (EMNLP'26, 8.0x)": {
+              "score": 30.92,
+              "avg_compression": 8.0,
+              "avg_active_slots": 681.9
+            }
+          }
+        },
+        "gov_report": {
+          "metric": "ROUGE-L",
+          "n_docs": 16,
+          "avg_tokens": 6091,
+          "results": {
+            "Full KV (1.0x)": {
+              "score": 9.52,
+              "avg_compression": 1.0,
+              "avg_active_slots": 6091.4
+            },
+            "Static NTK (EMNLP'25, 8x)": {
+              "score": 6.32,
+              "avg_compression": 37.83,
+              "avg_active_slots": 96.0
+            },
+            "StreamingLLM (8.0x)": {
+              "score": 8.28,
+              "avg_compression": 8.0,
+              "avg_active_slots": 761.2
+            },
+            "MeanPool KV (8.0x)": {
+              "score": 6.75,
+              "avg_compression": 8.0,
+              "avg_active_slots": 761.2
+            },
+            "Offline SnapKV (8.0x)": {
+              "score": 8.43,
+              "avg_compression": 8.0,
+              "avg_active_slots": 761.2
+            },
+            "Offline PyramidKV (8.0x)": {
+              "score": 8.49,
+              "avg_compression": 8.0,
+              "avg_active_slots": 761.2
+            },
+            "Duo-NTK (8.0x, Ours)": {
+              "score": 9.51,
+              "avg_compression": 8.03,
+              "avg_active_slots": 141.8
+            },
+            "Duo-NTK (8.0x, Shrunk)": {
+              "score": 9.24,
+              "avg_compression": 8.03,
+              "avg_active_slots": 141.8
+            },
+            "Duo-NTK (5.0x, Ours)": {
+              "score": 9.69,
+              "avg_compression": 5.01,
+              "avg_active_slots": 448.1
+            },
+            "H2O (8.0x)": {
+              "score": 9.05,
+              "avg_compression": 8.0,
+              "avg_active_slots": 761.2
+            },
+            "CaM (8.0x)": {
+              "score": 9.1,
+              "avg_compression": 8.0,
+              "avg_active_slots": 761.2
+            },
+            "Ada-KV (8.0x)": {
+              "score": 8.5,
+              "avg_compression": 8.0,
+              "avg_active_slots": 761.2
+            },
+            "DuoAttention (8.0x)": {
+              "score": 9.47,
+              "avg_compression": 8.0,
+              "avg_active_slots": 761.1
+            },
+            "CapKV (ICML'26, 8.0x)": {
+              "score": 8.58,
+              "avg_compression": 8.0,
+              "avg_active_slots": 761.2
+            },
+            "CriticalKV (ICML'26, 8.0x)": {
+              "score": 8.28,
+              "avg_compression": 8.0,
+              "avg_active_slots": 761.2
+            },
+            "GRKV (EMNLP'26, 8.0x)": {
+              "score": 8.67,
+              "avg_compression": 8.0,
+              "avg_active_slots": 761.2
+            }
+          }
+        }
+      },
+      "ruler": {
+        "4K": {
+          "compile_sec_8x": 7.2831,
+          "results": {
+            "Full KV (1.0x)": {
+              "s_niah": 100.0,
+              "mk_niah": 100.0,
+              "overall": 100.0,
+              "compression": 1.0,
+              "active_slots": 3956.7
+            },
+            "Static NTK (EMNLP'25)": {
+              "s_niah": 0.0,
+              "mk_niah": 0.0,
+              "overall": 0.0,
+              "compression": 24.58,
+              "active_slots": 96.0
+            },
+            "StreamingLLM (8.0x)": {
+              "s_niah": 20.0,
+              "mk_niah": 0.0,
+              "overall": 10.0,
+              "compression": 8.0,
+              "active_slots": 494.5
+            },
+            "Offline SnapKV (8.0x)": {
+              "s_niah": 20.0,
+              "mk_niah": 0.0,
+              "overall": 10.0,
+              "compression": 8.0,
+              "active_slots": 494.5
+            },
+            "Offline PyramidKV (8.0x)": {
+              "s_niah": 0.0,
+              "mk_niah": 0.0,
+              "overall": 0.0,
+              "compression": 8.0,
+              "active_slots": 494.5
+            },
+            "Duo-NTK (8.0x, Hybrid)": {
+              "s_niah": 60.0,
+              "mk_niah": 20.0,
+              "overall": 40.0,
+              "compression": 8.03,
+              "active_slots": 136.6
+            },
+            "Duo-NTK (8.0x, Shrunk)": {
+              "s_niah": 60.0,
+              "mk_niah": 20.0,
+              "overall": 40.0,
+              "compression": 8.03,
+              "active_slots": 136.6
+            },
+            "Duo-NTK (5.0x, Ours)": {
+              "s_niah": 80.0,
+              "mk_niah": 40.0,
+              "overall": 60.0,
+              "compression": 5.01,
+              "active_slots": 356.5
+            },
+            "H2O (8.0x)": {
+              "s_niah": 0.0,
+              "mk_niah": 0.0,
+              "overall": 0.0,
+              "compression": 8.0,
+              "active_slots": 494.5
+            },
+            "CaM (8.0x)": {
+              "s_niah": 0.0,
+              "mk_niah": 0.0,
+              "overall": 0.0,
+              "compression": 8.0,
+              "active_slots": 494.5
+            },
+            "Ada-KV (8.0x)": {
+              "s_niah": 20.0,
+              "mk_niah": 0.0,
+              "overall": 10.0,
+              "compression": 8.0,
+              "active_slots": 494.5
+            },
+            "DuoAttention (8.0x)": {
+              "s_niah": 80.0,
+              "mk_niah": 0.0,
+              "overall": 40.0,
+              "compression": 8.0,
+              "active_slots": 494.5
+            },
+            "CapKV (ICML'26, 8.0x)": {
+              "s_niah": 60.0,
+              "mk_niah": 0.0,
+              "overall": 30.0,
+              "compression": 8.0,
+              "active_slots": 494.5
+            },
+            "CriticalKV (ICML'26, 8.0x)": {
+              "s_niah": 0.0,
+              "mk_niah": 0.0,
+              "overall": 0.0,
+              "compression": 8.0,
+              "active_slots": 494.5
+            },
+            "GRKV (EMNLP'26, 8.0x)": {
+              "s_niah": 0.0,
+              "mk_niah": 0.0,
+              "overall": 0.0,
+              "compression": 8.0,
+              "active_slots": 494.5
+            }
+          }
+        },
+        "8K": {
+          "compile_sec_8x": 14.5473,
+          "results": {
+            "Full KV (1.0x)": {
+              "s_niah": 100.0,
+              "mk_niah": 100.0,
+              "overall": 100.0,
+              "compression": 1.0,
+              "active_slots": 8052.8
+            },
+            "Static NTK (EMNLP'25)": {
+              "s_niah": 0.0,
+              "mk_niah": 0.0,
+              "overall": 0.0,
+              "compression": 50.02,
+              "active_slots": 96.0
+            },
+            "StreamingLLM (8.0x)": {
+              "s_niah": 20.0,
+              "mk_niah": 0.0,
+              "overall": 10.0,
+              "compression": 8.0,
+              "active_slots": 1006.4
+            },
+            "Offline SnapKV (8.0x)": {
+              "s_niah": 40.0,
+              "mk_niah": 0.0,
+              "overall": 20.0,
+              "compression": 8.0,
+              "active_slots": 1006.4
+            },
+            "Offline PyramidKV (8.0x)": {
+              "s_niah": 20.0,
+              "mk_niah": 0.0,
+              "overall": 10.0,
+              "compression": 8.0,
+              "active_slots": 1006.4
+            },
+            "Duo-NTK (8.0x, Hybrid)": {
+              "s_niah": 40.0,
+              "mk_niah": 40.0,
+              "overall": 40.0,
+              "compression": 8.02,
+              "active_slots": 143.6
+            },
+            "Duo-NTK (8.0x, Shrunk)": {
+              "s_niah": 40.0,
+              "mk_niah": 0.0,
+              "overall": 20.0,
+              "compression": 8.02,
+              "active_slots": 143.6
+            },
+            "Duo-NTK (5.0x, Ours)": {
+              "s_niah": 60.0,
+              "mk_niah": 70.0,
+              "overall": 65.0,
+              "compression": 5.01,
+              "active_slots": 383.0
+            },
+            "H2O (8.0x)": {
+              "s_niah": 0.0,
+              "mk_niah": 0.0,
+              "overall": 0.0,
+              "compression": 8.0,
+              "active_slots": 1006.4
+            },
+            "CaM (8.0x)": {
+              "s_niah": 0.0,
+              "mk_niah": 0.0,
+              "overall": 0.0,
+              "compression": 8.0,
+              "active_slots": 1006.4
+            },
+            "Ada-KV (8.0x)": {
+              "s_niah": 60.0,
+              "mk_niah": 0.0,
+              "overall": 30.0,
+              "compression": 8.0,
+              "active_slots": 1006.4
+            },
+            "DuoAttention (8.0x)": {
+              "s_niah": 100.0,
+              "mk_niah": 90.0,
+              "overall": 95.0,
+              "compression": 8.0,
+              "active_slots": 1006.3
+            },
+            "CapKV (ICML'26, 8.0x)": {
+              "s_niah": 80.0,
+              "mk_niah": 20.0,
+              "overall": 50.0,
+              "compression": 8.0,
+              "active_slots": 1006.4
+            },
+            "CriticalKV (ICML'26, 8.0x)": {
+              "s_niah": 40.0,
+              "mk_niah": 0.0,
+              "overall": 20.0,
+              "compression": 8.0,
+              "active_slots": 1006.4
+            },
+            "GRKV (EMNLP'26, 8.0x)": {
+              "s_niah": 40.0,
+              "mk_niah": 0.0,
+              "overall": 20.0,
+              "compression": 8.0,
+              "active_slots": 1006.4
+            }
+          }
+        },
+        "16K": {
+          "compile_sec_8x": 23.5257,
+          "results": {
+            "Full KV (1.0x)": {
+              "s_niah": 100.0,
+              "mk_niah": 100.0,
+              "overall": 100.0,
+              "compression": 1.0,
+              "active_slots": 16241.5
+            },
+            "Static NTK (EMNLP'25)": {
+              "s_niah": 0.0,
+              "mk_niah": 0.0,
+              "overall": 0.0,
+              "compression": 100.88,
+              "active_slots": 96.0
+            },
+            "StreamingLLM (8.0x)": {
+              "s_niah": 20.0,
+              "mk_niah": 0.0,
+              "overall": 10.0,
+              "compression": 8.0,
+              "active_slots": 2030.1
+            },
+            "Offline SnapKV (8.0x)": {
+              "s_niah": 20.0,
+              "mk_niah": 0.0,
+              "overall": 10.0,
+              "compression": 8.0,
+              "active_slots": 2030.1
+            },
+            "Offline PyramidKV (8.0x)": {
+              "s_niah": 60.0,
+              "mk_niah": 10.0,
+              "overall": 35.0,
+              "compression": 8.0,
+              "active_slots": 2030.1
+            },
+            "Duo-NTK (8.0x, Hybrid)": {
+              "s_niah": 80.0,
+              "mk_niah": 60.0,
+              "overall": 70.0,
+              "compression": 8.02,
+              "active_slots": 172.1
+            },
+            "Duo-NTK (8.0x, Shrunk)": {
+              "s_niah": 80.0,
+              "mk_niah": 40.0,
+              "overall": 60.0,
+              "compression": 8.02,
+              "active_slots": 172.1
+            },
+            "Duo-NTK (5.0x, Ours)": {
+              "s_niah": 100.0,
+              "mk_niah": 50.0,
+              "overall": 75.0,
+              "compression": 5.0,
+              "active_slots": 487.2
+            },
+            "H2O (8.0x)": {
+              "s_niah": 0.0,
+              "mk_niah": 0.0,
+              "overall": 0.0,
+              "compression": 8.0,
+              "active_slots": 2030.1
+            },
+            "CaM (8.0x)": {
+              "s_niah": 0.0,
+              "mk_niah": 0.0,
+              "overall": 0.0,
+              "compression": 8.0,
+              "active_slots": 2030.1
+            },
+            "Ada-KV (8.0x)": {
+              "s_niah": 20.0,
+              "mk_niah": 0.0,
+              "overall": 10.0,
+              "compression": 8.0,
+              "active_slots": 2030.1
+            },
+            "DuoAttention (8.0x)": {
+              "s_niah": 100.0,
+              "mk_niah": 100.0,
+              "overall": 100.0,
+              "compression": 8.0,
+              "active_slots": 2030.1
+            },
+            "CapKV (ICML'26, 8.0x)": {
+              "s_niah": 80.0,
+              "mk_niah": 80.0,
+              "overall": 80.0,
+              "compression": 8.0,
+              "active_slots": 2030.1
+            },
+            "CriticalKV (ICML'26, 8.0x)": {
+              "s_niah": 40.0,
+              "mk_niah": 0.0,
+              "overall": 20.0,
+              "compression": 8.0,
+              "active_slots": 2030.1
+            },
+            "GRKV (EMNLP'26, 8.0x)": {
+              "s_niah": 40.0,
+              "mk_niah": 0.0,
+              "overall": 20.0,
+              "compression": 8.0,
+              "active_slots": 2030.1
+            }
+          }
+        }
+      },
+      "timing": {
+        "head_profile_sec": 1.836,
+        "avg_duontk_compile_sec": 10.2442
+      },
+      "top_retrieval_heads": [
+        [
+          5,
+          2,
+          0.3827
+        ],
+        [
+          15,
+          7,
+          0.3448
+        ],
+        [
+          10,
+          3,
+          0.3364
+        ],
+        [
+          14,
+          4,
+          0.3269
+        ],
+        [
+          27,
+          1,
+          0.3259
+        ],
+        [
+          8,
+          0,
+          0.2952
+        ],
+        [
+          8,
+          2,
+          0.2891
+        ],
+        [
+          2,
+          5,
+          0.2885
+        ],
+        [
+          15,
+          0,
+          0.2693
+        ],
+        [
+          16,
+          0,
+          0.2528
+        ],
+        [
+          10,
+          0,
+          0.2407
+        ],
+        [
+          19,
+          3,
+          0.2376
+        ],
+        [
+          13,
+          4,
+          0.237
+        ],
+        [
+          24,
+          6,
+          0.212
+        ],
+        [
+          6,
+          7,
+          0.1995
+        ],
+        [
+          11,
+          1,
+          0.1963
+        ]
+      ]
+    }
+  },
+  "completed": true,
+  "extra_baselines_completed": true,
+  "baselines_2026_completed": true
+}

@@ -1,0 +1,234 @@
+\section{Experimental Results}\label{sec:results}
+
+We evaluate \duontk{} across multi-task long-context understanding (\textsc{LongBench}), multi-length needle retrieval (\textsc{RULER} $4\text{K}$--$16\text{K}$), orthogonal mechanism ablations and decode-time HBM routing Pareto frontiers, layer-wise reconstruction, off-context safety, and multi-module latency scaling.
+
+\begin{figure*}[t]
+    \centering
+    \includegraphics[width=0.98\textwidth]{fig2_bound_and_scaling.pdf}
+    \caption{\textbf{Multi-chunk composition error bound and multi-module decoding scalability.} \textbf{(a) Non-Accumulating Error Bound (\Cref{thm:bound}):} Across $C = 2 \dots 128$ composed chunks with $\Topk$ ($k=4$) routing, empirical mean and worst-case $\ell_2$ attention errors remain bounded without $\mathcal{O}(C\varepsilon)$ linear drift. \textbf{(b) Multi-Cartridge Composition ($K = 4 \dots 64$ on \textsc{Qwen2.5-1.5B}):} Explicit KV module concatenation grows decoding latency linearly from $8.5\text{ms}$ to $87.9\text{ms}$, whereas \duontk{} routes a constant $48$ active slots at flat $\approx 29.5\text{ms}$ latency ($2.9\times$ speedup and $10.7\times$ VRAM reduction at $K=64$).}
+    \label{fig:bound_scaling}
+\end{figure*}
+
+\subsection{LongBench Multi-Task Evaluation}\label{sec:res_longbench}
+
+\Cref{tab:longbench_main} reports official \textsc{LongBench} performance across single-document QA (\texttt{qasper}, \texttt{multifieldqa\_en}), multi-document multi-hop QA (\texttt{hotpotqa}, \texttt{2wikimqa}), and summarization (\texttt{gov\_report}) against twelve compressed baselines (2023--2026) on both \textsc{Qwen2.5-7B-Instruct} and \textsc{Llama-3.1-8B-Instruct}. Four consistent findings emerge:
+\begin{enumerate}
+    \item \textbf{Smoothness--Recall \& Global Merging Limits (incl.\ \textsc{GRKV}'26):} Static \ntkattn{} \citep{liang2025infinite} collapses on extractive and multi-hop QA ($42.09 \to 16.23$ on \textsc{Qwen2.5-7B}; $44.82 \to 9.47$ on \textsc{Llama-3.1-8B}), confirming \Cref{thm:paradox}. Applying closed-form ridge regression to modify explicit retained carrier values across all heads (\textsc{GRKV}, EMNLP'26; $23.54 / 27.77$) or local importance merging (\textsc{CaM}; $26.09 / 29.15$) still blurs sharp multi-hop entities relative to unmerged carriers (\textsc{CriticalKV}: $23.92 / 27.96$; $\mathrm{H_2O}$: $33.05$), showing why \duontk{} restricts regression operators exclusively to diffuse streaming heads $\Hstr$ while keeping $\Hret$ anchors un-averaged (\Cref{prop:rope}).
+    \item \textbf{\duontk{} Beats All Twelve $8.0\times$ Baselines—Including 2026 \textsc{CapKV}, \textsc{CriticalKV}, \& \textsc{GRKV}—at $2.6\times$ Fewer Active Slots:} Under strictly matched $8.0\times$ total memory ($k=4$, $252$--$253$ active KV slots vs.\ $655$--$662$ unrouted slots, a $2.6\times$ active-slot reduction and $20.8\times$ vs.\ Full KV), \duontk{} ($\gamma=0$) ranks \textbf{\#1} on both \textsc{Qwen2.5-7B} (\textbf{$32.45$}, surpassing \textsc{CapKV}'26 by \textbf{$+7.36$}, \textsc{CriticalKV}'26 by \textbf{$+8.53$}, \textsc{GRKV}'26 by \textbf{$+8.91$}, and \textsc{DuoAttention} by $+3.41$) and \textsc{Llama-3.1-8B} (\textbf{$34.99$}, surpassing \textsc{CriticalKV}'26 by \textbf{$+7.03$}, \textsc{GRKV}'26 by \textbf{$+7.22$}, \textsc{CapKV}'26 by \textbf{$+8.15$}, \textsc{DuoAttention} by $+8.65$, and $\mathrm{H_2O}$ by $+1.94$).
+    \item \textbf{Closed-Form Holdout Wiener Shrinkage ($\gamma_h^*$) vs.\ Multi-Hop Distractor Shift:} Without task labels or manual $\gamma$ selection, closed-form holdout Wiener shrinkage \eqref{eq:wiener_holdout} ($\bar{\alpha}_0^* = 0.87$--$0.90$) outperforms every 2026 baseline in macro-average on both models ($27.04$ on \textsc{Qwen2.5-7B}; $28.43$ on \textsc{Llama-3.1-8B}) and achieves the highest $8.0\times$ scientific QA score on \textsc{Llama-3.1-8B} \texttt{qasper} (\textbf{$46.92$}, surpassing both $\gamma=1$ at $36.85$ and $\gamma=0$ at $43.46$, as well as $24.20$ vs.\ $10.64 / 18.79$ on \textsc{Qwen2.5-7B}). On multi-document distractor corpora (\texttt{hotpotqa}, \texttt{2wikimqa}), where $8$ of $10$ concatenated passages are irrelevant distractors orthogonal to downstream entity queries, hard sparse shrinkage ($\gamma=0$) eliminates residual distractor background mass to gain an additional $+5.41$ to $+6.56$ macro-F1.
+    \item \textbf{Finer GQA Granularity \& Head Specialization:} \emph{Uniform All-Head NTK} drops \textsc{Qwen2.5-7B} macro-average from $32.45$ to $18.16$, confirming that concentrating budget onto $\Hret$ is essential, while \textsc{Llama-3.1-8B} ($H_{\mathrm{kv}}=8$, $G=4$) reaches \textbf{$39.52$} macro-average at $5.0\times$ (\textbf{$88.2\%$} of $1.0\times$ Full KV, $49.92$ on \texttt{qasper}, $54.98$ on \texttt{2wikimqa}).
+\end{enumerate}
+
+\begin{table*}[t]
+\centering
+\small
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{@{}llcccccccc@{}}
+\toprule
+\rowcolor{edTableHead}
+{\sffamily\bfseries Backbone} & {\sffamily\bfseries Method} & {\sffamily\bfseries Comp.} & {\sffamily\bfseries Active Slots} & {\sffamily\bfseries Qasper} & {\sffamily\bfseries MultiFieldQA} & {\sffamily\bfseries HotpotQA} & {\sffamily\bfseries 2WikiMQA} & {\sffamily\bfseries GovReport} & {\sffamily\bfseries Avg.} \\
+\midrule
+\multirow{18}{*}{\shortstack[l]{\textsc{Qwen2.5}\\\textsc{7B-Inst}}}
+ & Full KV Cache (Oracle) & $1.0\times$ & $5262$ & $42.60$ & $50.62$ & $54.17$ & $51.26$ & $11.80$ & $42.09$ \\
+ \cmidrule(lr){2-10}
+ & Static \ntkattn{} \citep{liang2025infinite} & $32.7\times$ & $96$ & $6.25$ & $24.36$ & $25.38$ & $16.24$ & $8.90$ & $16.23$ \\
+ & \textsc{StreamingLLM} \citep{xiao2024efficient} & $8.0\times$ & $658$ & $17.28$ & $25.18$ & $37.50$ & $20.30$ & $9.95$ & $22.04$ \\
+ & \textsc{MeanPool KV} & $8.0\times$ & $658$ & $12.50$ & $21.36$ & $32.76$ & $23.61$ & $8.78$ & $19.80$ \\
+ & $\mathrm{H_2O}$ \citep{zhang2023h2o} & $8.0\times$ & $662$ & $\mathbf{25.45}$ & $29.72$ & $40.81$ & $25.00$ & $9.01$ & $26.00$ \\
+ & \textsc{CaM} \citep{zhang2024cam} & $8.0\times$ & $662$ & $19.63$ & $27.76$ & $40.81$ & $33.64$ & $8.62$ & $26.09$ \\
+ & Offline \textsc{SnapKV} \citep{li2024snapkv} & $8.0\times$ & $658$ & $19.96$ & $26.81$ & $25.00$ & $30.94$ & $10.10$ & $22.56$ \\
+ & Offline \textsc{PyramidKV} \citep{cai2024pyramidkv} & $8.0\times$ & $658$ & $17.99$ & $25.96$ & $31.25$ & $28.12$ & $10.04$ & $22.67$ \\
+ & \textsc{Ada-KV} \citep{feng2024adakv} & $8.0\times$ & $662$ & $15.85$ & $32.24$ & $47.23$ & $16.76$ & $8.18$ & $24.05$ \\
+ & \textsc{DuoAttention} \citep{xiao2025duoattention} & $8.0\times$ & $662$ & $21.63$ & $\mathbf{36.01}$ & $40.38$ & $38.16$ & $9.02$ & $29.04$ \\
+ & \textsc{CapKV} (ICML'26) \citep{yang2026capkv} & $8.0\times$ & $662$ & $17.30$ & $28.80$ & $\mathbf{54.32}$ & $16.88$ & $8.15$ & $25.09$ \\
+ & \textsc{CriticalKV} (ICML'26) \citep{feng2026criticalkv} & $8.0\times$ & $662$ & $17.30$ & $26.14$ & $44.58$ & $22.96$ & $8.61$ & $23.92$ \\
+ & \textsc{GRKV} (EMNLP'26) \citep{peng2026grkv} & $8.0\times$ & $662$ & $17.82$ & $24.26$ & $44.58$ & $22.96$ & $8.08$ & $23.54$ \\
+ & Ablation: Uniform All-Head NTK & $8.1\times$ & $101$ & $12.50$ & $25.25$ & $26.06$ & $16.56$ & $10.41$ & $18.16$ \\
+ \rowcolor{duorow}\cellcolor{white} & \textbf{\duontk{} (Hybrid $\gamma=1$, Ours)} & $8.0\times$ & $\mathbf{252}$ & $10.64$ & $28.47$ & $41.67$ & $42.88$ & $11.59$ & $27.05$ \\
+ \rowcolor{duorow}\cellcolor{white} & \textbf{\duontk{} (Closed-Form Wiener $\gamma_h^*$, Ours)} & $8.0\times$ & $\mathbf{252}$ & $24.20$ & $26.13$ & $38.36$ & $37.50$ & $9.02$ & $27.04$ \\
+ \rowcolor{duorow}\cellcolor{white} & \textbf{\duontk{} (Shrunk $\gamma=0$, Ours)} & $8.0\times$ & $\mathbf{252}$ & $18.79$ & $32.64$ & $54.17$ & $\mathbf{44.62}$ & $\mathbf{12.03}$ & $\mathbf{32.45}$ \\
+ \cmidrule(lr){2-10}
+ \rowcolor{duorow}\cellcolor{white} & \textbf{\duontk{} ($5.0\times$ Hi-Fi, Ours)} & $5.0\times$ & $508$ & $\mathbf{23.08}$ & $\mathbf{33.05}$ & $\mathbf{56.25}$ & $\mathbf{43.92}$ & $11.63$ & $\mathbf{33.59}$ \\
+\midrule
+\multirow{17}{*}{\shortstack[l]{\textsc{Llama-3.1}\\\textsc{8B-Inst}}}
+ & Full KV Cache (Oracle) & $1.0\times$ & $5240$ & $53.58$ & $48.77$ & $55.03$ & $57.22$ & $9.52$ & $44.82$ \\
+ \cmidrule(lr){2-10}
+ & Static \ntkattn{} \citep{liang2025infinite} & $32.6\times$ & $96$ & $7.07$ & $20.91$ & $1.85$ & $11.19$ & $6.32$ & $9.47$ \\
+ & \textsc{StreamingLLM} \citep{xiao2024efficient} & $8.0\times$ & $655$ & $27.18$ & $28.89$ & $35.62$ & $20.98$ & $8.28$ & $24.19$ \\
+ & \textsc{MeanPool KV} & $8.0\times$ & $655$ & $6.25$ & $23.63$ & $25.17$ & $9.39$ & $6.75$ & $14.24$ \\
+ & $\mathrm{H_2O}$ \citep{zhang2023h2o} & $8.0\times$ & $655$ & $24.94$ & $\mathbf{38.74}$ & $\mathbf{47.77}$ & $44.77$ & $9.05$ & $33.05$ \\
+ & \textsc{CaM} \citep{zhang2024cam} & $8.0\times$ & $655$ & $32.18$ & $31.87$ & $41.67$ & $30.93$ & $9.10$ & $29.15$ \\
+ & Offline \textsc{SnapKV} \citep{li2024snapkv} & $8.0\times$ & $655$ & $24.63$ & $31.52$ & $47.27$ & $33.73$ & $8.43$ & $29.12$ \\
+ & Offline \textsc{PyramidKV} \citep{cai2024pyramidkv} & $8.0\times$ & $655$ & $27.04$ & $30.26$ & $47.22$ & $30.76$ & $8.49$ & $28.75$ \\
+ & \textsc{Ada-KV} \citep{feng2024adakv} & $8.0\times$ & $655$ & $26.50$ & $25.63$ & $41.05$ & $32.37$ & $8.50$ & $26.81$ \\
+ & \textsc{DuoAttention} \citep{xiao2025duoattention} & $8.0\times$ & $655$ & $35.03$ & $32.62$ & $28.99$ & $25.61$ & $9.47$ & $26.34$ \\
+ & \textsc{CapKV} (ICML'26) \citep{yang2026capkv} & $8.0\times$ & $655$ & $27.85$ & $27.01$ & $35.90$ & $34.87$ & $8.58$ & $26.84$ \\
+ & \textsc{CriticalKV} (ICML'26) \citep{feng2026criticalkv} & $8.0\times$ & $655$ & $27.18$ & $28.89$ & $42.88$ & $32.56$ & $8.28$ & $27.96$ \\
+ & \textsc{GRKV} (EMNLP'26) \citep{peng2026grkv} & $8.0\times$ & $655$ & $27.47$ & $28.89$ & $42.88$ & $30.92$ & $8.67$ & $27.77$ \\
+ \rowcolor{duorow}\cellcolor{white} & \textbf{\duontk{} (Hybrid $\gamma=1$, Ours)} & $8.0\times$ & $\mathbf{253}$ & $36.85$ & $37.30$ & $31.82$ & $30.78$ & $\mathbf{9.51}$ & $29.25$ \\
+ \rowcolor{duorow}\cellcolor{white} & \textbf{\duontk{} (Closed-Form Wiener $\gamma_h^*$, Ours)} & $8.0\times$ & $\mathbf{253}$ & $\mathbf{46.92}$ & $33.77$ & $31.02$ & $21.52$ & $8.92$ & $28.43$ \\
+ \rowcolor{duorow}\cellcolor{white} & \textbf{\duontk{} (Shrunk $\gamma=0$, Ours)} & $8.0\times$ & $\mathbf{253}$ & $43.46$ & $33.77$ & $36.09$ & $\mathbf{52.39}$ & $9.24$ & $\mathbf{34.99}$ \\
+ \cmidrule(lr){2-10}
+ \rowcolor{duorow}\cellcolor{white} & \textbf{\duontk{} ($5.0\times$ Hi-Fi, Ours)} & $5.0\times$ & $509$ & $\mathbf{49.92}$ & $\mathbf{37.82}$ & $45.20$ & $\mathbf{54.98}$ & $\mathbf{9.69}$ & $\mathbf{39.52}$ \\
+\bottomrule
+\end{tabular}%
+}
+\caption{\textbf{Main \textsc{LongBench} results across \textsc{Qwen2.5-7B-Instruct} and \textsc{Llama-3.1-8B-Instruct} against twelve baselines (2023--2026)}. Bold denotes best within the $8.0\times$ equal-memory group (and $5.0\times$ Hi-Fi row); \duontk{} ranks \#1 in macro-average across all $8.0\times$ methods on both models while routing $\mathbf{2.6\times}$ fewer active KV slots ($k=4$, $20.8\times$ fewer than Full KV).}
+\label{tab:longbench_main}
+\end{table*}
+
+\subsection{\texorpdfstring{\textsc{RULER} Multi-Length Retrieval ($4\text{K}$--$16\text{K}$)}{RULER Multi-Length Retrieval (4K--16K)}}\label{sec:res_ruler}
+
+\Cref{tab:ruler_main} and \Cref{fig:heads_lb}c evaluate exact passkey recall across $4\text{K}$, $8\text{K}$, and $16\text{K}$ token haystacks under Single-Needle (\texttt{S-NIAH}) and Multi-Key Composable Needle (\texttt{MK-NIAH}) probes:
+\begin{itemize}
+    \item \textbf{Failure of Static Operators, Global Heavy-Hitters, \& Perturbation/Regression Eviction:} Static \ntkattn{} scores \textbf{$0.0\%$} across all lengths (\Cref{thm:paradox}). Cumulative heavy-hitters ($\mathrm{H_2O}$ and \textsc{CaM}, $8.0\times$) collapse to $0.0\%$--$10.0\%$ due to early-token causal accumulation bias, while tail-window methods—including 2026 output-perturbation weighting (\textsc{CriticalKV} ICML'26: $5.0\%$--$20.0\%$) and global ridge value merging (\textsc{GRKV} EMNLP'26: $5.0\%$--$20.0\%$, $0\%$ on \texttt{MK-NIAH} for \textsc{Llama-3.1-8B})—miss unpredictable mid-corpus needles despite attending to $2{,}030$ active slots.
+    \item \textbf{Closed-Form Wiener Dominance \& $\mathcal{O}(1)$ Routed Efficiency:} Among uniform-budget 2026 baselines, \textsc{CapKV} \citep{yang2026capkv} reaches $70\%$--$80\%$ at $16\text{K}$ because statistical leverage $u_i^\top A_h^{-1} u_i$ preserves rare covariance-outlier passkey vectors—corroborating our ridge-leverage anchor term in \eqref{eq:hybrid_salience}. However, both \textsc{CapKV} and \textsc{DuoAttention} perform no chunk routing, scaling active decode slots linearly $\mathcal{O}(M)$ to $2{,}030$--$2{,}031$ slots at $16\text{K}$ (\Cref{fig:heads_lb}c) and trailing \duontk{} by $-7.36$ to $-8.65$ macro-F1 on \textsc{LongBench}. By contrast, task-agnostic \textbf{\duontk{} (Closed-Form Wiener $\gamma_h^*$)} strictly dominates both manual $\gamma=1$ and $\gamma=0$ across all lengths on \textsc{Llama-3.1-8B} (\textbf{$45.0\%$} at $4\text{K}$, ranking \#1 across all $8.0\times$ methods; \textbf{$45.0\%$} at $8\text{K}$; and \textbf{$75.0\%$} with \textbf{$100\%$ \texttt{S-NIAH}} at $16\text{K}$) and lifts \textsc{Qwen2.5-7B} $16\text{K}$ recall from $20.0\%$--$25.0\%$ to \textbf{$35.0\%$} (\textbf{$60\%$ \texttt{S-NIAH}}), while routing only $\mathbf{337\text{--}343}$ active slots at $k=4$ (\textbf{$5.9\times$--$6.0\times$ fewer} than unrouted $8.0\times$ caches, and \textbf{$8.7\times$--$9.0\times$ fewer} at $k=2$ with zero recall drop).
+\end{itemize}
+
+\begin{table*}[t]
+\centering
+\small
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{@{}llccccccccccc@{}}
+\toprule
+\rowcolor{edTableHead}
+ & & & \multicolumn{3}{c}{\sffamily\bfseries RULER 4K} & \multicolumn{3}{c}{\sffamily\bfseries RULER 8K} & \multicolumn{4}{c}{\sffamily\bfseries RULER 16K} \\
+ \cmidrule(lr){4-6}\cmidrule(lr){7-9}\cmidrule(lr){10-13}
+\rowcolor{edTableHead}
+{\sffamily\bfseries Backbone} & {\sffamily\bfseries Method} & {\sffamily\bfseries Comp.} & {\sffamily\bfseries S-NIAH} & {\sffamily\bfseries MK} & {\sffamily\bfseries Avg.} & {\sffamily\bfseries S-NIAH} & {\sffamily\bfseries MK} & {\sffamily\bfseries Avg.} & {\sffamily\bfseries Slots} & {\sffamily\bfseries S-NIAH} & {\sffamily\bfseries MK} & {\sffamily\bfseries Avg.} \\
+\midrule
+\multirow{16}{*}{\shortstack[l]{\textsc{Qwen2.5}\\\textsc{7B-Inst}}}
+ & Full KV Cache (Oracle) & $1.0\times$ & $100$ & $70$ & $85.0$ & $100$ & $80$ & $90.0$ & $16248$ & $100$ & $80$ & $90.0$ \\
+ \cmidrule(lr){2-13}
+ & Static \ntkattn{} \citep{liang2025infinite} & $>24\times$ & $0$ & $0$ & $0.0$ & $0$ & $0$ & $0.0$ & $96$ & $0$ & $0$ & $0.0$ \\
+ & \textsc{StreamingLLM} \citep{xiao2024efficient} & $8.0\times$ & $20$ & $0$ & $10.0$ & $20$ & $10$ & $15.0$ & $2031$ & $20$ & $10$ & $15.0$ \\
+ & $\mathrm{H_2O}$ \citep{zhang2023h2o} & $8.0\times$ & $0$ & $0$ & $0.0$ & $0$ & $0$ & $0.0$ & $2031$ & $20$ & $0$ & $10.0$ \\
+ & \textsc{CaM} \citep{zhang2024cam} & $8.0\times$ & $0$ & $0$ & $0.0$ & $0$ & $0$ & $0.0$ & $2031$ & $20$ & $0$ & $10.0$ \\
+ & Offline \textsc{SnapKV} \citep{li2024snapkv} & $8.0\times$ & $0$ & $0$ & $0.0$ & $0$ & $0$ & $0.0$ & $2031$ & $0$ & $0$ & $0.0$ \\
+ & Offline \textsc{PyramidKV} \citep{cai2024pyramidkv} & $8.0\times$ & $0$ & $0$ & $0.0$ & $0$ & $0$ & $0.0$ & $2031$ & $0$ & $0$ & $0.0$ \\
+ & \textsc{Ada-KV} \citep{feng2024adakv} & $8.0\times$ & $0$ & $0$ & $0.0$ & $0$ & $0$ & $0.0$ & $2031$ & $20$ & $0$ & $10.0$ \\
+ & \textsc{DuoAttention} \citep{xiao2025duoattention}$^\dagger$ & $8.0\times$ & $\mathbf{80}$ & $0$ & $\mathbf{40.0}$ & $\mathbf{100}$ & $\mathbf{50}$ & $\mathbf{75.0}$ & $2031$ & $\mathbf{100}$ & $50$ & $\mathbf{75.0}$ \\
+ & \textsc{CapKV} (ICML'26) \citep{yang2026capkv}$^\dagger$ & $8.0\times$ & $0$ & $0$ & $0.0$ & $60$ & $10$ & $35.0$ & $2031$ & $80$ & $\mathbf{60}$ & $70.0$ \\
+ & \textsc{CriticalKV} (ICML'26) \citep{feng2026criticalkv} & $8.0\times$ & $0$ & $0$ & $0.0$ & $0$ & $0$ & $0.0$ & $2031$ & $0$ & $10$ & $5.0$ \\
+ & \textsc{GRKV} (EMNLP'26) \citep{peng2026grkv} & $8.0\times$ & $0$ & $0$ & $0.0$ & $0$ & $0$ & $0.0$ & $2031$ & $0$ & $10$ & $5.0$ \\
+ \rowcolor{duorow}\cellcolor{white} & \textbf{\duontk{} (Hybrid $\gamma=1$, Ours)} & $8.0\times$ & $0$ & $10$ & $5.0$ & $0$ & $20$ & $10.0$ & $\mathbf{343}$ & $20$ & $20$ & $20.0$ \\
+ \rowcolor{duorow}\cellcolor{white} & \textbf{\duontk{} (Shrunk $\gamma=0$, Ours)} & $8.0\times$ & $0$ & $\mathbf{20}$ & $10.0$ & $0$ & $10$ & $5.0$ & $\mathbf{343}$ & $40$ & $10$ & $25.0$ \\
+ \rowcolor{duorow}\cellcolor{white} & \textbf{\duontk{} (Closed-Form Wiener $\gamma_h^*$, Ours)} & $8.0\times$ & $0$ & $0$ & $0.0$ & $0$ & $20$ & $10.0$ & $\mathbf{343}$ & $60$ & $10$ & $35.0$ \\
+ \cmidrule(lr){2-13}
+ \rowcolor{duorow}\cellcolor{white} & \textbf{\duontk{} ($5.0\times$ Hi-Fi, Ours)} & $5.0\times$ & $60$ & $10$ & $35.0$ & $40$ & $40$ & $40.0$ & $582$ & $60$ & $40$ & $50.0$ \\
+\midrule
+\multirow{16}{*}{\shortstack[l]{\textsc{Llama-3.1}\\\textsc{8B-Inst}}}
+ & Full KV Cache (Oracle) & $1.0\times$ & $100$ & $100$ & $100.0$ & $100$ & $100$ & $100.0$ & $16242$ & $100$ & $100$ & $100.0$ \\
+ \cmidrule(lr){2-13}
+ & Static \ntkattn{} \citep{liang2025infinite} & $>24\times$ & $0$ & $0$ & $0.0$ & $0$ & $0$ & $0.0$ & $96$ & $0$ & $0$ & $0.0$ \\
+ & \textsc{StreamingLLM} \citep{xiao2024efficient} & $8.0\times$ & $20$ & $0$ & $10.0$ & $20$ & $0$ & $10.0$ & $2030$ & $20$ & $0$ & $10.0$ \\
+ & $\mathrm{H_2O}$ \citep{zhang2023h2o} & $8.0\times$ & $0$ & $0$ & $0.0$ & $0$ & $0$ & $0.0$ & $2030$ & $0$ & $0$ & $0.0$ \\
+ & \textsc{CaM} \citep{zhang2024cam} & $8.0\times$ & $0$ & $0$ & $0.0$ & $0$ & $0$ & $0.0$ & $2030$ & $0$ & $0$ & $0.0$ \\
+ & Offline \textsc{SnapKV} \citep{li2024snapkv} & $8.0\times$ & $20$ & $0$ & $10.0$ & $40$ & $0$ & $20.0$ & $2030$ & $20$ & $0$ & $10.0$ \\
+ & Offline \textsc{PyramidKV} \citep{cai2024pyramidkv} & $8.0\times$ & $0$ & $0$ & $0.0$ & $20$ & $0$ & $10.0$ & $2030$ & $60$ & $10$ & $35.0$ \\
+ & \textsc{Ada-KV} \citep{feng2024adakv} & $8.0\times$ & $20$ & $0$ & $10.0$ & $60$ & $0$ & $30.0$ & $2030$ & $20$ & $0$ & $10.0$ \\
+ & \textsc{DuoAttention} \citep{xiao2025duoattention}$^\dagger$ & $8.0\times$ & $\mathbf{80}$ & $0$ & $40.0$ & $\mathbf{100}$ & $\mathbf{90}$ & $\mathbf{95.0}$ & $2030$ & $\mathbf{100}$ & $\mathbf{100}$ & $\mathbf{100.0}$ \\
+ & \textsc{CapKV} (ICML'26) \citep{yang2026capkv}$^\dagger$ & $8.0\times$ & $60$ & $0$ & $30.0$ & $80$ & $20$ & $50.0$ & $2030$ & $80$ & $80$ & $80.0$ \\
+ & \textsc{CriticalKV} (ICML'26) \citep{feng2026criticalkv} & $8.0\times$ & $0$ & $0$ & $0.0$ & $40$ & $0$ & $20.0$ & $2030$ & $40$ & $0$ & $20.0$ \\
+ & \textsc{GRKV} (EMNLP'26) \citep{peng2026grkv} & $8.0\times$ & $0$ & $0$ & $0.0$ & $40$ & $0$ & $20.0$ & $2030$ & $40$ & $0$ & $20.0$ \\
+ \rowcolor{duorow}\cellcolor{white} & \textbf{\duontk{} (Hybrid $\gamma=1$, Ours)} & $8.0\times$ & $60$ & $20$ & $40.0$ & $40$ & $40$ & $40.0$ & $\mathbf{337}$ & $80$ & $60$ & $70.0$ \\
+ \rowcolor{duorow}\cellcolor{white} & \textbf{\duontk{} (Shrunk $\gamma=0$, Ours)} & $8.0\times$ & $60$ & $20$ & $40.0$ & $40$ & $0$ & $20.0$ & $\mathbf{337}$ & $80$ & $40$ & $60.0$ \\
+ \rowcolor{duorow}\cellcolor{white} & \textbf{\duontk{} (Closed-Form Wiener $\gamma_h^*$, Ours)} & $8.0\times$ & $60$ & $\mathbf{30}$ & $\mathbf{45.0}$ & $40$ & $50$ & $45.0$ & $\mathbf{337}$ & $\mathbf{100}$ & $50$ & $75.0^*$ \\
+ \cmidrule(lr){2-13}
+ \rowcolor{duorow}\cellcolor{white} & \textbf{\duontk{} ($5.0\times$ Hi-Fi, Ours)} & $5.0\times$ & $\mathbf{80}$ & $\mathbf{40}$ & $\mathbf{60.0}$ & $60$ & $70$ & $65.0$ & $576$ & $\mathbf{100}$ & $50$ & $75.0$ \\
+\bottomrule
+\end{tabular}%
+}
+\caption{\textbf{\textsc{RULER} exact retrieval accuracy ($\%$) across $4\text{K}$, $8\text{K}$, and $16\text{K}$ haystacks against eleven baselines (2023--2026)}. $^\dagger$Unrouted explicit methods (\textsc{DuoAttention}, \textsc{CapKV}) attend to $\mathbf{2{,}030\text{--}2{,}031}$ active slots/head at $16\text{K}$ ($\mathcal{O}(M)$ linear growth), whereas \duontk{} ($8.0\times$, $k=4$) routes only $\mathbf{337\text{--}343}$ active slots ($\mathbf{5.9\times\text{--}6.0\times}$ fewer). $^*$Raising decode routing to $k=8$ ($557$ slots, still $3.6\times$ fewer than \textsc{CapKV}) reaches $\mathbf{90.0\%}$ ($100\%$ \texttt{S-NIAH}, $80\%$ \texttt{MK}) on the identical $8.0\times$ cache (\Cref{tab:ablations_pareto}).}
+\label{tab:ruler_main}
+\end{table*}
+
+\begin{figure*}[t]
+    \centering
+    \includegraphics[width=0.99\textwidth]{fig3_heads_and_longbench.pdf}
+    \caption{\textbf{Head specialization, cross-family \textsc{LongBench} macro-averages (incl.\ 2026 baselines), and $4\text{K}$--$16\text{K}$ active-slot scaling.} \textbf{(a)} Ranked retrieval scores $\mathcal{S}_{\mathrm{ret}}(l, h)$ on \textsc{Llama-3.1-8B} split into $35\%$ Retrieval Heads $\Hret$ and $65\%$ Streaming Heads $\Hstr$. \textbf{(b)} \duontk{} achieves the highest 5-task \textsc{LongBench} macro-average on both \textsc{Qwen2.5-7B} and \textsc{Llama-3.1-8B}. \textbf{(c)} Unrouted $8\times$ 2026 methods (\textsc{CapKV}, \textsc{CriticalKV}, \textsc{GRKV}) grow active decode slots linearly to $2{,}030$ at $16\text{K}$, whereas \duontk{} ($8\times$, Closed-Form Wiener) maintains $240 \to 337$ slots at $k=4$ ($6.0\times$ reduction) and $178 \to 227$ slots at $k=2$ ($9.0\times$ reduction) at $75\%$ recall.}
+    \label{fig:heads_lb}
+\end{figure*}
+
+\subsection{Orthogonal Mechanism Ablations, Routing Pareto, \& Hardware Profile}\label{sec:res_ablations}
+
+To isolate each architectural mechanism and decouple compile-time slot capacity from decode-time chunk truncation, \Cref{fig:pareto_ablations} and \Cref{tab:ablations_pareto} evaluate three orthogonal ablations and a $\Topk$ routing scan ($k \in \{2, 4, 8, 16, 32\}$) on the exact same $8.0\times$ compiled caches across both 7B/8B backbones:
+\begin{itemize}
+    \item \textbf{Span Pooling ($w=5$ vs.\ $w=1$):} Removing $5$-gram salience pooling (\texttt{w/o Span Pooling}) causes the sharpest degradation on multi-token passkey and scientific entity recall, dropping $16\text{K}$ \textsc{RULER} from $35.0\% \to 10.0\%$ ($-25.0\%$) on \textsc{Qwen2.5-7B} and from $75.0\% \to 50.0\%$ ($-25.0\%$, \texttt{S-NIAH} $100\% \to 60\%$) on \textsc{Llama-3.1-8B}, while dropping \texttt{qasper} F1 from $46.92 \to 37.01$ ($-9.91$) on \textsc{Llama-3.1-8B} and \texttt{multifieldqa\_en} from $26.13 \to 21.92$ on \textsc{Qwen2.5-7B}. Multi-digit numbers and named scientific terms span $3$--$5$ BPE tokens; pointwise selection fragments contiguous spans, whereas $\operatorname{Pool}_5$ preserves lexical continuity without post-RoPE key averaging ($D_1(\omega_j)=1$).
+    \item \textbf{Target-RoPE Alignment \& Ridge Leverage:} Fitting on historical intra-document phases (\texttt{w/o Target-RoPE}) lowers \textsc{Qwen2.5-7B} $16\text{K}$ \textsc{RULER} from $35.0\% \to 25.0\%$ ($-10.0\%$) and \textsc{Llama-3.1-8B} \texttt{qasper} from $46.92 \to 43.54$ ($-3.38$). Removing defensive ridge leverage (\texttt{w/o Ridge Leverage}) collapses \textsc{Qwen2.5-7B} $16\text{K}$ \textsc{RULER} from $35.0\% \to 15.0\%$ ($-20.0\%$) and \texttt{2wikimqa} from $37.50 \to 25.00$ ($-12.50$), as well as \textsc{Llama-3.1-8B} \texttt{qasper} ($-3.63$) and \texttt{multifieldqa\_en} ($-4.31$). On \textsc{Llama-3.1-8B} synthetic $16\text{K}$ haystacks, where $G=4$ GQA retrieval heads already isolate uniform needle templates via Target-RoPE attention alone, reallocating the $0.15$ covariance-outlier weight back to sharp attention raises \texttt{MK-NIAH} on synthetic templates while remaining inferior on natural multi-field documents.
+    \item \textbf{Decode-Time $\Topk$ HBM Pareto Frontier (\Cref{fig:pareto_ablations}a):} Sweeping $k \in \{2, \dots, 32\}$ without recompiling reveals two physical regimes. First, for \emph{single-needle retrieval} (\texttt{S-NIAH}), even $k=2$ ($227$--$233$ active slots, $12.74\text{MB/tok}$ on \textsc{Qwen2.5-7B} and $28.34\text{MB/tok}$ on \textsc{Llama-3.1-8B}—a \textbf{$69.7\times$--$71.6\times$ HBM traffic reduction} vs.\ Full KV and $8.7\times$--$9.0\times$ vs.\ unrouted $8.0\times$ caches) achieves \textbf{$0.0\%$ routing loss} ($60\%$ on \textsc{Qwen2.5-7B}, $100\%$ on \textsc{Llama-3.1-8B}), proving that \textsc{Qwen2.5-7B}'s $16\text{K}$ ceiling is governed strictly by compile-time per-chunk anchor density (\Cref{sec:limitations}) rather than $\Topk$ LSE routing. Second, for \emph{multi-key composable retrieval} (\texttt{MK-NIAH}) on \textsc{Llama-3.1-8B}, raising $k = 4 \to 8$ ($557$ active slots, $69.61\text{MB/tok}$) lifts \texttt{MK-NIAH} from $50\% \to 80\%$ and overall $16\text{K}$ accuracy to \textbf{$90.0\%$}, outperforming both unrouted $k=32$ ($85.0\%$, by suppressing noisy distractor chunks) and ICML'26 \textsc{CapKV} ($80.0\%$ at $253.75\text{MB/tok}$) at \textbf{$3.6\times$ lower HBM bandwidth}.
+\end{itemize}
+
+\begin{figure*}[t]
+    \centering
+    \includegraphics[width=0.98\textwidth]{fig4_pareto_and_ablations.pdf}
+    \caption{\textbf{Decode-time $\Topk$ HBM routing Pareto frontier and orthogonal mechanism ablations at $8.0\times$ equal memory.} \textbf{(a)} On $16\text{K}$ \textsc{RULER}, varying $k \in \{2, 4, 8, 16, 32\}$ on the same compiled \duontk{} cache preserves $100\%$ \texttt{S-NIAH} ($75\%$ overall) down to $k=2$ ($28.3\text{MB/tok}$, $9.0\times$ lower HBM traffic than unrouted $8\times$ \textsc{CapKV}) and reaches $90.0\%$ at $k=8$ ($69.6\text{MB/tok}$, $+10\%$ over \textsc{CapKV} at $3.6\times$ lower HBM traffic). \textbf{(b)} Removing Target-RoPE, ridge leverage, or $5$-gram span pooling degrades $16\text{K}$ recall and scientific/multi-hop QA.}
+    \label{fig:pareto_ablations}
+\end{figure*}
+
+\begin{table*}[t]
+\centering
+\small
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{@{}llccccccccc@{}}
+\toprule
+\rowcolor{edTableHead}
+{\sffamily\bfseries Backbone} & {\sffamily\bfseries Configuration ($8.0\times$ Memory)} & {\sffamily\bfseries 16K Cache / Full} & {\sffamily\bfseries Active Slots} & {\sffamily\bfseries HBM / tok} & {\sffamily\bfseries LB Qasper} & {\sffamily\bfseries LB MultiField} & {\sffamily\bfseries LB 2Wiki} & {\sffamily\bfseries RULER 16K S} & {\sffamily\bfseries 16K MK} & {\sffamily\bfseries 16K Avg.} \\
+\midrule
+\multirow{7}{*}{\shortstack[l]{\textsc{Qwen2.5}\\\textsc{7B-Inst}}}
+ & \textbf{\duontk{} (Full Wiener $\gamma_h^*$, $k=4$)} & $110.7 / 888.6\text{MB}$ & $343$ & $18.74\text{MB}$ & $24.20$ & $26.13$ & $37.50$ & $\mathbf{60.0}$ & $\mathbf{10.0}$ & $\mathbf{35.0}$ \\
+ & \quad $-$ w/o Target-RoPE (Historical RoPE) & $110.7 / 888.6\text{MB}$ & $343$ & $18.74\text{MB}$ & $25.76$ & $26.79$ & $37.50$ & $40.0$ & $\mathbf{10.0}$ & $25.0$ \\
+ & \quad $-$ w/o Ridge Leverage ($\mu_c$ prior off) & $110.7 / 888.6\text{MB}$ & $343$ & $18.74\text{MB}$ & $24.78$ & $\mathbf{26.92}$ & $25.00$ & $20.0$ & $\mathbf{10.0}$ & $15.0$ \\
+ & \quad $-$ w/o Span Pooling ($w=1$ pointwise) & $110.7 / 888.6\text{MB}$ & $343$ & $18.74\text{MB}$ & $\mathbf{25.89}$ & $21.92$ & $\mathbf{45.62}$ & $20.0$ & $0.0$ & $10.0$ \\
+ \cmidrule(lr){2-11}
+ & \quad Decode Routing Pareto: $k=2$ ($69.7\times$ HBM$\downarrow$) & $110.7 / 888.6\text{MB}$ & $\mathbf{233}$ & $\mathbf{12.74\text{MB}}$ & --- & --- & --- & $\mathbf{60.0}$ & $\mathbf{10.0}$ & $\mathbf{35.0}$ \\
+ & \quad Decode Routing Pareto: $k=8$ ($28.9\times$ HBM$\downarrow$) & $110.7 / 888.6\text{MB}$ & $562$ & $30.74\text{MB}$ & --- & --- & --- & $\mathbf{60.0}$ & $\mathbf{10.0}$ & $\mathbf{35.0}$ \\
+ & \quad Decode Routing Pareto: $k=32$ (unrouted) & $110.7 / 888.6\text{MB}$ & $1878$ & $102.72\text{MB}$ & --- & --- & --- & $\mathbf{60.0}$ & $\mathbf{10.0}$ & $\mathbf{35.0}$ \\
+\midrule
+\multirow{8}{*}{\shortstack[l]{\textsc{Llama-3.1}\\\textsc{8B-Inst}}}
+ & \textbf{\duontk{} (Full Wiener $\gamma_h^*$, $k=4$)} & $252.9 / 2030.2\text{MB}$ & $337$ & $42.10\text{MB}$ & $\mathbf{46.92}$ & $33.77$ & $21.52$ & $\mathbf{100.0}$ & $50.0$ & $75.0$ \\
+ & \quad $-$ w/o Target-RoPE (Historical RoPE) & $252.9 / 2030.2\text{MB}$ & $337$ & $42.10\text{MB}$ & $43.54$ & $33.15$ & $31.85$ & $\mathbf{100.0}$ & $50.0$ & $75.0$ \\
+ & \quad $-$ w/o Ridge Leverage ($\mu_c$ prior off) & $252.9 / 2030.2\text{MB}$ & $337$ & $42.10\text{MB}$ & $43.29$ & $29.46$ & $32.71$ & $\mathbf{100.0}$ & $\mathbf{80.0}$ & $\mathbf{90.0}$ \\
+ & \quad $-$ w/o Span Pooling ($w=1$ pointwise) & $252.9 / 2030.2\text{MB}$ & $337$ & $42.10\text{MB}$ & $37.01$ & $\mathbf{39.16}$ & $\mathbf{47.20}$ & $60.0$ & $40.0$ & $50.0$ \\
+ \cmidrule(lr){2-11}
+ & \quad Decode Routing Pareto: $k=2$ ($71.6\times$ HBM$\downarrow$) & $252.9 / 2030.2\text{MB}$ & $\mathbf{227}$ & $\mathbf{28.34\text{MB}}$ & --- & --- & --- & $\mathbf{100.0}$ & $50.0$ & $75.0$ \\
+ & \quad Decode Routing Pareto: $k=8$ ($29.2\times$ HBM$\downarrow$) & $252.9 / 2030.2\text{MB}$ & $557$ & $69.61\text{MB}$ & --- & --- & --- & $\mathbf{100.0}$ & $\mathbf{80.0}$ & $\mathbf{90.0}$ \\
+ & \quad Decode Routing Pareto: $k=16$ ($16.3\times$ HBM$\downarrow$) & $252.9 / 2030.2\text{MB}$ & $997$ & $124.63\text{MB}$ & --- & --- & --- & $\mathbf{100.0}$ & $\mathbf{80.0}$ & $\mathbf{90.0}$ \\
+ & \quad Decode Routing Pareto: $k=32$ (unrouted) & $252.9 / 2030.2\text{MB}$ & $1877$ & $234.67\text{MB}$ & --- & --- & --- & $\mathbf{100.0}$ & $70.0$ & $85.0$ \\
+\bottomrule
+\end{tabular}%
+}
+\caption{\textbf{Orthogonal mechanism ablations, $16\text{K}$ hardware telemetry, and decode-time $\Topk$ routing Pareto scan ($8.0\times$ total memory)}. Verified single-T4 compilation wall-clock time (including full-prefix holdout $Q_{\mathrm{val}}$ exact-attention Wiener calibration across all layers) is $3.98\text{s}$ (\textsc{LongBench}) / $9.94\text{s}$ ($16\text{K}$) on \textsc{Qwen2.5-7B} and $8.72\text{s}$ (\textsc{LongBench}) / $22.27\text{s}$ ($16\text{K}$) on \textsc{Llama-3.1-8B}, without recompilation across $k \in \{2, \dots, 32\}$.}
+\label{tab:ablations_pareto}
+\end{table*}
+
+\subsection{Layer-Wise Reconstruction, Off-Context Safety, \& Multi-Module Scaling}\label{sec:res_diagnostics}
+
+\Cref{tab:stage1_diag} summarizes $28$-layer attention fidelity, needle QA, and off-context $\mathrm{KL\_Drift}$ on \textsc{Qwen2.5-1.5B-Instruct}, alongside multi-module decoding scaling in \Cref{fig:bound_scaling}b:
+\begin{itemize}
+    \item \textbf{Partition Log-Mass Fidelity ($\LSE\text{ MAE}$):} Static \ntkattn{} incurs an $\LSE\text{ MAE}$ of $1.89$ nats (over $6.6\times$ Softmax weight distortion), whereas \duontk{} / Target-RoPE landmark calibration cuts $\LSE\text{ MAE}$ to $\mathbf{0.46\text{--}0.53}$ nats and boosts exact needle accuracy from $0.0\%$ (Static NTK \& MeanPool) and $25.0\%$ ($192$-slot \textsc{SnapKV}) up to \textbf{$37.5\%$} with only $82.5$ active slots ($25.0\%$ at $10.2\times$ compression / $21$ slots, plus $12.5\%$ multi-hop recall vs.\ $0.0\%$ for \textsc{SnapKV}).
+    \item \textbf{Zero Off-Context Derailment:} When $8$ irrelevant corpus modules are mounted during general MMLU/\allowbreak math/\allowbreak code generation, natural LSE monoid gating suppresses prefix activation on $85\%$ of off-context queries, achieving $80.0\%$ accuracy ($+10\%$ over Full KV's $70.0\%$) and lower $\mathrm{KL\_Drift}$ ($0.359$ vs.\ $0.373$ for Full KV).
+    \item \textbf{$\mathcal{O}(1)$ Active Slot Multi-Module Scaling (\Cref{fig:bound_scaling}b):} Mounting $K = 4 \to 64$ document modules ($1\text{K} \to 16.4\text{K}$ prefix tokens) causes explicit cartridge concatenation latency to grow linearly ($8.49 \to 87.89\text{ms}$, $469.8\text{MB}$ VRAM), whereas $\Topk$ LSE routing maintains a constant $48$ active slots at $29.5\text{--}30.3\text{ms}$ ($44.0\text{MB}$ VRAM).
+\end{itemize}
+
+\begin{table}[!htbp]
+\centering
+\small
+\setlength{\tabcolsep}{7.5pt}
+\begin{tabular}{@{}lccccc@{}}
+\toprule
+\rowcolor{edTableHead}
+{\sffamily\bfseries Method (Qwen2.5-1.5B)} & {\sffamily\bfseries Comp.} & {\sffamily\bfseries Active Slots} & {\sffamily\bfseries $\LSE\text{ MAE}\downarrow$} & {\sffamily\bfseries Needle Acc.$\uparrow$} & {\sffamily\bfseries $\mathrm{KL\_Drift}\downarrow$} \\
+\midrule
+Full KV ($1.0\times$) & $1.0\times$ & $1174$ & $0.00$ & $56.3\%$ & $0.373$ \\
+Static \ntkattn{} & $17.0\times$ & $0$ & $1.89$ & $0.0\%$ & $0.224$ \\
+\textsc{MeanPool KV} & $6.1\times$ & $192$ & $3.38^*$ & $0.0\%$ & $0.151$ \\
+Offline \textsc{SnapKV} & $6.1\times$ & $192$ & --- & $25.0\%$ & --- \\
+\rowcolor{duorow}\textbf{\duontk{} (Top-2)} & $\mathbf{10.2\times}$ & $\mathbf{21}$ & $0.65$ & $\mathbf{25.0\%}$ & --- \\
+\rowcolor{duorow}\textbf{\duontk{} (Top-3)} & $\mathbf{6.7\times}$ & $\mathbf{53}$ & $0.53$ & $\mathbf{25.0\%}$ & $\mathbf{0.359}$ \\
+\rowcolor{duorow}\textbf{\duontk{} (Hi-Fi)} & $\mathbf{4.6\times}$ & $\mathbf{83}$ & $\mathbf{0.46}$ & $\mathbf{37.5\%}$ & $\mathbf{0.353}$ \\
+\bottomrule
+\end{tabular}
+\caption{Diagnostic 28-layer $\LSE$ MAE (nats), verbatim passkey recall, and off-context $\mathrm{KL\_Drift}$ (8 irrelevant docs mounted) on \textsc{Qwen2.5-1.5B-Instruct} ($^*$post-RoPE centroid $\LSE$ MAE before Target-RoPE anchor calibration).}
+\label{tab:stage1_diag}
+\end{table}

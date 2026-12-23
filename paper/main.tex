@@ -1,0 +1,72 @@
+\pdfoutput=1
+\documentclass[10pt]{article}
+\usepackage{impeccable-mono}
+\input{preamble}
+\input{macros}
+\input{theorems}
+
+\shorttitle{Duo-NTK: Dual-Regime Composable NTK Memory}
+
+\editorialkicker
+  {Research Monograph}
+  {Long-Context Transformers \& Kernel Memory}
+  {PREPRINT\eddot DECEMBER 2026}
+
+\editorialtitle
+  {Beyond the Smoothness--Recall Paradox}
+  {Dual-Regime Composable NTK Memory for Long-Context Transformers}
+
+\newcommand{\authorcard}[3]{%
+  \begin{minipage}[t]{0.305\textwidth}\raggedright
+    {\sffamily\bfseries\fontsize{9.8}{12.0}\selectfont\color{edInk}#1\par}%
+    \vspace{1.2pt}%
+    {\sffamily\fontsize{8.0}{10.2}\selectfont\color{edMuted}#2\par}%
+    \vspace{0.8pt}%
+    {\fontsize{7.6}{9.8}\selectfont\href{mailto:#3}{\texttt{\color{edPrimary}#3}}\par}%
+  \end{minipage}%
+}
+
+\editorialauthors{%
+  \begin{tabular*}{\textwidth}{@{\extracolsep{\fill}}@{}lll@{}}
+    \authorcard{Xiaoyu Li}{University of New South Wales}{xiaoyu.li2@unsw.edu.au} &
+    \authorcard{Chiwun Yang}{City University of Hong Kong}{christiannyang37@gmail.com} &
+    \authorcard{Penghao Jiang}{University of New South Wales}{penghao.jiang@unsw.edu.au} \\[9pt]
+    \authorcard{Zheng Gao}{University of New South Wales}{zheng.gao1@unsw.edu.au} &
+    \authorcard{Jiaojiao Jiang}{University of New South Wales}{jiaojiao.jiang@unsw.edu.au} &
+    \begin{minipage}[t]{0.305\textwidth}\mbox{}\end{minipage}
+  \end{tabular*}%
+}{}
+
+\editorialkeywords{Long-Context Transformers\eddot KV Cache Compression\eddot Neural Tangent Kernel\eddot Head Specialization\eddot Rotary Position Embeddings}
+
+\begin{document}
+
+\makeeditorialfront{%
+  \textbf{\color{edInk}Regime}\\
+  {\color{edMuted}Training-free, closed-form\\FlashAttention LSE monoid}\\[5.5pt]
+  \textbf{\color{edInk}Backbones}\\
+  {\color{edMuted}Qwen2.5 (1.5B, 7B-Inst)\\Llama-3.1 (8B-Inst)}\\[5.5pt]
+  \textbf{\color{edInk}Evaluation}\\
+  {\color{edMuted}LongBench, RULER 4K--16K\\12 Baselines (2023--2026)}\\[5.5pt]
+  \textbf{\color{edInk}Key Gain ($8.0\times$)}\\
+  {\color{edSage}\textbf{\#1}} {\color{edMuted}LongBench (32.45 / 34.99)}\\
+  {\color{edSage}\textbf{2.6--9.0$\times$}} {\color{edMuted}fewer active slots}
+}{\input{sections/0_abstract}}
+
+\clearpage
+\input{sections/1_intro}
+\input{sections/2_prelim}
+\input{sections/3_theory_method}
+\input{sections/4_experiments}
+\input{sections/5_results}
+\input{sections/6_discussion}
+\input{sections/7_limitations}
+
+\bibliographystyle{acl_natbib}
+\bibliography{references}
+
+\clearpage
+\appendix
+\crefalias{section}{appendix}
+\input{sections/9_appendix}
+\end{document}

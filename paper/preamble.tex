@@ -1,0 +1,39 @@
+% Bespoke Editorial Monograph Preamble (paired with impeccable-mono.sty)
+\usepackage[round]{natbib}
+\usepackage{graphicx}
+\graphicspath{{figures/}}
+\usepackage{multirow}
+\usepackage{colortbl}
+\usepackage{array}
+\usepackage{float}
+\usepackage{placeins}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,calc,fit,backgrounds}
+\usepackage{algorithm}
+\usepackage[noend]{algpseudocode}
+\usepackage{url}
+\usepackage{hyperref}
+\hypersetup{
+  pdftitle={Beyond the Smoothness-Recall Paradox: Dual-Regime Composable NTK Memory for Long-Context Transformers},
+  pdfauthor={Xiaoyu Li, Chiwun Yang, Penghao Jiang, Zheng Gao, Jiaojiao Jiang},
+  colorlinks=true,
+  linkcolor=edPrimary,
+  citecolor=edPrimary,
+  urlcolor=edPrimary,
+  pdfborder={0 0 0}
+}
+\usepackage[capitalize,noabbrev]{cleveref}
+\crefname{appendix}{Appendix}{Appendices}
+\Crefname{appendix}{Appendix}{Appendices}
+\newcommand{\method}[1]{\textsc{#1}}
+
+% Balanced monograph float packing to avoid bottom whitespace gaps
+\renewcommand{\topfraction}{0.94}
+\renewcommand{\bottomfraction}{0.88}
+\renewcommand{\textfraction}{0.05}
+\renewcommand{\floatpagefraction}{0.85}
+\algrenewcommand\algorithmicrequire{\textbf{Input:}}
+\algrenewcommand\algorithmicensure{\textbf{Output:}}
+\makeatletter
+\renewcommand{\theHALG@line}{\thealgorithm.\arabic{ALG@line}}
+\makeatother
