@@ -33,16 +33,13 @@ Duo-NTK keeps the prefix boundaries intact and splits the middle into chunks. Tw
 - **Streaming heads (≈65%)** summarize each chunk with a low-rank operator. Held-out queries determine how much of its prediction to use.
 - **Retrieval heads (≈35%)** keep selected token spans in their original form. At decode time, each head reads the top *k* chunks for the current query.
 
-<details>
-<summary><strong>Architecture and attention reconstruction</strong></summary>
+### Architecture and attention reconstruction
 
 ![Duo-NTK compiles the middle of a prefix into streaming operators and retrieval anchors, then combines them with live attention.](assets/fig0_duontk_architecture.png)
 
 The compiler fits streaming operators at the rotary positions where future queries will appear. Retrieval heads score neighboring tokens together but keep their keys separate, preserving positional information. At each step, log-sum-exp weights combine the chunk outputs with live attention.
 
 [Method](paper/sections/3_theory_method.tex) · [Proofs](paper/sections/9b_appendix_proofs.tex) · [Algorithms and memory accounting](paper/sections/9d_appendix_algorithms.tex)
-
-</details>
 
 ## Results
 
